@@ -8,11 +8,12 @@ packages:
   e1001: !include board/module/display_reterminal_e1001.yaml
 
   # --- EPAPER DASHBOARD PACKAGES ---
+  epaper_daily: !include gui/epaper/pages/daily/main.yaml
   epaper_weather: !include gui/epaper/pages/weather_station/main.yaml
 
 substitutions:
   common:
-    log_level: DEBUG
+#    log_level: DEBUG
 #    log_baud_rate: "115200"
   device:
     name: seeed-trmnl-e1001-85a7d0
