@@ -19,6 +19,10 @@ substitutions:
     location: "Storage"
     framework:
       type: esp-idf
+  epaper:
+    theme: bw
+    fonts: bw
+    nav: none
   display:
     home_page: page_weather_station
     rotation: "270"
