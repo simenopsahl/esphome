@@ -8,7 +8,6 @@ packages:
   e1001: !include board/module/display_reterminal_e1001.yaml
 
   # --- EPAPER DASHBOARD PACKAGES ---
-  epaper_daily: !include gui/epaper/pages/daily/main.yaml
   epaper_weather: !include gui/epaper/pages/weather_station/main.yaml
 
 substitutions:
