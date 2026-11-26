@@ -1,0 +1,109 @@
+# Host-SDL simulation package for the responsive 3D Printer LVGL page.
+#
+# Included by `board/module/host_simulated_modules.yaml`.
+# Appends:
+#   page_3d_printer       (uid: p3d)
+#   page_3d_step_scenario (skip: true — steps scenario 0..3)
+
+globals:
+  - id: p3d_sim_scenario
+    type: int
+    initial_value: '0'
+
+packages:
+  p3d_sim_sync: !include
+    file: ui_sync.yaml
+    vars:
+      uid: p3d
+
+lvgl:
+  pages:
+    - <<: !include
+        file: page.yaml
+        vars:
+          page_id: page_3d_printer
+          page_title: "3D-printer"
+          uid: p3d
+
+    - id: page_3d_step_scenario
+      skip: true
+      on_load:
+        - lambda: 'id(p3d_sim_scenario) = (id(p3d_sim_scenario) + 1) % 4;'
+        - script.execute: p3d_apply_sim_scenario
+
+script:
+  - id: p3d_apply_sim_scenario
+    then:
+      - lambda: |-
+          std::string p_state = "ready";
+          std::string j_state = "standby";
+          std::string msg = "Printer is ready";
+          std::string fname = "";
+          int prog = 0;
+          int cur_l = 0;
+          int tot_l = 0;
+          int t_left = 0;
+          std::string eta = "--:--";
+          int n_cur = 28, n_tgt = 0;
+          int b_cur = 24, b_tgt = 0;
+          std::string spool = "3DJAKE | ABS Silver";
+          std::string scolors = "A5A8A6";
+
+          switch (id(p3d_sim_scenario)) {
+            case 0:  // Active print (Spool 31: 2-color Cotton Candy)
+              p_state = "ready";
+              j_state = "printing";
+              msg = "Printer is ready";
+              fname = "[Ext] [T] SeeedTRMNL EnclosurePrism [PLA] Wood DarkBrown 04@016.gcode";
+              prog = 64;
+              cur_l = 142;
+              tot_l = 220;
+              t_left = 47;
+              eta = "kl. 21:18";
+              n_cur = 215; n_tgt = 215;
+              b_cur = 60;  b_tgt = 60;
+              spool = "3DJAKE | magicPLA Cotton Candy";
+              scolors = "CA7942,C13E75";
+              break;
+            case 1:  // Paused print (Spool 33: 3-color Berry Popsicle)
+              p_state = "ready";
+              j_state = "paused";
+              msg = "Paused by user";
+              fname = "[ACE] [T] ISOFIX Base&Hooks [PETG] Black 04@012.gcode";
+              prog = 38;
+              cur_l = 84;
+              tot_l = 220;
+              t_left = 95;
+              eta = "kl. 22:05";
+              n_cur = 140; n_tgt = 215;
+              b_cur = 60;  b_tgt = 60;
+              spool = "3DJAKE | mysteryPLA Berry Popsicle";
+              scolors = "9F3B8C,434C87,3E7586";
+              break;
+            case 2:  // Ready / idle (single-color fallback check)
+              p_state = "ready";
+              j_state = "standby";
+              msg = "Printer is ready";
+              n_cur = 28; n_tgt = 0;
+              b_cur = 24; b_tgt = 0;
+              spool = "3DJAKE | ABS Silver";
+              scolors = "A5A8A6";
+              break;
+            default: // Error state
+              p_state = "error";
+              j_state = "error";
+              msg = "Extruder not heating at expected rate";
+              n_cur = 162; n_tgt = 215;
+              b_cur = 60;  b_tgt = 60;
+              spool = "ANYCUBIC | PETG Black";
+              scolors = "212721";
+              break;
+          }
+
+          id(p3d_sync_ui).execute(p_state, j_state, msg, fname, prog, cur_l, tot_l, t_left, eta, n_cur, n_tgt, b_cur, b_tgt, spool, scolors);
+
+esphome:
+  on_boot:
+    - priority: -200
+      then:
+        - script.execute: p3d_apply_sim_scenario

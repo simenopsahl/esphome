@@ -1,0 +1,237 @@
+# Home Assistant entity bindings for `gui/pages/3d_printer/`.
+#
+# Subscribes to Moonraker entities for Anycubic Kobra S1 and the consolidated
+# Spoolman active-spool template sensor, then updates LVGL widgets through
+# `ui_sync.yaml`.
+#
+# Optional vars:
+#   uid:            Widget ID prefix matching page.yaml (default: "p3d")
+#   printer_prefix: HA entity prefix (default: "anycubic_kobra_s1")
+#   spool_entity:   Consolidated active spool entity (default: "sensor.anycubic_kobra_s1_active_spool")
+#   spool_grad_style: Multicolor swatch style: "smooth" or "striped" (default: "smooth")
+
+substitutions:
+  uid: "p3d"
+  printer_prefix: "anycubic_kobra_s1"
+  spool_entity: "sensor.anycubic_kobra_s1_active_spool"
+  spool_grad_style: "smooth"
+
+packages:
+  p3d_ui_sync: !include
+    file: ui_sync.yaml
+    vars:
+      uid: ${uid}
+      spool_grad_style: ${spool_grad_style}
+
+globals:
+  - id: ${uid}_val_printer_state
+    type: std::string
+    initial_value: '"ready"'
+  - id: ${uid}_val_print_state
+    type: std::string
+    initial_value: '"standby"'
+  - id: ${uid}_val_printer_msg
+    type: std::string
+    initial_value: '"Printer is ready"'
+  - id: ${uid}_val_filename
+    type: std::string
+    initial_value: '""'
+  - id: ${uid}_val_progress
+    type: int
+    initial_value: '0'
+  - id: ${uid}_val_cur_layer
+    type: int
+    initial_value: '0'
+  - id: ${uid}_val_tot_layer
+    type: int
+    initial_value: '0'
+  - id: ${uid}_val_time_left
+    type: int
+    initial_value: '0'
+  - id: ${uid}_val_eta_str
+    type: std::string
+    initial_value: '"--:--"'
+  - id: ${uid}_val_nozzle_cur
+    type: int
+    initial_value: '0'
+  - id: ${uid}_val_nozzle_tgt
+    type: int
+    initial_value: '0'
+  - id: ${uid}_val_bed_cur
+    type: int
+    initial_value: '0'
+  - id: ${uid}_val_bed_tgt
+    type: int
+    initial_value: '0'
+  - id: ${uid}_val_spool_text
+    type: std::string
+    initial_value: '"Ingen spole"'
+  - id: ${uid}_val_spool_colors
+    type: std::string
+    initial_value: '"5F7E97"'
+
+script:
+  - id: ${uid}_refresh_from_ha
+    then:
+      - lambda: |-
+          std::string eta = id(${uid}_val_eta_str);
+          if (id(${uid}_val_time_left) > 0 && id(time_homeassistant).now().is_valid()) {
+            time_t target_ts = id(time_homeassistant).now().timestamp + (time_t) id(${uid}_val_time_left) * 60;
+            struct tm *tm_info = localtime(&target_ts);
+            if (tm_info != nullptr) {
+              char eta_buf[16];
+              snprintf(eta_buf, sizeof(eta_buf), "kl. %02d:%02d", tm_info->tm_hour, tm_info->tm_min);
+              eta = eta_buf;
+            }
+          }
+          id(${uid}_sync_ui).execute(
+            id(${uid}_val_printer_state),
+            id(${uid}_val_print_state),
+            id(${uid}_val_printer_msg),
+            id(${uid}_val_filename),
+            id(${uid}_val_progress),
+            id(${uid}_val_cur_layer),
+            id(${uid}_val_tot_layer),
+            id(${uid}_val_time_left),
+            eta,
+            id(${uid}_val_nozzle_cur),
+            id(${uid}_val_nozzle_tgt),
+            id(${uid}_val_bed_cur),
+            id(${uid}_val_bed_tgt),
+            id(${uid}_val_spool_text),
+            id(${uid}_val_spool_colors)
+          );
+
+text_sensor:
+  - platform: homeassistant
+    id: ${uid}_ha_printer_state
+    entity_id: sensor.${printer_prefix}_printer_state
+    internal: true
+    on_value:
+      - lambda: 'id(${uid}_val_printer_state) = x;'
+      - script.execute: ${uid}_refresh_from_ha
+
+  - platform: homeassistant
+    id: ${uid}_ha_print_state
+    entity_id: sensor.${printer_prefix}_current_print_state
+    internal: true
+    on_value:
+      - lambda: 'id(${uid}_val_print_state) = x;'
+      - script.execute: ${uid}_refresh_from_ha
+
+  - platform: homeassistant
+    id: ${uid}_ha_printer_msg
+    entity_id: sensor.${printer_prefix}_printer_message
+    internal: true
+    on_value:
+      - lambda: 'id(${uid}_val_printer_msg) = x;'
+      - script.execute: ${uid}_refresh_from_ha
+
+  - platform: homeassistant
+    id: ${uid}_ha_filename
+    entity_id: sensor.${printer_prefix}_filename
+    internal: true
+    on_value:
+      - lambda: 'id(${uid}_val_filename) = x;'
+      - script.execute: ${uid}_refresh_from_ha
+
+  - platform: homeassistant
+    id: ${uid}_ha_print_eta
+    entity_id: sensor.${printer_prefix}_print_eta
+    internal: true
+    on_value:
+      - lambda: |-
+          if (x.size() >= 16 && x[10] == 'T') {
+            id(${uid}_val_eta_str) = "kl. " + x.substr(11, 5);
+          } else {
+            id(${uid}_val_eta_str) = "--:--";
+          }
+      - script.execute: ${uid}_refresh_from_ha
+
+  - platform: homeassistant
+    id: ${uid}_ha_spool_name
+    entity_id: ${spool_entity}
+    attribute: name
+    internal: true
+    on_value:
+      - lambda: 'id(${uid}_val_spool_text) = (x.empty() || x == "unknown" || x == "unavailable" || x == "None") ? "Ingen spole" : x;'
+      - script.execute: ${uid}_refresh_from_ha
+
+  - platform: homeassistant
+    id: ${uid}_ha_spool_colors
+    entity_id: ${spool_entity}
+    attribute: color
+    internal: true
+    on_value:
+      - lambda: |-
+          if (!x.empty() && x != "None" && x != "null" && x != "unknown" && x != "unavailable") {
+            id(${uid}_val_spool_colors) = x;
+          } else {
+            id(${uid}_val_spool_colors) = "5F7E97";
+          }
+      - script.execute: ${uid}_refresh_from_ha
+
+sensor:
+  - platform: homeassistant
+    id: ${uid}_ha_progress
+    entity_id: sensor.${printer_prefix}_progress
+    internal: true
+    on_value:
+      - lambda: 'if (!std::isnan(x)) id(${uid}_val_progress) = (int) lroundf(x);'
+      - script.execute: ${uid}_refresh_from_ha
+
+  - platform: homeassistant
+    id: ${uid}_ha_cur_layer
+    entity_id: sensor.${printer_prefix}_current_layer
+    internal: true
+    on_value:
+      - lambda: 'if (!std::isnan(x)) id(${uid}_val_cur_layer) = (int) lroundf(x);'
+      - script.execute: ${uid}_refresh_from_ha
+
+  - platform: homeassistant
+    id: ${uid}_ha_tot_layer
+    entity_id: sensor.${printer_prefix}_total_layer
+    internal: true
+    on_value:
+      - lambda: 'if (!std::isnan(x)) id(${uid}_val_tot_layer) = (int) lroundf(x);'
+      - script.execute: ${uid}_refresh_from_ha
+
+  - platform: homeassistant
+    id: ${uid}_ha_time_left
+    entity_id: sensor.${printer_prefix}_print_time_left
+    internal: true
+    on_value:
+      - lambda: 'id(${uid}_val_time_left) = std::isnan(x) ? 0 : (int) lroundf(x);'
+      - script.execute: ${uid}_refresh_from_ha
+
+  - platform: homeassistant
+    id: ${uid}_ha_nozzle_cur
+    entity_id: sensor.${printer_prefix}_extruder_temperature
+    internal: true
+    on_value:
+      - lambda: 'if (!std::isnan(x)) id(${uid}_val_nozzle_cur) = (int) lroundf(x);'
+      - script.execute: ${uid}_refresh_from_ha
+
+  - platform: homeassistant
+    id: ${uid}_ha_nozzle_tgt
+    entity_id: number.${printer_prefix}_extruder_target
+    internal: true
+    on_value:
+      - lambda: 'id(${uid}_val_nozzle_tgt) = std::isnan(x) ? 0 : (int) lroundf(x);'
+      - script.execute: ${uid}_refresh_from_ha
+
+  - platform: homeassistant
+    id: ${uid}_ha_bed_cur
+    entity_id: sensor.${printer_prefix}_bed_temperature
+    internal: true
+    on_value:
+      - lambda: 'if (!std::isnan(x)) id(${uid}_val_bed_cur) = (int) lroundf(x);'
+      - script.execute: ${uid}_refresh_from_ha
+
+  - platform: homeassistant
+    id: ${uid}_ha_bed_tgt
+    entity_id: number.${printer_prefix}_bed_target
+    internal: true
+    on_value:
+      - lambda: 'id(${uid}_val_bed_tgt) = std::isnan(x) ? 0 : (int) lroundf(x);'
+      - script.execute: ${uid}_refresh_from_ha

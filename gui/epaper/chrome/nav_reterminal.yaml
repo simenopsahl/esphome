@@ -79,11 +79,11 @@ lvgl:
           widgets:
             - label:
                 text: "\U000F004E" # arrow-left-thick
-                text_font: ${ "mdi_md" if ([screen_width|int, screen_height|int]|min) > 300 else "mdi_sm" }
+                text_font: mdi_sm
             - label:
                 text: "\U000F0055" # arrow-right-thick
-                text_font: ${ "mdi_md" if ([screen_width|int, screen_height|int]|min) > 300 else "mdi_sm" }
+                text_font: mdi_sm
             - label:
                 text: "\U000F02DC" # home
-                text_font: ${ "mdi_md" if ([screen_width|int, screen_height|int]|min) > 300 else "mdi_sm" }
+                text_font: mdi_sm
                 styles: epaper_home_style

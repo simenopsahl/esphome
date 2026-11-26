@@ -5,7 +5,7 @@ set -euo pipefail
 
 REPO="$(cd "$(dirname "${BASH_SOURCE[0]}")/../.." && pwd)"
 RUN_SH="$REPO/tools/host_sdl/run.sh"
-OUT_ROOT="$REPO/tools/gui_migration/baseline"
+OUT_ROOT="$REPO/tools/gui/baseline"
 PORT=8080
 ONLY_240X320="${1:-}"
 

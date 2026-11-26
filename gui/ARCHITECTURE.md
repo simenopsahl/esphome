@@ -2,7 +2,7 @@
 
 This directory (`gui/`) implements two complementary, resolution-independent, package-based LVGL user interface systems for ESPHome displays:
 
-1. **LCD / Touch LVGL Engine (`gui/main.yaml`)**: For backlit LCDs and touchscreens ranging from `128×128` to `480×800` / `800×480`.
+1. **LCD / Touch LVGL Engine (`gui/main.yaml`)**: For backlit LCDs and touchscreens ranging from `128×128` to `720×1280` / `1280×720`.
 2. **e-Paper LVGL Engine (`gui/epaper/base.yaml`)**: For monochrome, 4-color BWRY, 6-color Spectra 6, and 16-grayscale e-Paper displays ranging from `200×200` (CoreInk / Air Quality) up to `1872×1404` (reTerminal E1003).
 
 For general ESPHome LVGL widget and layout syntax rules, see [`gui/LVGL_REFERENCE.md`](file:///x:/esphome/gui/LVGL_REFERENCE.md).
@@ -74,6 +74,7 @@ gui/
   │     └── text_sensor.yaml           # Bind an arbitrary LVGL label to a Home Assistant text sensor
   ├── img/                    # Image & SVG assets (boot logo, weather condition icons, `eink/` assets)
   ├── pages/                  # Full-screen LCD LVGL pages (`page.yaml` + optional `sensors.yaml`)
+  │     ├── 3d_printer/       # Moonraker 3D printer + Spoolman status page (main.yaml, page.yaml, sensors.yaml, ui_sync.yaml, sim.yaml)
   │     ├── clock/            # Analog/digital clock page (standard)
   │     ├── temperature/      # Room temperature page (standard; includes `local.yaml` & `remote.yaml`)
   │     ├── nordpool/         # NordPool electricity price graph page (standard)
@@ -143,9 +144,9 @@ Every device that includes `gui/main.yaml` (or a `gui/<W>x<H>.yaml` stub) receiv
 > [!TIP]
 > A device can remove any standard page it does not need by adding `- id: !remove <page_id>` under `lvgl: pages:`.
 
-### Opt-In Pages (`grid_dashboard`, `climate`, Module Pages)
+### Opt-In Pages (`grid_dashboard`, `climate`, `3d_printer`, Module Pages)
 
-Additional pages are added in the root device YAML under `lvgl: pages:`:
+Layout-only opt-in pages are added in the root device YAML under `lvgl: pages:`:
 
 ```yaml
 lvgl:
@@ -162,6 +163,22 @@ lvgl:
         file: gui/pages/climate/page.yaml
         vars:
           page_title: "Varmepumpe"
+```
+
+Self-contained opt-in pages like `3d_printer/` bundle their HA bindings, gradient descriptors, and `lvgl: pages:` entry via a single `packages:` include:
+
+```yaml
+packages:
+  printer_3d_page: !include
+    file: gui/pages/3d_printer/main.yaml
+    vars:
+      # Optional overrides (shown with defaults):
+      page_id: "page_3d_printer"
+      page_title: "3D-printer"
+      uid: "p3d"
+      printer_prefix: "anycubic_kobra_s1"
+      spool_entity: "sensor.anycubic_kobra_s1_active_spool"
+      spool_grad_style: "smooth"   # "smooth" | "striped" for multicolor Spoolman filaments
 ```
 
 ---
@@ -314,6 +331,8 @@ pwsh tools/host_sdl/host-sdl.ps1 screenshot
 1. **Page Boilerplate**:
    - Every LCD page in `gui/pages/<name>/page.yaml` should set `styles: page_style`, call `script.execute: { id: set_page_title, title: ..., icon: ... }` in `on_load:`, and include `<<: !include ../../functions/swipe_navigation.yaml`.
    - Wrap the page's main body in a `- container:` with `styles: container_style`.
+   - Set `flex_align_track: CENTER` on fixed-height flex containers/pills (`obj:`) so single-row tracks center vertically instead of defaulting to `START`.
+   - Set `pad_all: 0`, `scrollable: false`, and `scrollbar_mode: "OFF"` on compact decorative `obj:` badges/swatches (`<= 24px`) so `lv_theme_default` padding does not overflow and render scrollbar stubs.
    - Every e-Paper page in `gui/epaper/pages/<name>/page.yaml` should compute its layout using `epaper_header_h`, `epaper_footer_h`, `epaper_pad_x`, `epaper_pad_y`, and `epaper_nav_pad_*` (from `gui/epaper/base.yaml`) so it automatically respects top header (`display.chrome.header`), bottom footer (`display.chrome.status_in_footer`), and side button hint margins (`epaper_nav_pad_*`).
 2. **Jinja Substitution Rules in ESPHome**:
    - Do not reference one computed Jinja substitution inside another computed Jinja substitution in the same `substitutions:` block (ESPHome evaluates them in a single pass before chained expressions resolve). Write each formula directly in terms of `screen_width`, `screen_height`, `page_pad_top/bottom`, and `container_pad_*`.

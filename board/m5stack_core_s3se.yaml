@@ -189,7 +189,7 @@ light:
 display:
   - platform: mipi_spi
     id: display_lcd
-    model: ili9342
+    model: M5CORE
     cs_pin:
       number: ${pin.int.spi.disp.cs}
       ignore_strapping_warning: true
@@ -199,14 +199,10 @@ display:
     reset_pin:
       aw9523b_id: aw9523b_hub
       number: 9
-    data_rate: 40MHz
+    data_rate: 26.67MHz
     dimensions:
       height: ${device.screen.height}
       width: ${device.screen.width}
-    transform:
-      swap_xy: false
-      mirror_x: false
-      mirror_y: false
     invert_colors: true
     auto_clear_enabled: false
     update_interval: 10s

@@ -1,0 +1,416 @@
+# Opt-in responsive LVGL 3D Printer status page (`page_3d_printer`).
+#
+# Adapts typography, pill heights/radii, progress bar thickness, and portrait
+# stacked vs. landscape side-by-side bottom pills across resolutions >= 240px.
+#
+# Optional vars:
+#   page_id:    LVGL page ID (default: "page_3d_printer")
+#   page_title: Header title text (default: "3D-printer")
+#   uid:        Widget ID prefix (default: "p3d")
+
+id: ${page_id | default("page_3d_printer")}
+styles: page_style
+on_load:
+  - script.execute:
+      id: set_page_title
+      title: ${page_title | default("3D-printer")}
+      icon: "\U000F042B"
+<<: !include
+  file: ../../functions/swipe_navigation.yaml
+widgets:
+  - container:
+      styles: container_style
+      align: CENTER
+      layout:
+        type: FLEX
+        flex_flow: COLUMN
+        flex_align_main: SPACE_BETWEEN
+        flex_align_cross: CENTER
+        flex_align_track: CENTER
+        pad_row: >-
+          ${ 4 if (screen_height|int) <= 240 else
+             (6 if (screen_height|int) <= 320 else
+             (8 if (screen_height|int) <= 480 else
+             (12 if (screen_height|int) <= 800 else 16))) }
+      widgets:
+        # --- Row 1: State Icon/Text Left + Spoolman Pill Right ---
+        - container:
+            width: 100%
+            height: SIZE_CONTENT
+            layout:
+              type: FLEX
+              flex_flow: ROW
+              flex_align_main: SPACE_BETWEEN
+              flex_align_cross: CENTER
+              flex_align_track: CENTER
+            widgets:
+              - container:
+                  width: SIZE_CONTENT
+                  height: SIZE_CONTENT
+                  layout:
+                    type: FLEX
+                    flex_flow: ROW
+                    flex_align_cross: CENTER
+                    flex_align_track: CENTER
+                    pad_column: >-
+                      ${ 5 if ([screen_width|int, screen_height|int]|max) <= 320 else
+                         (7 if ([screen_width|int, screen_height|int]|max) <= 480 else 10) }
+                  widgets:
+                    - label:
+                        id: ${uid | default("p3d")}_state_icon
+                        text: "\U000F042B"
+                        text_font: mdi_md
+                        text_color: c_green
+                    - label:
+                        id: ${uid | default("p3d")}_state_lbl
+                        text: "Klar"
+                        text_font: font_md
+                        text_color: c_text_p
+              - obj:
+                  width: SIZE_CONTENT
+                  height: >-
+                    ${ 26 if ([screen_width|int, screen_height|int]|max) <= 320 else
+                       (32 if ([screen_width|int, screen_height|int]|max) <= 480 else
+                       (44 if ([screen_width|int, screen_height|int]|max) <= 800 else 56)) }
+                  radius: >-
+                    ${ 13 if ([screen_width|int, screen_height|int]|max) <= 320 else
+                       (16 if ([screen_width|int, screen_height|int]|max) <= 480 else
+                       (22 if ([screen_width|int, screen_height|int]|max) <= 800 else 28)) }
+                  bg_color: c_bg_s
+                  border_width: 1
+                  border_color: c_dark_gray
+                  pad_left: 0
+                  pad_right: >-
+                    ${ 8 if ([screen_width|int, screen_height|int]|max) <= 320 else
+                       (10 if ([screen_width|int, screen_height|int]|max) <= 480 else
+                       (14 if ([screen_width|int, screen_height|int]|max) <= 800 else 18)) }
+                  pad_top: 0
+                  pad_bottom: 0
+                  layout:
+                    type: FLEX
+                    flex_flow: ROW
+                    flex_align_main: CENTER
+                    flex_align_cross: CENTER
+                    flex_align_track: CENTER
+                    pad_column: >-
+                      ${ 6 if ([screen_width|int, screen_height|int]|max) <= 320 else
+                         (8 if ([screen_width|int, screen_height|int]|max) <= 480 else
+                         (10 if ([screen_width|int, screen_height|int]|max) <= 800 else 14)) }
+                  widgets:
+                    - obj:
+                        id: ${uid | default("p3d")}_spool_swatch
+                        width: >-
+                          ${ 24 if ([screen_width|int, screen_height|int]|max) <= 320 else
+                             (30 if ([screen_width|int, screen_height|int]|max) <= 480 else
+                             (42 if ([screen_width|int, screen_height|int]|max) <= 800 else 54)) }
+                        height: >-
+                          ${ 24 if ([screen_width|int, screen_height|int]|max) <= 320 else
+                             (30 if ([screen_width|int, screen_height|int]|max) <= 480 else
+                             (42 if ([screen_width|int, screen_height|int]|max) <= 800 else 54)) }
+                        radius: >-
+                          ${ 12 if ([screen_width|int, screen_height|int]|max) <= 320 else
+                             (15 if ([screen_width|int, screen_height|int]|max) <= 480 else
+                             (21 if ([screen_width|int, screen_height|int]|max) <= 800 else 27)) }
+                        bg_color: c_dark_gray
+                        border_width: 1
+                        border_color: c_dark_gray
+                        pad_all: 0
+                        scrollable: false
+                        scrollbar_mode: "OFF"
+                    - obj:
+                        id: ${uid | default("p3d")}_spool_swatch_grad
+                        hidden: true
+                        width: >-
+                          ${ 24 if ([screen_width|int, screen_height|int]|max) <= 320 else
+                             (30 if ([screen_width|int, screen_height|int]|max) <= 480 else
+                             (42 if ([screen_width|int, screen_height|int]|max) <= 800 else 54)) }
+                        height: >-
+                          ${ 24 if ([screen_width|int, screen_height|int]|max) <= 320 else
+                             (30 if ([screen_width|int, screen_height|int]|max) <= 480 else
+                             (42 if ([screen_width|int, screen_height|int]|max) <= 800 else 54)) }
+                        radius: >-
+                          ${ 12 if ([screen_width|int, screen_height|int]|max) <= 320 else
+                             (15 if ([screen_width|int, screen_height|int]|max) <= 480 else
+                             (21 if ([screen_width|int, screen_height|int]|max) <= 800 else 27)) }
+                        bg_opa: COVER
+                        bg_grad: ${uid | default("p3d")}_spool_grad
+                        border_width: 1
+                        border_color: c_dark_gray
+                        pad_all: 0
+                        scrollable: false
+                        scrollbar_mode: "OFF"
+                    - label:
+                        id: ${uid | default("p3d")}_spool_lbl
+                        text: "Ingen spole"
+                        max_width: >-
+                          ${ ((screen_width|int) * 29 // 100) if (screen_width|int) <= 240 else
+                             (((screen_width|int) * 40 // 100) if (screen_width|int) <= 320 else
+                             (((screen_width|int) * 48 // 100) if (screen_width|int) <= 480 else ((screen_width|int) * 54 // 100))) }
+                        text_font: font_sm
+                        text_color: c_text_p
+                        long_mode: SCROLL_CIRCULAR
+
+        # --- Row 2: Center Hero Progress Area OR Idle/Error Banner ---
+        - container:
+            width: 100%
+            flex_grow: 1
+            layout:
+              type: FLEX
+              flex_flow: COLUMN
+              flex_align_main: CENTER
+              flex_align_cross: CENTER
+              flex_align_track: CENTER
+            widgets:
+              # Active Job: Centered % above cleaned filename, then inline bar with layer hints
+              - container:
+                  id: ${uid | default("p3d")}_active_box
+                  width: 100%
+                  height: SIZE_CONTENT
+                  layout:
+                    type: FLEX
+                    flex_flow: COLUMN
+                    flex_align_main: CENTER
+                    flex_align_cross: CENTER
+                    flex_align_track: CENTER
+                    pad_row: >-
+                      ${ 5 if (screen_height|int) <= 240 else
+                         (10 if (screen_height|int) <= 320 else
+                         (14 if (screen_height|int) <= 480 else
+                         (20 if (screen_height|int) <= 800 else 28))) }
+                  widgets:
+                    - label:
+                        id: ${uid | default("p3d")}_pct_lbl
+                        text: "0%"
+                        text_font: font_xl
+                        text_color: c_blue
+                    - label:
+                        id: ${uid | default("p3d")}_filename
+                        text: "Ingen aktiv utskrift"
+                        width: 100%
+                        text_font: font_md
+                        text_color: c_text_s
+                        text_align: CENTER
+                        long_mode: SCROLL_CIRCULAR
+                    - container:
+                        width: 100%
+                        height: SIZE_CONTENT
+                        layout:
+                          type: FLEX
+                          flex_flow: ROW
+                          flex_align_main: SPACE_BETWEEN
+                          flex_align_cross: CENTER
+                          flex_align_track: CENTER
+                          pad_column: >-
+                            ${ 6 if ([screen_width|int, screen_height|int]|max) <= 320 else
+                               (10 if ([screen_width|int, screen_height|int]|max) <= 480 else 14) }
+                        widgets:
+                          - label:
+                              id: ${uid | default("p3d")}_layer_cur
+                              text: "Lag 0"
+                              text_font: font_sm
+                              text_color: c_text_p
+                          - bar:
+                              id: ${uid | default("p3d")}_progress_bar
+                              flex_grow: 1
+                              height: >-
+                                ${ 16 if ([screen_width|int, screen_height|int]|max) <= 320 else
+                                   (20 if ([screen_width|int, screen_height|int]|max) <= 480 else
+                                   (28 if ([screen_width|int, screen_height|int]|max) <= 800 else 36)) }
+                              radius: >-
+                                ${ 8 if ([screen_width|int, screen_height|int]|max) <= 320 else
+                                   (10 if ([screen_width|int, screen_height|int]|max) <= 480 else
+                                   (14 if ([screen_width|int, screen_height|int]|max) <= 800 else 18)) }
+                              min_value: 0
+                              max_value: 100
+                              value: 0
+                              bg_color: c_bg_s
+                              animated: false
+                              indicator:
+                                bg_color: c_blue
+                                radius: >-
+                                  ${ 8 if ([screen_width|int, screen_height|int]|max) <= 320 else
+                                     (10 if ([screen_width|int, screen_height|int]|max) <= 480 else
+                                     (14 if ([screen_width|int, screen_height|int]|max) <= 800 else 18)) }
+                          - label:
+                              id: ${uid | default("p3d")}_layer_tot
+                              text: "0"
+                              text_font: font_sm
+                              text_color: c_text_s
+
+              # Idle / Error Banner
+              - container:
+                  id: ${uid | default("p3d")}_idle_box
+                  hidden: true
+                  width: 100%
+                  height: SIZE_CONTENT
+                  pad_all: 6
+                  layout:
+                    type: FLEX
+                    flex_flow: ROW
+                    flex_align_main: CENTER
+                    flex_align_cross: CENTER
+                    flex_align_track: CENTER
+                    pad_column: >-
+                      ${ 10 if (screen_width|int) <= 240 else
+                         (12 if ([screen_width|int, screen_height|int]|max) <= 320 else
+                         (16 if ([screen_width|int, screen_height|int]|max) <= 480 else 22)) }
+                  widgets:
+                    - label:
+                        id: ${uid | default("p3d")}_idle_icon
+                        text: "\U000F042B"
+                        text_font: mdi_xxl
+                        text_color: c_green
+                    - label:
+                        id: ${uid | default("p3d")}_msg_lbl
+                        text: "Printer is ready"
+                        width: ${ (screen_width|int) * 66 // 100 }
+                        text_font: ${ "font_md" if (screen_width|int) <= 240 else "font_lg" }
+                        text_color: c_text_p
+                        long_mode: WRAP
+                        text_align: LEFT
+
+        # --- Row 3: Two Bottom Pills (Side-by-Side Landscape / Stacked Portrait) ---
+        - container:
+            width: 100%
+            height: SIZE_CONTENT
+            layout:
+              type: FLEX
+              flex_flow: ${ "COLUMN" if (screen_height|int) > (screen_width|int) else "ROW" }
+              flex_align_main: SPACE_BETWEEN
+              flex_align_cross: CENTER
+              flex_align_track: CENTER
+              pad_row: ${ 6 if ([screen_width|int, screen_height|int]|max) <= 480 else 10 }
+              pad_column: >-
+                ${ 6 if ([screen_width|int, screen_height|int]|max) <= 320 else
+                   (8 if ([screen_width|int, screen_height|int]|max) <= 480 else 12) }
+            widgets:
+              - obj:
+                  width: ${ "100%" if (screen_height|int) > (screen_width|int) else "44%" }
+                  height: >-
+                    ${ 32 if ([screen_width|int, screen_height|int]|max) <= 320 else
+                       (38 if ([screen_width|int, screen_height|int]|max) <= 480 else
+                       (50 if ([screen_width|int, screen_height|int]|max) <= 800 else 64)) }
+                  radius: >-
+                    ${ 10 if ([screen_width|int, screen_height|int]|max) <= 320 else
+                       (12 if ([screen_width|int, screen_height|int]|max) <= 480 else
+                       (14 if ([screen_width|int, screen_height|int]|max) <= 800 else 18)) }
+                  bg_color: c_bg_s
+                  border_width: 1
+                  border_color: c_dark_gray
+                  pad_left: >-
+                    ${ 6 if ([screen_width|int, screen_height|int]|max) <= 320 else
+                       (10 if ([screen_width|int, screen_height|int]|max) <= 480 else
+                       (14 if ([screen_width|int, screen_height|int]|max) <= 800 else 18)) }
+                  pad_right: >-
+                    ${ 6 if ([screen_width|int, screen_height|int]|max) <= 320 else
+                       (10 if ([screen_width|int, screen_height|int]|max) <= 480 else
+                       (14 if ([screen_width|int, screen_height|int]|max) <= 800 else 18)) }
+                  pad_top: 0
+                  pad_bottom: 0
+                  layout:
+                    type: FLEX
+                    flex_flow: ROW
+                    flex_align_main: SPACE_BETWEEN
+                    flex_align_cross: CENTER
+                    flex_align_track: CENTER
+                  widgets:
+                    - container:
+                        width: SIZE_CONTENT
+                        height: SIZE_CONTENT
+                        layout:
+                          type: FLEX
+                          flex_flow: ROW
+                          flex_align_cross: CENTER
+                          flex_align_track: CENTER
+                          pad_column: >-
+                            ${ 3 if ([screen_width|int, screen_height|int]|max) <= 320 else
+                               (5 if ([screen_width|int, screen_height|int]|max) <= 480 else 8) }
+                        widgets:
+                          - label:
+                              text: "\U000F051F"
+                              text_font: mdi_sm
+                              text_color: c_ha_icon
+                          - label:
+                              id: ${uid | default("p3d")}_time_left
+                              text: "--"
+                              text_font: font_sm
+                              text_color: c_text_p
+                    - label:
+                        id: ${uid | default("p3d")}_eta_lbl
+                        text: "--:--"
+                        text_font: font_sm
+                        text_color: c_text_s
+
+              - obj:
+                  width: ${ "100%" if (screen_height|int) > (screen_width|int) else "44%" }
+                  flex_grow: ${ 0 if (screen_height|int) > (screen_width|int) else 1 }
+                  height: >-
+                    ${ 32 if ([screen_width|int, screen_height|int]|max) <= 320 else
+                       (38 if ([screen_width|int, screen_height|int]|max) <= 480 else
+                       (50 if ([screen_width|int, screen_height|int]|max) <= 800 else 64)) }
+                  radius: >-
+                    ${ 10 if ([screen_width|int, screen_height|int]|max) <= 320 else
+                       (12 if ([screen_width|int, screen_height|int]|max) <= 480 else
+                       (14 if ([screen_width|int, screen_height|int]|max) <= 800 else 18)) }
+                  bg_color: c_bg_s
+                  border_width: 1
+                  border_color: c_dark_gray
+                  pad_left: >-
+                    ${ 6 if ([screen_width|int, screen_height|int]|max) <= 320 else
+                       (10 if ([screen_width|int, screen_height|int]|max) <= 480 else
+                       (14 if ([screen_width|int, screen_height|int]|max) <= 800 else 18)) }
+                  pad_right: >-
+                    ${ 6 if ([screen_width|int, screen_height|int]|max) <= 320 else
+                       (10 if ([screen_width|int, screen_height|int]|max) <= 480 else
+                       (14 if ([screen_width|int, screen_height|int]|max) <= 800 else 18)) }
+                  pad_top: 0
+                  pad_bottom: 0
+                  layout:
+                    type: FLEX
+                    flex_flow: ROW
+                    flex_align_main: SPACE_BETWEEN
+                    flex_align_cross: CENTER
+                    flex_align_track: CENTER
+                  widgets:
+                    - container:
+                        width: SIZE_CONTENT
+                        height: SIZE_CONTENT
+                        layout:
+                          type: FLEX
+                          flex_flow: ROW
+                          flex_align_cross: CENTER
+                          flex_align_track: CENTER
+                          pad_column: >-
+                            ${ 2 if ([screen_width|int, screen_height|int]|max) <= 320 else
+                               (4 if ([screen_width|int, screen_height|int]|max) <= 480 else 6) }
+                        widgets:
+                          - label:
+                              text: "\U000F050F"
+                              text_font: mdi_sm
+                              text_color: c_yellow
+                          - label:
+                              id: ${uid | default("p3d")}_nozzle_lbl
+                              text: "0°"
+                              text_font: font_sm
+                              text_color: c_text_p
+                    - container:
+                        width: SIZE_CONTENT
+                        height: SIZE_CONTENT
+                        layout:
+                          type: FLEX
+                          flex_flow: ROW
+                          flex_align_cross: CENTER
+                          flex_align_track: CENTER
+                          pad_column: >-
+                            ${ 2 if ([screen_width|int, screen_height|int]|max) <= 320 else
+                               (4 if ([screen_width|int, screen_height|int]|max) <= 480 else 6) }
+                        widgets:
+                          - label:
+                              text: "\U000F0438"
+                              text_font: mdi_sm
+                              text_color: c_purple
+                          - label:
+                              id: ${uid | default("p3d")}_bed_lbl
+                              text: "0°"
+                              text_font: font_sm
+                              text_color: c_text_p

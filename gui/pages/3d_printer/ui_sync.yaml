@@ -1,0 +1,246 @@
+# Shared LVGL UI rendering script for `gui/pages/3d_printer/`.
+#
+# Updates all widgets matching `${uid}_*` from scalar parameters so both
+# live Home Assistant bindings (`sensors.yaml`) and simulated `host-sdl`
+# previews (`sim.yaml`) share the exact same icon, color, visibility,
+# G-code filename cleanup, and formatting rules.
+#
+# Required vars:
+#   uid: Widget ID prefix (default: "p3d")
+
+substitutions:
+  uid: "p3d"
+  spool_grad_style: "smooth"
+
+lvgl:
+  gradients:
+    - id: ${uid}_spool_grad
+      direction: HORIZONTAL
+      stops:
+        - color: 0x5F7E97
+          position: 0%
+        - color: 0x5F7E97
+          position: 11%
+        - color: 0x5F7E97
+          position: 22%
+        - color: 0x5F7E97
+          position: 33%
+        - color: 0x5F7E97
+          position: 44%
+        - color: 0x5F7E97
+          position: 55%
+        - color: 0x5F7E97
+          position: 66%
+        - color: 0x5F7E97
+          position: 77%
+        - color: 0x5F7E97
+          position: 88%
+        - color: 0x5F7E97
+          position: 100%
+
+script:
+  - id: ${uid}_sync_ui
+    parameters:
+      printer_state: string
+      print_state: string
+      printer_msg: string
+      filename: string
+      progress: int
+      cur_layer: int
+      tot_layer: int
+      time_left: int
+      eta_str: string
+      nozzle_cur: int
+      nozzle_tgt: int
+      bed_cur: int
+      bed_tgt: int
+      spool_text: string
+      spool_colors: string
+    then:
+      - lambda: |-
+          const bool is_error = (printer_state == "error" || print_state == "error");
+          const bool is_printing = (!is_error && print_state == "printing");
+          const bool is_paused = (!is_error && print_state == "paused");
+          const bool is_complete = (!is_error && print_state == "complete");
+          const bool is_active = (is_printing || is_paused || is_complete);
+
+          // 1. Toggle active print view vs idle/error view
+          lv_obj_set_hidden(id(${uid}_active_box), !is_active);
+          lv_obj_set_hidden(id(${uid}_idle_box), is_active);
+
+          // 2. Determine status icon, status text, and accent color
+          const char *icon_glyph = "\U000F042B"; // printer-3d
+          const char *state_label = "Klar";
+          esphome::Color state_col = id(c_green);
+
+          if (is_error) {
+            icon_glyph = "\U000F0028"; // alert-circle
+            state_label = "Feil";
+            state_col = id(c_red);
+          } else if (is_printing) {
+            icon_glyph = "\U000F040A"; // play
+            state_label = "Skriver ut";
+            state_col = id(c_green);
+          } else if (is_paused) {
+            icon_glyph = "\U000F03E4"; // pause
+            state_label = "Pauset";
+            state_col = id(c_yellow);
+          } else if (is_complete) {
+            icon_glyph = "\U000F05E0"; // check-circle
+            state_label = "Fullført";
+            state_col = id(c_green);
+          } else if (print_state == "cancelled") {
+            icon_glyph = "\U000F042B";
+            state_label = "Avbrutt";
+            state_col = id(c_gray);
+          } else if (printer_state == "startup") {
+            icon_glyph = "\U000F042B";
+            state_label = "Starter...";
+            state_col = id(c_yellow);
+          } else if (printer_state == "shutdown") {
+            icon_glyph = "\U000F0425"; // power
+            state_label = "Avsluttet";
+            state_col = id(c_gray);
+          }
+
+          lv_color_t lv_state_col = lv_color_make(state_col.r, state_col.g, state_col.b);
+          lv_label_set_text(id(${uid}_state_icon), icon_glyph);
+          lv_obj_set_style_text_color(id(${uid}_state_icon), lv_state_col, LV_PART_MAIN);
+          lv_label_set_text(id(${uid}_state_lbl), state_label);
+
+          // 3. Active print details + G-code filename cleanup
+          //    Strips up to 2 leading "[...]" tags (e.g. "[Ext] [T] ") and
+          //    trailing "[Material] ... .gcode" metadata.
+          auto trim_str = [](std::string s) -> std::string {
+            size_t a = s.find_first_not_of(" \t\r\n");
+            if (a == std::string::npos) return "";
+            size_t b = s.find_last_not_of(" \t\r\n");
+            return s.substr(a, b - a + 1);
+          };
+          std::string clean_name = trim_str(filename);
+          for (int tag_i = 0; tag_i < 2 && !clean_name.empty() && clean_name[0] == '['; ++tag_i) {
+            size_t close_pos = clean_name.find(']');
+            if (close_pos == std::string::npos) break;
+            std::string rest = trim_str(clean_name.substr(close_pos + 1));
+            if (rest.empty() || rest[0] == '.') break;
+            clean_name = rest;
+          }
+          size_t mat_pos = clean_name.find('[');
+          if (mat_pos != std::string::npos && mat_pos > 0) {
+            clean_name = trim_str(clean_name.substr(0, mat_pos));
+          } else {
+            size_t dot_pos = clean_name.rfind('.');
+            if (dot_pos != std::string::npos && dot_pos > 0) {
+              std::string ext = clean_name.substr(dot_pos);
+              if (ext == ".gcode" || ext == ".GCODE" || ext == ".3mf" || ext == ".ufp") {
+                clean_name = trim_str(clean_name.substr(0, dot_pos));
+              }
+            }
+          }
+          if (clean_name.empty()) clean_name = "Ukjent fil";
+          lv_label_set_text(id(${uid}_filename), clean_name.c_str());
+
+          int pct = progress;
+          if (pct < 0) pct = 0;
+          if (pct > 100) pct = 100;
+          char buf[64];
+
+          snprintf(buf, sizeof(buf), "%d%%", pct);
+          lv_label_set_text(id(${uid}_pct_lbl), buf);
+          esphome::Color pct_col = is_paused ? id(c_yellow) : (is_complete ? id(c_green) : id(c_blue));
+          lv_color_t lv_pct_col = lv_color_make(pct_col.r, pct_col.g, pct_col.b);
+          lv_obj_set_style_text_color(id(${uid}_pct_lbl), lv_pct_col, LV_PART_MAIN);
+          lv_bar_set_value(id(${uid}_progress_bar), pct, LV_ANIM_OFF);
+          lv_obj_set_style_bg_color(id(${uid}_progress_bar), lv_pct_col, LV_PART_INDICATOR);
+
+          if (tot_layer > 0) {
+            snprintf(buf, sizeof(buf), "Lag %d", cur_layer);
+            lv_label_set_text(id(${uid}_layer_cur), buf);
+            snprintf(buf, sizeof(buf), "%d", tot_layer);
+            lv_label_set_text(id(${uid}_layer_tot), buf);
+          } else {
+            lv_label_set_text(id(${uid}_layer_cur), "Lag -");
+            lv_label_set_text(id(${uid}_layer_tot), "-");
+          }
+
+          // 4. Time remaining + ETA
+          if (is_active && time_left > 0) {
+            if (time_left >= 60) {
+              snprintf(buf, sizeof(buf), "%dt %dm", time_left / 60, time_left % 60);
+            } else {
+              snprintf(buf, sizeof(buf), "%dm", time_left);
+            }
+            lv_label_set_text(id(${uid}_time_left), buf);
+            std::string eta = eta_str.empty() ? "--:--" : eta_str;
+            lv_label_set_text(id(${uid}_eta_lbl), eta.c_str());
+          } else if (is_complete) {
+            lv_label_set_text(id(${uid}_time_left), "Ferdig");
+            lv_label_set_text(id(${uid}_eta_lbl), eta_str.empty() ? "" : eta_str.c_str());
+          } else {
+            lv_label_set_text(id(${uid}_time_left), "--");
+            lv_label_set_text(id(${uid}_eta_lbl), "--:--");
+          }
+
+          // 5. Idle / Error message & large icon
+          lv_label_set_text(id(${uid}_idle_icon), is_error ? "\U000F0028" : "\U000F042B");
+          esphome::Color idle_col = is_error ? id(c_red) : (printer_state == "startup" ? id(c_yellow) : id(c_green));
+          lv_obj_set_style_text_color(id(${uid}_idle_icon), lv_color_make(idle_col.r, idle_col.g, idle_col.b), LV_PART_MAIN);
+          std::string msg = printer_msg.empty() ? "Printer is ready" : printer_msg;
+          lv_label_set_text(id(${uid}_msg_lbl), msg.c_str());
+
+          // 6. Temperatures (Nozzle & Bed)
+          if (nozzle_tgt > 0) snprintf(buf, sizeof(buf), "%d/%d°", nozzle_cur, nozzle_tgt);
+          else snprintf(buf, sizeof(buf), "%d°", nozzle_cur);
+          lv_label_set_text(id(${uid}_nozzle_lbl), buf);
+
+          if (bed_tgt > 0) snprintf(buf, sizeof(buf), "%d/%d°", bed_cur, bed_tgt);
+          else snprintf(buf, sizeof(buf), "%d°", bed_cur);
+          lv_label_set_text(id(${uid}_bed_lbl), buf);
+
+          // 7. Spoolman filament swatch (single color or multicolor horizontal gradient) + label
+          lv_color_t cols[10];
+          int col_count = 0;
+          const char *p = spool_colors.c_str();
+          while (*p != '\0' && col_count < 10) {
+            while (*p == ' ' || *p == ',' || *p == '#') p++;
+            if (*p == '\0') break;
+            char *endptr = nullptr;
+            unsigned long val = strtoul(p, &endptr, 16);
+            if (endptr == p) {
+              while (*p != '\0' && *p != ',') p++;
+              continue;
+            }
+            cols[col_count++] = lv_color_hex((uint32_t) (val & 0xFFFFFFu));
+            p = endptr;
+          }
+
+          if (col_count >= 2) {
+            lv_grad_dsc_t *grad = id(${uid}_spool_grad);
+            lv_grad_horizontal_init(grad);
+            bool is_striped = (strcmp("${spool_grad_style}", "striped") == 0);
+            if (is_striped && col_count <= 5) {
+              lv_color_t s_cols[10];
+              uint8_t s_fracs[10];
+              int n_stops = col_count * 2;
+              for (int i = 0; i < col_count; i++) {
+                uint8_t f_start = (i == 0) ? 0 : (uint8_t) ((i * 255) / col_count + 1);
+                uint8_t f_end = (i == col_count - 1) ? 255 : (uint8_t) (((i + 1) * 255) / col_count);
+                s_cols[i * 2] = cols[i];
+                s_cols[i * 2 + 1] = cols[i];
+                s_fracs[i * 2] = f_start;
+                s_fracs[i * 2 + 1] = f_end;
+              }
+              lv_grad_init_stops(grad, s_cols, nullptr, s_fracs, n_stops);
+            } else {
+              lv_grad_init_stops(grad, cols, nullptr, nullptr, col_count);
+            }
+            lv_obj_set_hidden(id(${uid}_spool_swatch), true);
+            lv_obj_set_hidden(id(${uid}_spool_swatch_grad), false);
+            lv_obj_invalidate(id(${uid}_spool_swatch_grad));
+          } else {
+            lv_color_t solid = (col_count == 1) ? cols[0] : lv_color_hex(0x5F7E97u);
+            lv_obj_set_style_bg_color(id(${uid}_spool_swatch), solid, LV_PART_MAIN);
+            lv_obj_set_hidden(id(${uid}_spool_swatch_grad), true);
+            lv_obj_set_hidden(id(${uid}_spool_swatch), false);
+          }
+          lv_label_set_text(id(${uid}_spool_lbl), spool_text.empty() ? "Ingen spole" : spool_text.c_str());

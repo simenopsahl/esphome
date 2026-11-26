@@ -62,6 +62,7 @@ packages:
       icon: "\U000F1A43"
       title: "Varmepumpe"
       entity_id: climate.faircon_norgespumpa12_proxy
+  printer_3d_sim: !include ../../gui/pages/3d_printer/sim.yaml
   room_temp_tile: !include
     file: ../../gui/tiles/sensor/local.yaml
     vars:

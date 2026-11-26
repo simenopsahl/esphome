@@ -98,3 +98,13 @@
 - "\U000F0F38" # weather-tornado
 - "\U000F059D" # weather-windy
 - "\U000F059E" # weather-windy-variant
+# 3d printer
+- "\U000F042B" # printer-3d
+- "\U000F0E5A" # printer-3d-nozzle
+- "\U000F0F55" # layers-triple
+- "\U000F040A" # play
+- "\U000F03E4" # pause
+- "\U000F05E0" # check-circle
+- "\U000F0028" # alert-circle
+- "\U000F051F" # timer-sand
+- "\U000F0025" # album

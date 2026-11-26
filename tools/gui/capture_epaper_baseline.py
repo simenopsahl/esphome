@@ -7,11 +7,11 @@ compiles and runs it in headless SDL mode under WSL (`host-sdl`), populates
 sensors (both live Home Assistant API and realistic/live-fetched initial states
 plus multi-hour graph histories), captures BMP snapshots via ESPHome's native
 `snapshot.take` action, and converts them to PNGs under:
-  tools/gui_migration/epaper_baseline/<device>/<page>.png
+  tools/gui/epaper_baseline/<device>/<page>.png
 
 Usage:
-  python tools/gui_migration/capture_epaper_baseline.py [device-name ...]
-  python tools/gui_migration/capture_epaper_baseline.py --generate-only <device-name>
+  python tools/gui/capture_epaper_baseline.py [device-name ...]
+  python tools/gui/capture_epaper_baseline.py --generate-only <device-name>
 """
 
 from __future__ import annotations
@@ -27,7 +27,7 @@ from pathlib import Path
 import yaml
 
 REPO_ROOT = Path(__file__).resolve().parents[2]
-BASELINE_DIR = REPO_ROOT / "tools" / "gui_migration" / "epaper_baseline"
+BASELINE_DIR = REPO_ROOT / "tools" / "gui" / "epaper_baseline"
 HOST_YAML_PATH = REPO_ROOT / ".host-sdl-epaper.yaml"
 
 
@@ -633,7 +633,7 @@ from pathlib import Path
 from PIL import Image
 
 snap_dir = Path("/tmp/epaper_snapshots/{device_name}")
-out_dir = Path("/mnt/ha-config/esphome/tools/gui_migration/epaper_baseline/{device_name}")
+out_dir = Path("/mnt/ha-config/esphome/tools/gui/epaper_baseline/{device_name}")
 out_dir.mkdir(parents=True, exist_ok=True)
 
 for bmp in sorted(snap_dir.glob("*.bmp")):

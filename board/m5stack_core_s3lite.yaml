@@ -8,6 +8,7 @@ labels: [esp32s3, psram, ILI9342, display, BM8563, microphone, speaker, BMI270, 
 # YAML example configurations
 # https://github.com/m5stack/esphome-yaml/blob/main/common/cores3-satellite-base.yaml
 # https://github.com/m5stack/esphome-yaml/blob/main/examples/kit/cores3-base-bsp.factory.yaml
+# https://github.com/m5stack/esphome-yaml/blob/main/examples/kit/stackchan-bsp.factory.yaml
 
 packages:
   pins: !include pins/m5stack_core_s3lite.yaml
@@ -31,9 +32,9 @@ substitutions:
       model: GC0308
       # GC0308 has no hardware JPEG encoder; ESPHome converts RGB565 -> JPEG in software using PSRAM
       pixel_format: RGB565
-      resolution: 640x480
+      resolution: 320x240
       jpeg_quality: 20
-      max_framerate: 2fps
+      max_framerate: 1.5fps
       idle_framerate: 0.1fps
       agc_gain_ceiling: 8x
       wb_mode: auto
@@ -226,7 +227,7 @@ light:
 display:
   - platform: mipi_spi
     id: display_lcd
-    model: ili9342
+    model: M5CORE
     cs_pin:
       number: ${pin.int.spi.disp.cs}
       ignore_strapping_warning: true
@@ -236,14 +237,10 @@ display:
     reset_pin:
       aw9523b_id: aw9523b_hub
       number: 9
-    data_rate: 40MHz
+    data_rate: 26.67MHz
     dimensions:
       height: ${device.screen.height}
       width: ${device.screen.width}
-    transform:
-      swap_xy: false
-      mirror_x: false
-      mirror_y: false
     invert_colors: true
     auto_clear_enabled: false
     update_interval: 10s
@@ -392,6 +389,7 @@ sensor:
 esp32_camera:
   i2c_id: ${module.internal.i2c_bus}
   id: espcam
+  setup_priority: -200
   # PINS
   # CoreS3-Lite has a dedicated onboard 20MHz oscillator (X2) wired to CAM_MCLK.
   # ESPHome's esp32_camera schema still requires external_clock.pin to be an internal
@@ -423,3 +421,9 @@ esp32_camera:
   # Exposure
   aec2: true # defaults to false
   ae_level: 2
+  # Exposure and gain stay manual with the values tuned on this module; AUTO
+  # would re-converge after any scene change.
+  aec_mode: manual
+  aec_value: 800
+  agc_mode: manual
+  agc_value: 30

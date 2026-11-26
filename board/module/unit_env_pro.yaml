@@ -23,7 +23,7 @@ sensor:
     bme68x_bsec2_id: bme68x_bsec_component
     temperature:
       id: temperature_bme688
-      name: "Temperature BME688"
+      name: "Unit Env BME688 Temperature"
       disabled_by_default: true
       device_class: "temperature"
       state_class: "measurement"
@@ -34,7 +34,7 @@ sensor:
             send_every: 10
     pressure:
       id: pressure_bme688
-      name: "Pressure BME688"
+      name: "Unit Env BME688 Pressure"
       disabled_by_default: true
       device_class: "atmospheric_pressure"
       state_class: "measurement"
@@ -45,7 +45,7 @@ sensor:
             send_every: 10
     humidity:
       id: humidity_bme688
-      name: "Humidity BME688"
+      name: "Unit Env BME688 Humidity"
       disabled_by_default: true
       device_class: "humidity"
       state_class: "measurement"
@@ -56,7 +56,7 @@ sensor:
             send_every: 10
     iaq:
       id: iaq_bme688
-      name: "IAQ BME688"
+      name: "Unit Env BME688 IAQ"
       disabled_by_default: true
       device_class: "aqi"
       entity_category: diagnostic
@@ -69,7 +69,7 @@ sensor:
             - component.update: iaq_classification_bme688
     iaq_static:
       id: static_iaq_bme688
-      name: "Static IAQ BME688"
+      name: "Unit Env BME688 Static IAQ"
       disabled_by_default: true
       device_class: "aqi"
       entity_category: diagnostic
@@ -82,7 +82,7 @@ sensor:
             - component.update: static_iaq_classification_bme688
     co2_equivalent:
       id: eco2_bme688
-      name: "CO2 equivalent BME688"
+      name: "Unit Env BME688 CO2 equivalent"
       device_class: "carbon_dioxide"
       state_class: "measurement"
       accuracy_decimals: 1
@@ -95,7 +95,7 @@ sensor:
             send_every: 10
     breath_voc_equivalent:
       id: evoc_bme688
-      name: "VOC equivalent BME688"
+      name: "Unit Env BME688 VOC equivalent"
       device_class: "volatile_organic_compounds_parts"
       accuracy_decimals: 2
       filters:
@@ -108,7 +108,7 @@ sensor:
     gas_resistance:
       id: gas_resistance_bme688
       # Gas resistance in Ω
-      name: "Gas resistance"
+      name: "Unit Env BME688 Gas resistance"
       entity_category: diagnostic
       disabled_by_default: true
       filters:
@@ -119,7 +119,7 @@ sensor:
   - platform: combination
     type: min
     id: combined_iaq_bme688
-    name: "Combined IAQ BME688"
+    name: "Unit Env BME688 Combined IAQ"
     device_class: aqi
     unit_of_measurement: ""
     state_class: "measurement"
@@ -134,7 +134,7 @@ sensor:
 text_sensor:
   - platform: template
     id: iaq_classification_bme688
-    name: "IAQ classification"
+    name: "Unit Env BME688 IAQ classification"
     icon: "mdi:checkbox-marked-circle-outline"
     disabled_by_default: true
     entity_category: diagnostic
@@ -173,7 +173,7 @@ text_sensor:
 
   - platform: template
     id: static_iaq_classification_bme688
-    name: "Static IAQ classification"
+    name: "Unit Env BME688 Static IAQ classification"
     icon: "mdi:checkbox-marked-circle-outline"
     disabled_by_default: true
     entity_category: diagnostic
@@ -218,7 +218,7 @@ text_sensor:
 
   - platform: template
     id: combined_iaq_classification_bme688
-    name: "Combined IAQ classification"
+    name: "Unit Env BME688 Combined IAQ classification"
     icon: "mdi:checkbox-marked-circle-outline"
     entity_category: diagnostic
     lambda: |-

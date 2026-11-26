@@ -1,0 +1,9 @@
+# Compatibility stub for landscape 1280x720 displays (e.g. M5Stack Core Tab5)
+
+substitutions:
+  screen_width: "1280"
+  screen_height: "720"
+  chrome_footer: "true"
+
+packages:
+  gui_main: !include main.yaml

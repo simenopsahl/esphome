@@ -1,0 +1,9 @@
+# Compatibility stub for portrait 720x1280 displays (e.g. M5Stack Core Tab5)
+
+substitutions:
+  screen_width: "720"
+  screen_height: "1280"
+  chrome_footer: "true"
+
+packages:
+  gui_main: !include main.yaml

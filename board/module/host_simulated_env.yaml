@@ -62,22 +62,9 @@ esphome:
       then:
         # Seed NordPool prices & times if Home Assistant has not populated them
         - lambda: |-
-            if (std::isnan(id(nordpool_price_0).state)) {
-              const float mock_prices[9] = {82.0f, 75.0f, 68.0f, 94.0f, 135.0f, 162.0f, 140.0f, 110.0f, 88.0f};
-              id(nordpool_price_0).publish_state(mock_prices[0]);
-              id(nordpool_price_1).publish_state(mock_prices[1]);
-              id(nordpool_price_2).publish_state(mock_prices[2]);
-              id(nordpool_price_3).publish_state(mock_prices[3]);
-              id(nordpool_price_4).publish_state(mock_prices[4]);
-              id(nordpool_price_5).publish_state(mock_prices[5]);
-              id(nordpool_price_6).publish_state(mock_prices[6]);
-              id(nordpool_price_7).publish_state(mock_prices[7]);
-              id(nordpool_price_8).publish_state(mock_prices[8]);
-              id(nordpool_time_0).publish_state("12");
-              id(nordpool_time_2).publish_state("14");
-              id(nordpool_time_4).publish_state("16");
-              id(nordpool_time_6).publish_state("18");
-              id(nordpool_time_8).publish_state("20");
+            if (!id(nordpool_prices_text).has_state() || id(nordpool_prices_text).state.empty()) {
+              id(nordpool_prices_text).publish_state("[82, 75, 68, 94, 135, 162, 140, 110, 88]");
+              id(nordpool_times_text).publish_state("['12', '13', '14', '15', '16', '17', '18', '19', '20']");
             }
             if (!id(ha_weather_condition).has_state() || id(ha_weather_condition).state.empty()) {
               id(ha_weather_condition).publish_state("partlycloudy");

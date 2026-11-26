@@ -47,7 +47,7 @@ sensor:
     id: dual_kmeter_internal_sensor
     channel: INTERNAL
     update_interval: 60s
-    name: "Temperature DualKMeter Internal"
+    name: "DualKMeter Internal Temperature"
     device_class: "temperature"
     state_class: "measurement"
     disabled_by_default: true
@@ -63,7 +63,7 @@ sensor:
     id: dual_kmeter_1_sensor
     channel: KMETER_1
 #    update_interval: 45s
-    name: "Temperature DualKMeter 1" # Top probe
+    name: "DualKMeter 1 Temperature" # Top probe
     device_class: "temperature"
     state_class: "measurement"
     accuracy_decimals: 2
@@ -95,7 +95,7 @@ sensor:
     id: dual_kmeter_2_sensor
     channel: KMETER_2
 #    update_interval: 45s
-    name: "Temperature DualKMeter 2" # Bottom probe
+    name: "DualKMeter 2 Temperature" # Bottom probe
     device_class: "temperature"
     state_class: "measurement"
     accuracy_decimals: 2
@@ -143,7 +143,7 @@ sensor:
   - platform: combination
     type: median
     id: dual_kmeter_mix_sensor
-    name: "Temperature DualKMeter Mix"
+    name: "DualKMeter Mix Temperature"
     device_class: "temperature"
     state_class: "measurement"
     accuracy_decimals: 2
