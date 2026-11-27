@@ -1,0 +1,93 @@
+# GUI Dashboard Tiles (`gui/tiles/`)
+
+Modular grid-cell tiles that inject themselves into `page_dashboard` (or any custom `page_id` built with [`../pages/grid_dashboard/page.yaml`](../pages/grid_dashboard/page.yaml)) using `!extend`.
+
+Each tile is a self-contained package bundling both its LVGL button/card widget and its local (`local.yaml`) or Home Assistant (`remote.yaml`) state/action bindings.
+
+| `320×240` Dashboard | `800×480` Dashboard |
+| :---: | :---: |
+| ![320x240 dashboard](../img/screenshots/lcd/320x240_dashboard.png) | ![800x480 dashboard](../img/screenshots/lcd/800x480_dashboard.png) |
+
+---
+
+## Available Tiles
+
+| Tile Folder | Variants | Purpose & Interaction | Required `vars:` (beyond `uid`, `row`, `col`) |
+| :--- | :--- | :--- | :--- |
+| [`clock/`](clock/) | `flip_clock.yaml`, `time_button.yaml` | 24h split-card flip clock (optional Norwegian date via `show_date: true`) or compact digital clock button; taps to `page_analog_clock` (`click_page`). | — |
+| [`climate/`](climate/) | `local.yaml`, `remote.yaml` | Displays live target temperature & HVAC state; tapping opens `page_climate` (`remote.yaml` auto-pulls `gui/pages/climate/sensors.yaml`). | `entity_id` (remote) / `climate_id` (local) |
+| [`sensor/`](sensor/) | `local.yaml`, `remote.yaml` | Read-only numeric value tile with `unit`, `format`, and optional `click_page`. | `entity_id` (remote) / `sensor_id` (local), `title`, `icon` |
+| [`binary_sensor/`](binary_sensor/) | `local.yaml`, `remote.yaml` | Read-only on/off state indicator tile (`state_on`, `state_off`). | `entity_id` / `binary_sensor_id`, `title`, `icon` |
+| [`text_sensor/`](text_sensor/) | `local.yaml`, `remote.yaml` | Displays text state or HA `attribute:` string. | `entity_id` / `text_sensor_id`, `title`, `icon` |
+| [`switch/`](switch/) | `local.yaml`, `remote.yaml` | Stateful toggle tile (`switch.toggle` / custom `service:` on tap). | `entity_id` / `switch_id`, `title`, `icon` |
+| [`light/`](light/) | `local.yaml`, `remote.yaml` | Toggle + live brightness `%` readout (`light.toggle` / custom `service:`). | `entity_id` / `light_id`, `title`, `icon` |
+| [`button/`](button/) | `local.yaml`, `remote.yaml` | Stateless action tile executing an ESPHome `script_id` or HA `service:`. | `entity_id` / `script_id`, `title`, `icon` |
+| [`imu/`](imu/) | `local.yaml` | Live circular bubble-level crosshair tracking `motion_roll` & `motion_pitch` (`max_angle`, `level_threshold`). | Optional (`roll_sensor_id`, `pitch_sensor_id`) |
+
+### Common Optional `vars:`
+
+All tiles support `page_id` (default: `page_dashboard`), `row_span` (default: `"1"`), `col_span` (default: `"1"`), `icon_font`, `title_font`, `value_font`, and `click_page` (on read-only/clock/climate tiles).
+
+---
+
+## Complete Example (`m5s-c3se-4d0a70.yaml` + `m5s-c3lite-74ee0c.yaml` pattern)
+
+1. Include [`../pages/grid_dashboard/page.yaml`](../pages/grid_dashboard/page.yaml) under `lvgl: pages:` with your desired grid `layout` (`<rows>x<cols>`).
+2. Add any combination of tiles under `packages:` referencing matching `(row, col)` coordinates:
+
+```yaml
+packages:
+  colors: !include gui/themes/colors_night_owl.yaml
+  lvgl: !include gui/main.yaml
+
+  # Row 0: 2-column Flip Clock with date
+  tile_flip_clock: !include
+    file: gui/tiles/clock/flip_clock.yaml
+    vars:
+      uid: flip_clock
+      row: 0
+      col: 0
+      col_span: 2
+      show_date: true
+
+  # Row 1, Col 0: Climate tile (auto-pulls gui/pages/climate/sensors.yaml)
+  tile_climate: !include
+    file: gui/tiles/climate/remote.yaml
+    vars:
+      uid: heatpump
+      row: 1
+      col: 0
+      entity_id: climate.etg1_stue_panelovn_bt
+      title: "Panelovn"
+      icon: "\U000F1A43"
+
+  # Row 1, Col 1: Numeric sensor tile opening page_temperature on tap
+  tile_room_temp: !include
+    file: gui/tiles/sensor/remote.yaml
+    vars:
+      uid: tile_room_temp
+      row: 1
+      col: 1
+      icon: "\U000F050F"
+      title: "Rom"
+      entity_id: sensor.etg1_stue_temperature
+      unit: "°C"
+      format: "%.1f"
+      click_page: page_temperature
+
+substitutions:
+  display:
+    home_page: page_dashboard
+
+lvgl:
+  pages:
+    - <<: !include
+        file: gui/pages/grid_dashboard/page.yaml
+        vars:
+          page_title: "Kontrollpanel"
+          layout: 2x2
+    - <<: !include
+        file: gui/pages/climate/page.yaml
+        vars:
+          page_title: "Panelovn"
+```
