@@ -74,6 +74,14 @@ binary_sensor:
       } else {
         return false;
       }
+  - platform: homeassistant
+    entity_id: binary_sensor.etg1_bad_vvb_temperature_trend_down
+    id: vvb_trend_down
+    on_state:
+      - then:
+          - script.execute:
+              id: set_tank_draining
+              state: !lambda "return x;"
 
 sensor:
   # Combine sensors
@@ -163,8 +171,15 @@ sensor:
     id: vvb_temperature_mix
     on_value:
       - then:
-          - lvgl.label.update:
-              id: lbl_temp_kmeter_mix_value
-              text:
-                format: "%.1f"
-                args: [ 'x' ]
+          - script.execute:
+              id: update_tank_mix
+              current_temp: !lambda "return x;"
+
+  - platform: homeassistant
+    entity_id: sensor.shelly1pmg3_dcda0cb0f9cc_switch_0_power
+    id: vvb_power
+    on_value:
+      - then:
+          - script.execute:
+              id: set_tank_heating
+              state: !lambda "return !std::isnan(x) && x > 50.0f;"
