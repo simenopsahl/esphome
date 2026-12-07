@@ -18,7 +18,7 @@ obj:
     type: grid
     grid_columns: >-
       ${ ["FR(1)"] if (card_layout|default("auto") == "column" or (card_layout|default("auto") == "auto" and (screen_height|int) < 280 and (screen_width|int) >= 600))
-         else ["FR(1)", (stat_width|default(88 if ([screen_width|int, screen_height|int]|min) <= 300 else (126 if ([screen_width|int, screen_height|int]|max) <= 960 else 240)))|string] }
+         else ["FR(1)", (stat_width|default("CONTENT"))|string] }
     grid_rows: >-
       ${ ["CONTENT", "FR(1)"] if (card_layout|default("auto") == "column" or (card_layout|default("auto") == "auto" and (screen_height|int) < 280 and (screen_width|int) >= 600))
          else ["FR(1)"] }
@@ -35,7 +35,7 @@ obj:
         grid_cell_x_align: STRETCH
         grid_cell_y_align: STRETCH
         bg_opa: TRANSP
-        border_width: ${ "1" if ([screen_width|int, screen_height|int]|max) <= 960 else "2" }
+        border_width: ${ border_width | default("0") }
         border_color: c_ep_fg
         radius: 0
         pad_all: 0
@@ -62,8 +62,13 @@ obj:
           ${ "0" if (card_layout|default("auto") == "column" or (card_layout|default("auto") == "auto" and (screen_height|int) < 280 and (screen_width|int) >= 600))
              else "1" }
         grid_cell_row_pos: 0
-        grid_cell_x_align: STRETCH
+        grid_cell_x_align: >-
+          ${ "STRETCH" if (card_layout|default("auto") == "column" or (card_layout|default("auto") == "auto" and (screen_height|int) < 280 and (screen_width|int) >= 600))
+             else "END" }
         grid_cell_y_align: CENTER
+        width: >-
+          ${ "100%" if (card_layout|default("auto") == "column" or (card_layout|default("auto") == "auto" and (screen_height|int) < 280 and (screen_width|int) >= 600))
+             else "SIZE_CONTENT" }
         height: SIZE_CONTENT
         bg_opa: TRANSP
         border_width: 0
@@ -79,7 +84,10 @@ obj:
                else "CENTER" }
           flex_align_cross: >-
             ${ "CENTER" if (card_layout|default("auto") == "column" or (card_layout|default("auto") == "auto" and (screen_height|int) < 280 and (screen_width|int) >= 600))
-               else "START" }
+               else "END" }
+          flex_align_track: >-
+            ${ "CENTER" if (card_layout|default("auto") == "column" or (card_layout|default("auto") == "auto" and (screen_height|int) < 280 and (screen_width|int) >= 600))
+               else "END" }
           pad_row: 0
           pad_column: 4
         widgets:

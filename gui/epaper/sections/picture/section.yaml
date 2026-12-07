@@ -20,13 +20,15 @@ obj:
   widgets:
     - obj:
         id: card_ep_daily_photo
-        width: SIZE_CONTENT
-        height: SIZE_CONTENT
+        width: 100%
+        height: ${ (((((screen_width|int) - (epaper_pad_x|int) * 2 - (epaper_nav_pad_left|int) - (epaper_nav_pad_right|int) - 52) / 2.0) * 480.0 / 800.0) | round) | int }
         bg_opa: TRANSP
-        border_width: 2
+        border_width: 0
         border_color: c_ep_divider
         radius: 8
-        pad_all: 6
+        clip_corner: true
+        scrollable: false
+        pad_all: 0
         scrollbar_mode: "OFF"
         widgets:
           - image:
@@ -35,4 +37,4 @@ obj:
               align: CENTER
               pivot_x: 400
               pivot_y: 240
-              scale: ${ ([(((screen_width|int) - 160) / 2.0) / 800.0, 1.0]|min) | round(3) }
+              scale: ${ (((((screen_width|int) - (epaper_pad_x|int) * 2 - (epaper_nav_pad_left|int) - (epaper_nav_pad_right|int) - 52) / 2.0) / 800.0) + 0.002) | round(3) }

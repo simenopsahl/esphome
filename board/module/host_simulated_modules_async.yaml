@@ -5,10 +5,11 @@ labels: [virtual, simulated, cc1101, kmeter, air_quality, lvgl]
 
 substitutions:
   module:
-    tank_temp_min: "25.0"
-    tank_temp_max: "58.0"
     cc1101:
       water_meter_serial: "12345678"
+
+packages:
+  dual_kmeter_ui: !include ../../gui/pages/dual_kmeter/ui_sync.yaml
 
 lvgl:
   pages:
@@ -55,26 +56,18 @@ esphome:
             text: "7"
 
         # --- Dual KMeter (VVB Water Tank) Mock Values ---
-        - lvgl.label.update:
-            id: lbl_temp_kmeter_top_shadow
-            text: "68.5"
-        - lvgl.label.update:
-            id: lbl_temp_kmeter_top_value
-            text: "68.5"
-        - lvgl.label.update:
-            id: lbl_temp_kmeter_bottom_shadow
-            text: "41.2"
-        - lvgl.label.update:
-            id: lbl_temp_kmeter_bottom_value
-            text: "41.2"
-        - lvgl.label.update:
-            id: lbl_temp_kmeter_mix_value
-            text: "54.8"
-        - lvgl.bar.update:
-            id: tank_graphic
-            min_value: 250
-            max_value: 580
-            value: 418
+        - script.execute:
+            id: update_tank_top
+            current_temp: 75.6
+        - script.execute:
+            id: update_tank_bottom
+            current_temp: 44.2
+        - script.execute:
+            id: update_tank_mix
+            current_temp: 59.9
+        - script.execute:
+            id: set_tank_heating
+            state: true
 
         # --- CC1101 wMBus Water Meter Mock Values ---
         - lvgl.label.update:

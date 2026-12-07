@@ -10,6 +10,12 @@
 
 .EXAMPLE
   pwsh tools/host_sdl/host-sdl.ps1 run                        # build + run default layout
+  pwsh tools/host_sdl/host-sdl.ps1 run m5s-air-quality-b62db0 # virtualize + run real e-Paper device
+  pwsh tools/host_sdl/host-sdl.ps1 run m5s-c3se-4d0a70        # virtualize + run real LCD device
+  pwsh tools/host_sdl/host-sdl.ps1 run seeed-trmnl-e1003-190420 # virtualize + run E1003 Gray16 dashboard
+  pwsh tools/host_sdl/host-sdl.ps1 run m5s-c3se-4d0a70 -Live  # wait for live HA states instead of mock data
+  pwsh tools/host_sdl/host-sdl.ps1 run m5s-c3se-4d0a70 -DebugOutline # draw LVGL widget bounding boxes
+  pwsh tools/host_sdl/host-sdl.ps1 run seeed-trmnl-e1001-85a7d0 -HardwareRotation # keep sideways/flipped panel orientation
   pwsh tools/host_sdl/host-sdl.ps1 run 480x320                # build + run gui/480x320.yaml
   pwsh tools/host_sdl/host-sdl.ps1 run -Size 320x240          # explicit WxH resolution override
   pwsh tools/host_sdl/host-sdl.ps1 run 240x320 -Modules       # include simulated module pages (air_quality, dual_kmeter, cc1101)
@@ -41,6 +47,15 @@ param(
 
   # Use .host-sdl-epaper.yaml instead of .host-sdl.yaml
   [switch]$Epaper,
+
+  # Skip offline mock seed values when virtualizing a real device YAML (use live HA API)
+  [switch]$Live,
+
+  # Draw LVGL debug bounding boxes around widgets (sets lvgl.debug_outline: true)
+  [switch]$DebugOutline,
+
+  # Keep physical panel orientation/rotation on e-Paper host SDL instead of rotating upright
+  [switch]$HardwareRotation,
 
   [string]$Distro = 'Ubuntu',
   [int]$ScreenshotPort = 8080,
@@ -119,6 +134,9 @@ switch ($Command) {
     if ($Size) { $runArgs += "--size '$Size'" }
     if ($Modules) { $runArgs += "--modules" }
     if ($Cc1101Mode) { $runArgs += "--cc1101-mode '$Cc1101Mode'" }
+    if ($Live) { $runArgs += "--live" }
+    if ($DebugOutline) { $runArgs += "--debug-outline" }
+    if ($HardwareRotation) { $runArgs += "--hardware-rotation" }
     $argString = $runArgs -join ' '
     Invoke-Wsl "bash '$repo/tools/host_sdl/run.sh' $argString"
   }

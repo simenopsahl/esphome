@@ -105,6 +105,7 @@ obj:
                 type: flex
                 flex_flow: COLUMN
                 flex_align_cross: CENTER
+                flex_align_track: CENTER
                 pad_row: ${ "2" if ([screen_width|int, screen_height|int]|max) <= 960 else "6" }
               widgets:
                 - label:
@@ -134,6 +135,7 @@ obj:
                 type: flex
                 flex_flow: COLUMN
                 flex_align_cross: CENTER
+                flex_align_track: CENTER
                 pad_row: ${ "2" if ([screen_width|int, screen_height|int]|max) <= 960 else "6" }
               widgets:
                 - label:
@@ -163,6 +165,7 @@ obj:
                 type: flex
                 flex_flow: COLUMN
                 flex_align_cross: CENTER
+                flex_align_track: CENTER
                 pad_row: ${ "2" if ([screen_width|int, screen_height|int]|max) <= 960 else "6" }
               widgets:
                 - label:
@@ -192,6 +195,7 @@ obj:
                 type: flex
                 flex_flow: COLUMN
                 flex_align_cross: CENTER
+                flex_align_track: CENTER
                 pad_row: ${ "2" if ([screen_width|int, screen_height|int]|max) <= 960 else "6" }
               widgets:
                 - label:
@@ -221,6 +225,7 @@ obj:
                 type: flex
                 flex_flow: COLUMN
                 flex_align_cross: CENTER
+                flex_align_track: CENTER
                 pad_row: ${ "2" if ([screen_width|int, screen_height|int]|max) <= 960 else "6" }
               widgets:
                 - label:

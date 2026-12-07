@@ -1,0 +1,174 @@
+# Thermal-gradient UI state & update scripts for gui/pages/dual_kmeter/page.yaml.
+#
+# Included by hardware modules (board/module/module_dual_kmeter.yaml) and
+# virtual host-sdl configurations so all page_kmeter targets share the same
+# gradient calculation, label updates, and draining/heating status pill logic.
+
+globals:
+  - id: tank_top_temp
+    type: float
+    initial_value: "NAN"
+  - id: tank_bottom_temp
+    type: float
+    initial_value: "NAN"
+  - id: tank_mix_temp
+    type: float
+    initial_value: "NAN"
+  - id: tank_is_draining
+    type: bool
+    initial_value: "false"
+  - id: tank_is_heating
+    type: bool
+    initial_value: "false"
+
+lvgl:
+  gradients:
+    - id: tank_thermal_grad
+      direction: VERTICAL
+      stops:
+        - color: 0xD32F2F
+          position: 0%
+        - color: 0xF4511E
+          position: 25%
+        - color: 0xFFB74D
+          position: 50%
+        - color: 0x29B6F6
+          position: 75%
+        - color: 0x1565C0
+          position: 100%
+
+script:
+  - id: update_tank_visual
+    then:
+      - lambda: |-
+          float top_t = id(tank_top_temp);
+          float bot_t = id(tank_bottom_temp);
+          bool top_nan = std::isnan(top_t);
+          bool bot_nan = std::isnan(bot_t);
+          if (top_nan && bot_nan) {
+            return;
+          }
+          if (top_nan) top_t = bot_t;
+          if (bot_nan) bot_t = top_t;
+
+          // Physical 5-stop temperature -> RGB colormap
+          auto temp_to_color = [](float t) -> lv_color_t {
+            struct Stop { float t; uint8_t r, g, b; };
+            static const Stop stops[] = {
+              {25.0f,  21, 101, 192},  // deep cold blue (#1565C0)
+              {38.0f,  41, 182, 246},  // cool cyan (#29B6F6)
+              {50.0f, 255, 183,  77},  // warm amber (#FFB74D)
+              {60.0f, 244,  81,  30},  // hot orange-red (#F4511E)
+              {72.0f, 211,  47,  47},  // deep hot red (#D32F2F)
+            };
+            if (t <= stops[0].t) return lv_color_make(stops[0].r, stops[0].g, stops[0].b);
+            if (t >= stops[4].t) return lv_color_make(stops[4].r, stops[4].g, stops[4].b);
+            for (int i = 0; i < 4; i++) {
+              if (t <= stops[i + 1].t) {
+                float u = (t - stops[i].t) / (stops[i + 1].t - stops[i].t);
+                uint8_t r = (uint8_t) lroundf(stops[i].r + u * (stops[i + 1].r - stops[i].r));
+                uint8_t g = (uint8_t) lroundf(stops[i].g + u * (stops[i + 1].g - stops[i].g));
+                uint8_t b = (uint8_t) lroundf(stops[i].b + u * (stops[i + 1].b - stops[i].b));
+                return lv_color_make(r, g, b);
+              }
+            }
+            return lv_color_make(211, 47, 47);
+          };
+
+          // Smooth thermocline moving with bottom reserve (25..60°C -> y_mid 0.48..0.84)
+          float hot_reserve = std::max(0.0f, std::min(1.0f, (bot_t - 25.0f) / 35.0f));
+          float y_mid = 0.48f + 0.36f * hot_reserve;
+          float band_half = 0.22f;
+
+          lv_color_t gcols[5];
+          uint8_t gfrac[5] = {0, 64, 128, 192, 255};
+          for (int i = 0; i < 5; i++) {
+            float y = i * 0.25f;
+            float s;
+            if (y == 0.0f) {
+              s = 0.0f;
+            } else if (y == 1.0f) {
+              s = 1.0f;
+            } else {
+              float u = std::max(0.0f, std::min(1.0f, (y - (y_mid - band_half)) / (2.0f * band_half)));
+              s = u * u * (3.0f - 2.0f * u);
+            }
+            float temp_at_y = top_t + (bot_t - top_t) * s;
+            gcols[i] = temp_to_color(temp_at_y);
+          }
+
+          lv_grad_dsc_t *grad = id(tank_thermal_grad);
+          lv_grad_vertical_init(grad);
+          lv_grad_init_stops(grad, gcols, nullptr, gfrac, 5);
+          lv_obj_invalidate(id(tank_graphic));
+
+  - id: update_tank_status
+    then:
+      - lambda: |-
+          if (id(tank_is_draining)) {
+            lv_label_set_text(id(lbl_tank_status_icon), "\U000F058E");
+            lv_obj_set_style_text_color(id(lbl_tank_status_icon), lv_color_hex(0x29B6F6u), LV_PART_MAIN);
+            lv_obj_set_style_border_color(id(tank_status_pill), lv_color_hex(0x29B6F6u), LV_PART_MAIN);
+            lv_label_set_text(id(lbl_tank_status_text), "Tapper");
+          } else if (id(tank_is_heating)) {
+            lv_label_set_text(id(lbl_tank_status_icon), "\U000F0238");
+            lv_obj_set_style_text_color(id(lbl_tank_status_icon), lv_color_hex(0xF78C6Cu), LV_PART_MAIN);
+            lv_obj_set_style_border_color(id(tank_status_pill), lv_color_hex(0xF78C6Cu), LV_PART_MAIN);
+            lv_label_set_text(id(lbl_tank_status_text), "Varmer");
+          } else {
+            lv_label_set_text(id(lbl_tank_status_icon), "\U000F05E0");
+            lv_obj_set_style_text_color(id(lbl_tank_status_icon), lv_color_hex(0xADDB67u), LV_PART_MAIN);
+            lv_obj_set_style_border_color(id(tank_status_pill), lv_color_hex(0x5F7E97u), LV_PART_MAIN);
+            lv_label_set_text(id(lbl_tank_status_text), "Klar");
+          }
+
+  - id: update_tank_top
+    parameters:
+      current_temp: float
+    then:
+      - lambda: |-
+          if (std::isnan(current_temp)) return;
+          id(tank_top_temp) = current_temp;
+          char buf[16];
+          snprintf(buf, sizeof(buf), "%.1f", current_temp);
+          lv_label_set_text(id(lbl_temp_kmeter_top_shadow), buf);
+          lv_label_set_text(id(lbl_temp_kmeter_top_value), buf);
+      - script.execute: update_tank_visual
+
+  - id: update_tank_bottom
+    parameters:
+      current_temp: float
+    then:
+      - lambda: |-
+          if (std::isnan(current_temp)) return;
+          id(tank_bottom_temp) = current_temp;
+          char buf[16];
+          snprintf(buf, sizeof(buf), "%.1f", current_temp);
+          lv_label_set_text(id(lbl_temp_kmeter_bottom_shadow), buf);
+          lv_label_set_text(id(lbl_temp_kmeter_bottom_value), buf);
+      - script.execute: update_tank_visual
+
+  - id: update_tank_mix
+    parameters:
+      current_temp: float
+    then:
+      - lambda: |-
+          if (std::isnan(current_temp)) return;
+          id(tank_mix_temp) = current_temp;
+          char buf[16];
+          snprintf(buf, sizeof(buf), "%.1f", current_temp);
+          lv_label_set_text(id(lbl_temp_kmeter_mix_value), buf);
+
+  - id: set_tank_draining
+    parameters:
+      state: bool
+    then:
+      - lambda: 'id(tank_is_draining) = state;'
+      - script.execute: update_tank_status
+
+  - id: set_tank_heating
+    parameters:
+      state: bool
+    then:
+      - lambda: 'id(tank_is_heating) = state;'
+      - script.execute: update_tank_status

@@ -9,7 +9,7 @@
       - script.execute:
           id: set_page_title
           title: ${page_title}
-          icon: "\U000F1807"
+          icon: "\U000F0F92"
     <<: !include
       file: ../../functions/swipe_navigation.yaml
     widgets:
@@ -24,87 +24,66 @@
             flex_align_track: CENTER
           widgets:
             # --- The Water Tank Graphic ---
-            # Wrapped in a transparent container to isolate the layout engine
-            - container:
-                width: 110
-                height: 166
-                pad_left: ${container_pad_left}
-                pad_right: ${container_pad_right}
-                # By being a standard rigid container, the parent's FLEX ROW will center this perfectly.
+            - obj:
+                id: tank_graphic
+                width: 96
+                height: 162
+                radius: 34
+                clip_corner: true
+                border_width: 2
+                border_color: c_gray
+                bg_opa: COVER
+                bg_grad: tank_thermal_grad
+                pad_all: 0
+                scrollbar_mode: "OFF"
                 widgets:
-                  # 1. The Bar Widget (Base Layer)
-                  - bar:
-                      id: tank_graphic
-                      width: 100%
-                      height: 100%
-                      pad_all: 0
-                      radius: 38
-                      border_width: 2
-                      border_color: c_red
-                      # Hot water background
-                      bg_color: c_red
-                      bg_opa: 100%
-                      # Define the scale
-                      min_value: ${(module.tank_temp_min | float(32) * 10) | round | int}
-                      max_value: ${(module.tank_temp_max | float(53) * 10) | round | int}
-                      # Cold water indicator
-                      indicator:
-                        border_width: 2
-                        border_color: c_blue
-                        bg_color: c_blue
-                        bg_opa: 100%
-                        radius: 0
-                
-                  # 2a. Top Temp Drop Shadow (Rendered first so it sits behind)
+                  # Top Temp Drop Shadow
                   - label:
                       id: lbl_temp_kmeter_top_shadow
                       text: "?"
                       text_font: font_xl
-                      text_color: c_bg_p
+                      text_color: c_black
                       align: TOP_MID
-                      # Offset by 2 pixels
                       x: 2
-                      y: 17
-                  # 2b. Top Temp (Probe 1) Main Text (Rendered second so it sits on top)
+                      y: 16
+                  # Top Temp Main Text
                   - label:
                       id: lbl_temp_kmeter_top_value
                       text: "?"
                       text_font: font_xl
-                      text_color: c_black
+                      text_color: c_text_p
                       align: TOP_MID
-                      y: 15
+                      y: 14
 
-                  # 3a. Bottom Temp Drop Shadow (Rendered first so it sits behind)
+                  # Bottom Temp Drop Shadow
                   - label:
                       id: lbl_temp_kmeter_bottom_shadow
                       text: "?"
                       text_font: font_xl
-                      text_color: c_bg_p
+                      text_color: c_black
                       align: BOTTOM_MID
-                      # Offset by 2 pixels
                       x: 2
-                      y: -13
-                  # 3b. Bottom Temp (Probe 2) Main Text (Rendered second so it sits on top)
+                      y: -12
+                  # Bottom Temp Main Text
                   - label:
                       id: lbl_temp_kmeter_bottom_value
                       text: "?"
                       text_font: font_xl
-                      text_color: c_black
+                      text_color: c_text_p
                       align: BOTTOM_MID
-                      y: -15
+                      y: -14
 
             # --- The Info Panel (Flanked) ---
             - container:
                 width: SIZE_CONTENT
                 height: SIZE_CONTENT
-                pad_left: ${container_pad_left}
-                pad_right: ${container_pad_right}
                 layout:
                   type: FLEX
                   flex_flow: COLUMN
                   flex_align_main: CENTER
                   flex_align_cross: CENTER
-                  pad_row: 10
+                  flex_align_track: CENTER
+                  pad_row: 8
                 widgets:
                   - label:
                       text: "Mix"
@@ -128,3 +107,32 @@
                             text: "°C"
                             text_font: font_xl
                             text_color: c_text_s
+                  - obj:
+                      id: tank_status_pill
+                      width: SIZE_CONTENT
+                      height: SIZE_CONTENT
+                      bg_color: c_bg_p
+                      bg_opa: COVER
+                      border_width: 1
+                      border_color: c_gray
+                      radius: 14
+                      pad_top: 4
+                      pad_bottom: 4
+                      pad_left: 10
+                      pad_right: 10
+                      layout:
+                        type: FLEX
+                        flex_flow: ROW
+                        flex_align_cross: CENTER
+                        pad_column: 6
+                      widgets:
+                        - label:
+                            id: lbl_tank_status_icon
+                            text: "\U000F05E0"
+                            text_font: mdi_sm
+                            text_color: c_green
+                        - label:
+                            id: lbl_tank_status_text
+                            text: "Klar"
+                            text_font: font_sm
+                            text_color: c_text_p

@@ -60,6 +60,11 @@ script:
           id(data_updated) = true;
       - if:
           condition:
+            lambda: 'return id(${uid}_count) > 0;'
+          then:
+            - script.execute: epaper_draw_${uid}
+      - if:
+          condition:
             lambda: 'return !(${remote_series | default("false")});'
           then:
             - if:
@@ -131,7 +136,7 @@ script:
           lv_obj_t *box = id(${uid}_plot_box);
           auto *line = id(${uid}_line);
           if (box == nullptr || line == nullptr) return;
-          lv_obj_update_layout(box);
+          lv_obj_update_layout(lv_obj_get_screen(box));
           int box_w = lv_obj_get_content_width(box);
           int box_h = lv_obj_get_content_height(box);
           int n = id(${uid}_count);

@@ -47,6 +47,7 @@ substitutions:
   screen_width: "320"
   screen_height: "240"
   sim_modules_pkg: "host_simulated_modules_none"
+  lvgl_debug_outline: "false"
   common:
     log_level: DEBUG
   device:
@@ -126,4 +127,7 @@ binary_sensor:
   - id: !extend btn_c
     on_press:
       - lvgl.page.next
+
+lvgl:
+  debug_outline: ${lvgl_debug_outline}
 

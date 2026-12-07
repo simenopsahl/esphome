@@ -43,6 +43,26 @@ pwsh tools/host_sdl/host-sdl.ps1 run 480x320
 pwsh tools/host_sdl/host-sdl.ps1 run 128x128
 ```
 
+### Run Any Specific Device Config
+Pass a device YAML name (without `.yaml`) to auto-translate that node into `.host-sdl-device.yaml` via `tools/host_sdl/virtualize_device.py`:
+```powershell
+# e-Paper devices (auto-detects panel size, theme, fonts, chrome, pages, rotation):
+pwsh tools/host_sdl/host-sdl.ps1 run m5s-air-quality-b62db0
+pwsh tools/host_sdl/host-sdl.ps1 run seeed-trmnl-e1003-190420
+
+# LCD devices (auto-detects gui/main.yaml or <W>x<H>.yaml, tiles, custom pages, module pages):
+pwsh tools/host_sdl/host-sdl.ps1 run m5s-c3se-4d0a70
+pwsh tools/host_sdl/host-sdl.ps1 config m5s-c3lite-74ee0c   # validate generated YAML without compiling
+
+# Skip offline mock seed values to test live Home Assistant entity updates:
+pwsh tools/host_sdl/host-sdl.ps1 run m5s-c3se-4d0a70 -Live
+
+# Enable LVGL widget bounding boxes (works on both device configs and generic layouts):
+pwsh tools/host_sdl/host-sdl.ps1 run m5s-c3se-4d0a70 -DebugOutline
+pwsh tools/host_sdl/host-sdl.ps1 run 240x320 -DebugOutline
+```
+The translator strips hardware-only packages (`board/`, `bluetooth/`, `wifi`, extensions, audio/I2C/SPI drivers), preserves your UI packages/pages/tiles/substitutions, remaps module-owned pages (`air_quality`, `dual_kmeter`, `cc1101`, e-Paper `air_quality`), keeps `presence_detected` awake, and seeds deterministic mock sensor/climate/weather values by default. Rotated e-Paper panels (`display.rotation` = `90`/`180`/`270`) are automatically shown upright on your desktop (`display_eink` resized to logical dimensions with LVGL `rotation: 0`); pass `-HardwareRotation` to preview the raw physical framebuffer orientation instead.
+
 ### Validate Configuration Without Compiling
 ```powershell
 pwsh tools/host_sdl/host-sdl.ps1 config

@@ -41,53 +41,10 @@ api:
           api.connected:
             state_subscription_only: true
         timeout: 3s
-    - if:
-        condition:
-          lambda: 'return id(status_led_select).current_option() == "Enabled" && id(led_mode_select).current_option() != "Manual Control";'
-        then:
-          # Stop any effects first
-          - light.turn_on:
-              id: led_rgb
-              effect: none
-          # Smooth celebration sequence with flowing colors
-          - light.turn_on:
-              id: led_rgb
-              brightness: 60%
-              red: 0%
-              green: 100%
-              blue: 100%
-              white: 0%
-              transition_length: 400ms
-          - delay: 400ms
-          - light.turn_on:
-              id: led_rgb
-              brightness: 65%
-              red: 0%
-              green: 70%
-              blue: 100%
-              white: 0%
-              transition_length: 350ms
-          - delay: 350ms
-          - light.turn_on:
-              id: led_rgb
-              brightness: 70%
-              red: 50%
-              green: 0%
-              blue: 100%
-              white: 0%
-              transition_length: 350ms
-          - delay: 350ms
-          - light.turn_on:
-              id: led_rgb
-              brightness: 65%
-              red: 100%
-              green: 100%
-              blue: 100%
-              white: 0%
-              transition_length: 400ms
-          - delay: 500ms
-    # Always restore to current mode, even if Manual Control
-    - script.execute: control_leds
+    # Run the connection animation as a script so control_leds can cancel
+    # it when a newer LED update arrives. The wait above stays here so a
+    # mode change during the wait cannot leave the mode unrestored.
+    - script.execute: control_leds_api_connected
   on_client_disconnected:
     - script.execute: control_leds
 
