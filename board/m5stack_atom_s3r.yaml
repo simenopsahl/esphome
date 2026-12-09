@@ -1,4 +1,4 @@
-labels: [esp32s3, psram, ST7789V, display, BMI270]
+labels: [esp32s3, psram, GC9107, ST7735, display, BMI270]
 ---
 # https://docs.m5stack.com/en/core/AtomS3R
 # Schematic reference: "esphome/pinmap/schematics/esp32s3 M5Stack Atom S3R.png"
@@ -36,6 +36,7 @@ substitutions:
     screen:
       width: ${screen_width}
       height: ${screen_height}
+      model: M5STACK-ATOMS3R-GC9107
   feature:
     audio:
       hardware_module: atomic_voice_base.yaml
@@ -134,7 +135,7 @@ light:
 display:
   - platform: mipi_spi
     id: display_lcd
-    model: M5STACK-ATOMS3R-GC9107
+    model: ${device.screen.model}
     cs_pin: ${pin.int.spi.disp.cs}
     dc_pin: ${pin.int.spi.disp.dc}
     reset_pin: ${pin.int.spi.disp.reset}

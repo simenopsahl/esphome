@@ -26,6 +26,7 @@ substitutions:
   device:
     model: "M5Stack Atom S3R Voice"
     board: m5stack_atom_s3r_voice
+    flash_chip: gd
     rmt_symbols_block: 48
     framework:
       type: esp-idf
@@ -48,7 +49,7 @@ esp32:
   cpu_frequency: 240MHz
   framework:
     advanced:
-      flash_chip: gd
+      flash_chip: ${device.flash_chip}
       compiler_optimization: PERF
       execute_from_psram: true
     type: ${device.framework.type}
