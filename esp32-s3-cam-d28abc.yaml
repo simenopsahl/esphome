@@ -70,7 +70,7 @@ esp32_camera_utils:
 meter_reader_tflite:
   debug: true
   
-tflite_micro_helper:
+tflite_micro_runtime:
   - id: !extend digit_model
     debug: true
 
