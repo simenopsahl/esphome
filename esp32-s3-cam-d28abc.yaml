@@ -50,23 +50,6 @@ esp32_camera:
   vertical_flip: false
   horizontal_mirror: false
 
-esp32_camera_utils:
-  debug: true
-  # 1024x768 crop zone
-#  camera_window:
-#    offset_x: 452 # multiple of 4
-#    offset_y: 484 # multiple of 4
-#    width: 448 # multiple of 4 or 16 if rotation enabled and 4:3 proportions with height for best quality
-#    height: 120 # multiple of 4 or 16 if rotation enabled and 4:3 proportions with height for best quality
-#  camera_window:
-#    offset_x: 572 # multiple of 4
-#    offset_y: 284 # multiple of 4
-#    width: 448 # multiple of 4 or 16 if rotation enabled and 4:3 proportions with height for best quality
-#    height: 120 # multiple of 4 or 16 if rotation enabled and 4:3 proportions with height for best quality
-
-  enable_rotation: false
-  # rotation: 270 # 0, 90, 180, 270 (special case built-in "accelerated" for 90, 180, 270 )
-
 meter_reader_tflite:
   debug: true
   
