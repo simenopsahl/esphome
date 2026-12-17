@@ -157,9 +157,13 @@ text_sensor:
       then:
         - if:
             condition:
-              text_sensor.state:
-                id: powernode_source
-                state: 'Samsung TV'
+              or:
+              - text_sensor.state:
+                  id: powernode_source
+                  state: 'Samsung TV'
+              - text_sensor.state:
+                  id: powernode_source
+                  state: 'Capture'
             then:
               lambda: |-
                 ESP_LOGD("ehmtx", "PowerNode source TV");
