@@ -33,6 +33,16 @@ wifi:
     subnet: 255.255.252.0
     static_ip: 192.168.71.30
 
+esp32_ble:
+  max_connections: 2
+esp32_ble_tracker:
+  scan_parameters:
+    interval: 500ms
+    window: 15ms
+bluetooth_proxy:
+  active: false
+  connection_slots: 1
+
 ehmtxv2:
   id: rgb8x32
   icons: 
