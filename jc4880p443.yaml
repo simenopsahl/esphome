@@ -19,7 +19,7 @@ packages:
       col: 0
       row_span: 1
       col_span: 2          # e.g. span across both columns in row 0, or 1 for a single cell
-      entity_id: climate.faircon_norgespumpa12_proxy
+      entity_id: climate.faircon_norgespumpa12
       title: "Varmepumpe"
       icon: "\U000F1A43"
   tile_outdoor_temp_sensor: !include
