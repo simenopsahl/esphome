@@ -148,49 +148,62 @@ sensor:
           id(rgb8x32)->icon_screen("vol_up", text, 0, 1, true, 240,240,240);
           id(rgb8x32)->force_screen("vol_up");
 
+script:
+  - id: display_powernode_source
+    mode: restart
+    then:
+      - if:
+          condition:
+            or:
+            - text_sensor.state:
+                id: powernode_media_title
+                state: 'Samsung TV'
+            - text_sensor.state:
+                id: powernode_source
+                state: 'Capture'
+          then:
+            lambda: |-
+              ESP_LOGD("ehmtx", "PowerNode source TV");
+              id(rgb8x32)->icon_screen("arrow_up", "TV", 0, 2, true, 40,240,240);
+              id(rgb8x32)->force_screen("arrow_up");
+      - if:
+          condition:
+            text_sensor.state:
+              id: powernode_source
+              state: 'Denon DP400'
+          then:
+            lambda: |-
+              ESP_LOGD("ehmtx", "PowerNode source Line-in");
+              id(rgb8x32)->icon_screen("arrow_down", "Platespiller", 0, 2, true, 240,240,40);
+              id(rgb8x32)->force_screen("arrow_down");
+      - if:
+          condition:
+            not:
+              or:
+                - text_sensor.state:
+                    id: powernode_source
+                    state: 'Denon DP400'
+                - text_sensor.state:
+                    id: powernode_media_title
+                    state: 'Samsung TV'
+          then:
+            lambda: |-
+              ESP_LOGD("ehmtx", "PowerNode source Other");
+              id(rgb8x32)->icon_screen("vol_mute", "Source ?", 0, 2, true, 240,40,240);
+              id(rgb8x32)->force_screen("vol_mute");
+          
 text_sensor:
+  - platform: homeassistant
+    id: powernode_media_title
+    entity_id: media_player.powernode_stue
+    attribute: media_title
+    on_value:
+      then:
+        - script.execute: display_powernode_source
   - platform: homeassistant
     id: powernode_source
     entity_id: media_player.powernode_stue
     attribute: source
     on_value:
       then:
-        - if:
-            condition:
-              or:
-              - text_sensor.state:
-                  id: powernode_source
-                  state: 'Samsung TV'
-              - text_sensor.state:
-                  id: powernode_source
-                  state: 'Capture'
-            then:
-              lambda: |-
-                ESP_LOGD("ehmtx", "PowerNode source TV");
-                id(rgb8x32)->icon_screen("arrow_up", "TV", 0, 2, true, 40,240,240);
-                id(rgb8x32)->force_screen("arrow_up");
-        - if:
-            condition:
-              text_sensor.state:
-                id: powernode_source
-                state: 'Denon DP400'
-            then:
-              lambda: |-
-                ESP_LOGD("ehmtx", "PowerNode source Line-in");
-                id(rgb8x32)->icon_screen("arrow_down", "Platespiller", 0, 2, true, 240,240,40);
-                id(rgb8x32)->force_screen("arrow_down");
-        - if:
-            condition:
-              not:
-                or:
-                  - text_sensor.state:
-                      id: powernode_source
-                      state: 'Denon DP400'
-                  - text_sensor.state:
-                      id: powernode_source
-                      state: 'Samsung TV'
-            then:
-              lambda: |-
-                ESP_LOGD("ehmtx", "PowerNode source Other");
-                id(rgb8x32)->icon_screen("vol_mute", "Source ?", 0, 2, true, 240,40,240);
-                id(rgb8x32)->force_screen("vol_mute");
+        - script.execute: display_powernode_source
