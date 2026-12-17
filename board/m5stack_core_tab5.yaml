@@ -30,6 +30,13 @@ substitutions:
   module:
     internal:
       i2c_bus: i2c_internal
+    camera:
+      pixel_format: RGB565
+      resolution: 1280x720
+      jpeg_quality: 40
+      max_framerate: 5fps
+      idle_framerate: 0.1fps
+      frame_buffer_count: 2
   extension:
     i2c:
       internal:
@@ -232,6 +239,24 @@ touchscreen:
 #      - logger.log:
 #          format: Touch %d at (%d, %d)
 #          args: [ 'touch->id', 'touch->x', 'touch->y' ]
+
+mipi_csi:
+  id: cam_mipi_csi
+  name: "Camera"
+  sensor: sc202cs # Tab5 SC2356 is compatible with built-in SC202CS driver (PID 0xEB52, addr 0x36)
+  i2c_id: ${module.internal.i2c_bus}
+  sccb_frequency: 400kHz
+  reset_pin:
+    pi4ioe5v6408: hub_pi4ioe1
+    number: 6
+  # No power_pin (1.8V U10 & 2.8V U11 LDOs are always-on)
+  # No external_clock (dedicated onboard 24MHz oscillator X2; R27/R109 to GPIO36 are NC)
+  resolution: ${module.camera.resolution}
+  pixel_format: ${module.camera.pixel_format}
+  jpeg_quality: ${module.camera.jpeg_quality}
+  framerate: ${module.camera.max_framerate}
+  idle_framerate: ${module.camera.idle_framerate}
+  frame_buffer_count: ${module.camera.frame_buffer_count}
 
 binary_sensor:
   - platform: touchscreen

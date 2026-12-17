@@ -101,10 +101,11 @@ wsl --cd ~ -d Ubuntu bash -c "/home/simen/.venvs/esphome/bin/esphome version"
 After updating ESPHome across minor or major versions:
 
 1. **Verify device configurations**:
-   Run `esphome config` against active device nodes to detect any breaking schema changes or deprecations:
+   Run `esphome config` against active device nodes (using `m5s-c3se-e93464.yaml` as the default active validation device) to detect any breaking schema changes or deprecations:
    ```powershell
-   esphome config m5s-fire-a70780.yaml
+   esphome config m5s-c3se-e93464.yaml
    ```
+   > **Note**: Configurations using external components (including `m5s-c3se-e93464.yaml`) or remote assets must be validated outside the sandbox (`BypassSandbox: true`).
 
 2. **Clean build cache if compile issues occur**:
    If platform or component internal structures changed between ESPHome versions, clean stale PlatformIO artifacts:

@@ -27,6 +27,14 @@ substitutions:
     i2c:
       internal:
         frequency: 400kHz
+  module:
+    camera:
+      pixel_format: RGB565
+      resolution: 1288x728 # Supported by OV02C10 driver: 1920x1080 (2-lane, full FOV) or 1288x728 (1-lane, center crop)
+      jpeg_quality: 40
+      max_framerate: 5fps
+      idle_framerate: 0.1fps
+      frame_buffer_count: 2
   device:
     model: 'Guition 7.0"'
     board: jc1060p470ciwy
@@ -205,6 +213,22 @@ light:
     name: "LED"
     entity_category: config
 
+display:
+  - platform: mipi_dsi
+    id: display_lcd
+    auto_clear_enabled: false
+    update_interval: 10s
+    # JD9165 2026 "New Panel" (panel rear sticker "V2", used on JC1060P470C_I_W_Y V3 boards).
+    model: JC1060P470-V2
+    dimensions:
+      height: ${device.screen.height}
+      width: ${device.screen.width}
+    reset_pin: ${pin.disp.rst}
+    # Initialise the panel before the backlight restores its state (light setup
+    # runs at priority ~799); an un-initialised JD9165 shows a bright lavender
+    # field, so the backlight must not come on before init.
+    setup_priority: 850
+
 # Touchscreen
 touchscreen:
   - platform: gt911
@@ -224,6 +248,28 @@ touchscreen:
           format: Touch %d at (%d, %d)
           args: [ 'touch.id', 'touch.x', 'touch.y' ]
 
+external_components:
+  - source:
+      type: local
+      path: components
+    components: [ ov02c10_sensor ]
+
+ov02c10_sensor:
+
+mipi_csi:
+  id: cam_mipi_csi
+  name: "Camera"
+  sensor: ov02c10
+  i2c_id: i2c_internal
+  sccb_frequency: 400kHz
+  # Onboard 24 MHz oscillator; reset and power-down pins are not wired on JC1060P470.
+  resolution: ${module.camera.resolution}
+  pixel_format: ${module.camera.pixel_format}
+  jpeg_quality: ${module.camera.jpeg_quality}
+  framerate: ${module.camera.max_framerate}
+  idle_framerate: ${module.camera.idle_framerate}
+  frame_buffer_count: ${module.camera.frame_buffer_count}
+
 # Special LVGL settings required for this display
 lvgl:
   byte_order: little_endian
@@ -232,19 +278,3 @@ lvgl:
 image:
   defaults:
     byte_order: little_endian
-
-display:
-  - platform: mipi_dsi
-    id: display_lcd
-    auto_clear_enabled: false
-    update_interval: 10s
-    # JD9165 2026 "New Panel" (panel rear sticker "V2", used on JC1060P470C_I_W_Y V3 boards).
-    model: JC1060P470-V2
-    dimensions:
-      height: ${device.screen.height}
-      width: ${device.screen.width}
-    reset_pin: ${pin.disp.rst}
-    # Initialise the panel before the backlight restores its state (light setup
-    # runs at priority ~799); an un-initialised JD9165 shows a bright lavender
-    # field, so the backlight must not come on before init.
-    setup_priority: 850

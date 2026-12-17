@@ -11,7 +11,7 @@ This document serves as the canonical guide for AI coding assistants operating w
 Instead of monolithic single-file configurations, devices are composed dynamically using ESPHome's `packages` and `substitutions` features:
 
 ```text
-Root Device YAML (e.g., m5s-fire-a70780.yaml, jc4880p443.yaml)
+Root Device YAML (e.g., m5s-c3se-e93464.yaml, jc4880p443.yaml)
   ├── common/           (Shared base: Wi-Fi, OTA, API, time, logger, fallback restart)
   ├── bluetooth/        (BLE tracker & Home Assistant Bluetooth Proxy)
   ├── board/            (Platform, framework, clock, flash, display, onboard peripherals)
@@ -47,7 +47,7 @@ Root Device YAML (e.g., m5s-fire-a70780.yaml, jc4880p443.yaml)
 
 | Directory | Purpose | Key Conventions |
 | :--- | :--- | :--- |
-| **Root (`/`)** | Deployed device nodes (e.g., `m5s-fire-a70780.yaml`, `ulanzi.yaml`). | Named `<prefix>-<model>-<id>.yaml`. Includes packages, defines substitutions, handles static IP and room-specific logic. |
+| **Root (`/`)** | Deployed device nodes (e.g., `m5s-c3se-e93464.yaml`, `ulanzi.yaml`). | Named `<prefix>-<model>-<id>.yaml`. Includes packages, defines substitutions, handles static IP and room-specific logic. |
 | **[`board/`](file:///x:/esphome/board)** | Board-level hardware declarations. | Specifies `esp32:` platform, clock speed, flash size, onboard display drivers, and pulls `board/pins/<board>.yaml`. |
 | **[`board/pins/`](file:///x:/esphome/board/pins)** | Hardware pin mappings. | Contains substitutions only (`substitutions: pin: ...`). Decouples code from physical GPIO assignments. |
 | **[`board/extension/`](file:///x:/esphome/board/extension)** | Expansion buses and hats. | Defines I2C/SPI/UART buses (e.g. `mbus_i2c.yaml`, `grove_i2c.yaml`, `atom_mate_hat.yaml`). |
@@ -173,7 +173,7 @@ riscv32-esp-elf-addr2line -pfiaC -e C:\Users\simen\.esphome_build\<device>\build
 ```
 
 > [!IMPORTANT]
-> Always run `esphome config <target>.yaml` on Windows 11 after creating or editing a configuration to verify that all packages, includes, substitutions, and IDs resolve correctly. When batch-validating multiple devices, validate at most 8 devices per command invocation to avoid command timeouts.
+> Always run `esphome config <target>.yaml` on Windows 11 after creating or editing a configuration to verify that all packages, includes, substitutions, and IDs resolve correctly. When a default active device is needed for general or post-update validation, use `m5s-c3se-e93464.yaml`. Configurations using external components (e.g., GitHub `external_components:` such as `m5s-c3se-e93464.yaml`) or remote assets (fonts, audio, BSEC2 configs) must be validated outside the sandbox (`BypassSandbox: true`). When batch-validating multiple devices, validate at most 8 devices per command invocation to avoid command timeouts.
 
 ---
 

@@ -21,6 +21,14 @@ substitutions:
     i2c:
       internal:
         frequency: 400kHz
+  module:
+    camera:
+      pixel_format: RGB565
+      resolution: 1288x728 # Supported by OV02C10 driver: 1920x1080 (2-lane, full FOV) or 1288x728 (1-lane, center crop)
+      jpeg_quality: 40
+      max_framerate: 5fps
+      idle_framerate: 0.1fps
+      frame_buffer_count: 2
   device:
     model: 'Guition 4,3"'
     board: jc4880p443ciwy
@@ -52,6 +60,7 @@ esp32:
       compiler_optimization: PERF
       execute_from_psram: true
       enable_idf_experimental_features: true
+      flash_chip: generic
     sdkconfig_options:
       # Memory allocation for large RGB graphics buffers
       CONFIG_SPIRAM_USE_CAPS_ALLOC: y
@@ -151,36 +160,27 @@ touchscreen:
           format: Touch %d at (%d, %d)
           args: [ 'touch.id', 'touch.x', 'touch.y' ]
 
-# MIPI CSI Camera not yet supported in ESPHome
-# esp32_camera:
-#   i2c_id: i2c_internal
-#   id: espcam
-#   # PINS
-#   external_clock:
-#     pin: ${pin.cam.m_clk}
-#     frequency: 20MHz
-#   data_pins:
-#     - ${pin.cam.y2}
-#     - ${pin.cam.y3}
-#     - ${pin.cam.y4}
-#     - ${pin.cam.y5}
-#     - ${pin.cam.y6}
-#     - ${pin.cam.y7}
-#     - ${pin.cam.y8}
-#     - ${pin.cam.y9}
-#   vsync_pin: ${pin.cam.vs}
-#   href_pin: ${pin.cam.hs}
-#   pixel_clock_pin: ${pin.cam.p_clk}
-#   power_down_pin: ${pin.cam.pwr}
-#   # Metadata
-#   name: "Camera OV02C10"
-#   # Image settings
-#   resolution: 640x480
-#   jpeg_quality: 20
-#   max_framerate: 5 fps
-#   frame_buffer_count: 2 # defaults to 1
-# #  vertical_flip: true
-# #  horizontal_mirror: true
+external_components:
+  - source:
+      type: local
+      path: components
+    components: [ ov02c10_sensor ]
+
+ov02c10_sensor:
+
+mipi_csi:
+  id: cam_mipi_csi
+  name: "Camera"
+  sensor: ov02c10
+  i2c_id: i2c_internal
+  sccb_frequency: 400kHz
+  # Onboard 24 MHz oscillator; CSI_IO0 is pulled up to 3V3 (R28) and CSI_IO1 is NC (no reset/power GPIOs wired).
+  resolution: ${module.camera.resolution}
+  pixel_format: ${module.camera.pixel_format}
+  jpeg_quality: ${module.camera.jpeg_quality}
+  framerate: ${module.camera.max_framerate}
+  idle_framerate: ${module.camera.idle_framerate}
+  frame_buffer_count: ${module.camera.frame_buffer_count}
 
 # Special LVGL settings required for this display
 lvgl:

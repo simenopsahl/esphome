@@ -19,11 +19,13 @@ Run this procedure whenever:
 
 ## Step 1: Static YAML & Substitution Validation
 
-Run `esphome config` against the target device configuration file:
+Run `esphome config` against the target device configuration file (when validating shared packages or running a general sanity check without a specific target device, use `m5s-c3se-e93464.yaml` as the default active device):
 
 ```powershell
 esphome config <device-config.yaml>
 ```
+
+> **Note**: Configurations using external components (e.g., GitHub `external_components:` such as `m5s-c3se-e93464.yaml`) or remote assets must be validated outside the sandbox (`BypassSandbox: true`).
 
 ### What to check:
 1. **Exit Code**: Must exit with code `0`.
