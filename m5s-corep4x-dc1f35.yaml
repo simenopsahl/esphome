@@ -5,6 +5,7 @@ packages:
 
   # --- BOARD AND MODULES ---
   board: !include board/m5stack_core_p4x.yaml
+  base_go: !include board/module/base_m5go_bottom.yaml
   grove_i2c: !include board/extension/grove_i2c.yaml
   env_iii: !include board/module/unit_env_iii.yaml
 
