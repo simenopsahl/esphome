@@ -74,7 +74,6 @@ wifi:
 
 lvgl:
   buffer_size: 50%
-  rotation: 180
   pages:
     - <<: !include
         file: gui/pages/grid_dashboard/page.yaml
