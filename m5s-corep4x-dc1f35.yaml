@@ -52,7 +52,7 @@ substitutions:
 #    log_baud_rate: "115200"
   device:
     name: m5s-corep4x-dc1f35
-    location: "Lab"
+    location: "Storage"
     framework:
       type: esp-idf
   display:
@@ -76,5 +76,5 @@ lvgl:
     - <<: !include
         file: gui/pages/grid_dashboard/page.yaml
         vars:
-          page_title: "Core P4X"
+          page_title: "Kontrollpanel"
           layout: 2x2
