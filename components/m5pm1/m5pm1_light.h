@@ -4,7 +4,9 @@
 #ifdef USE_LIGHT
 
 #include "esphome/core/component.h"
+#include "esphome/core/helpers.h"
 #include "esphome/components/light/addressable_light.h"
+#include "esphome/components/light/channel_colors.h"
 #include "esphome/components/light/light_output.h"
 #include "m5pm1.h"
 
@@ -26,21 +28,15 @@ class M5PM1Light : public light::AddressableLight {
     traits.set_supported_color_modes({light::ColorMode::RGB});
     return traits;
   }
-  void clear_effect_data() override {
-    for (int i = 0; i < this->size(); i++)
-      this->effect_data_[i] = 0;
-  }
+  void clear_effect_data() override { this->internal_accessor_.clear_effect_data(this->num_leds_); }
 
   void set_parent(M5PM1Component *parent) { this->parent_ = parent; }
   void set_num_leds(uint16_t num_leds) { this->num_leds_ = num_leds; }
 
  protected:
-  light::ESPColorView get_view_internal(int32_t index) const override;
-
   M5PM1Component *parent_;
   uint16_t num_leds_{1};
-  uint8_t *buf_{nullptr};
-  uint8_t *effect_data_{nullptr};
+  light::CorrectedBufferColorAccessor internal_accessor_{nullptr, nullptr, {0, 1, 2}, &this->correction_};
 };
 
 }  // namespace m5pm1

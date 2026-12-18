@@ -1,3 +1,7 @@
+# CoreP4X notes:
+#   - Do NOT set `l3b: true` on CoreP4X: M5PM1 G2 is PYG2_IRQ; L3B is on M5IOE1 IO12 (pin 11).
+#   - M5PM1 boots at 100 kHz I2C by default; keep the parent internal I2C bus at 100kHz.
+#   - m5pm1_light.{h,cpp} are updated locally for ESPHome 2026.12 compatibility.
 import esphome.codegen as cg
 import esphome.config_validation as cv
 from esphome import automation, pins

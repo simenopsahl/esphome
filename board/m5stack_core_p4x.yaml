@@ -1,0 +1,544 @@
+labels: [esp32p4, psram, ST7102, display, RX8130CE, CST3530, LSM6DS3TR-C, ES7210, microphone, ES8311, speaker, M5PM1, M5IOE1]
+---
+# https://docs.m5stack.com/en/core/CoreP4X
+# Schematic reference: "esphome/pinmap/schematics/esp32p4 M5Stack Core P4X.pdf"
+# Base functions for:
+# M5Stack CoreP4X (ESP32-P4NRW32X rev >= 3.0 + Stamp-AddOn C6)
+#
+# CoreP4X ESPHome bring-up notes:
+#   - I2C 100 kHz: M5PM1 (0x6E) and M5IOE1 (0x4F) are PY32 MCUs that boot at
+#     100 kHz by default — keep i2c_internal at 100kHz.
+#   - M5IOE1 (components/m5ioe1): Powers up with DRV=0x3FFF (all pins
+#     open-drain). Local driver configures PWM pins (IO9 backlight) push-pull,
+#     writes PU -> PD -> DRV -> MODE with 500 us delays, and drives
+#     boot_high_pins early (including IO5 Port.A Grove 5V). See its README.md.
+#   - M5PM1 (components/m5pm1): Do NOT enable `l3b: true` on m5pm1 — on CoreP4X
+#     M5PM1 G2 is PYG2_IRQ; L3B is on M5IOE1 pin 11 (IO12).
+#   - ST7102 MIPI-DSI display: on_boot (priority 800) power/reset-cycles the
+#     panel so warm reboots/OTAs match cold boots. mirror_x/y: true matches
+#     M5GFX MADCTL=0x03 to avoid scan-inversion flicker; orientation is applied
+#     via `lvgl: rotation: 180` (PPA-accelerated).
+#   - Backlight: AW9967DNR on PWM_1 (IO9) uses min_power: 0.003 so 1% stays lit.
+
+packages:
+  pins: !include pins/m5stack_core_p4x.yaml
+  i2c_int: !include extension/internal_i2c.yaml
+  audio: !include
+    file: module/audio/${feature.audio.hardware_module | default("m5stack_core_p4x_audio.yaml")}
+    condition: ${feature_audio_enabled | default("false")}
+
+substitutions:
+  screen_width: "480"
+  screen_height: "480"
+  time_timezone: "Europe/Oslo"
+  mbus_i2c_shared: "false"
+  module:
+    internal:
+      i2c_bus: i2c_internal
+  extension:
+    i2c:
+      internal:
+        # Keep at 100kHz: M5PM1 (0x6E) and M5IOE1 (0x4F) boot at 100kHz by default
+        frequency: 100kHz
+  device:
+    model: "M5Stack Core P4X"
+    board: m5stack_core_p4x
+    rmt_symbols_block: 48
+    rtc: "true"
+    psram: "true"
+    framework:
+      type: esp-idf
+    screen:
+      width: ${screen_width}
+      height: ${screen_height}
+  feature:
+    audio:
+      hardware_module: m5stack_core_p4x_audio.yaml
+      volume_initial: "0.7"
+      volume_max: "0.9"
+
+esphome:
+  project:
+    name: "M5Stack.Core P4X"
+    version: "1.0.0"
+  on_boot:
+    - priority: 800
+      then:
+        - rx8130.read_time:
+        - lambda: |-
+            // Clean LCD power & reset cycle before MIPI-DSI init so soft reboots / OTAs
+            // match a cold power-on and ST7102 exits active video mode cleanly.
+            id(hub_m5ioe1).digital_write(${pin.disp.rst}, false);
+            id(hub_m5ioe1).digital_write(${pin.disp.pwr}, false);
+            delay(50);
+            id(hub_m5ioe1).digital_write(${pin.disp.pwr}, true);
+            delay(50);
+            id(hub_m5ioe1).digital_write(${pin.disp.rst}, true);
+            delay(120);
+
+esp32:
+  # ESP32-P4NRW32X @ RISC-V 32-bit Dual-core 400MHz (silicon rev >= 3.0)
+  # Flash: 16MB, PSRAM: 32MB @ 200MHz
+  variant: esp32p4
+  flash_size: 16MB
+  cpu_frequency: 400MHz
+  engineering_sample: false
+  framework:
+    advanced:
+      compiler_optimization: PERF
+      execute_from_psram: true
+      enable_idf_experimental_features: true
+      flash_chip: generic
+    sdkconfig_options:
+      # Memory allocation rules for graphics buffers
+      CONFIG_SPIRAM_USE_CAPS_ALLOC: y
+      CONFIG_SPIRAM_USE_MALLOC: y
+    type: ${device.framework.type}
+
+psram:
+  speed: 200MHz
+
+logger:
+  hardware_uart: USB_SERIAL_JTAG
+  logs:
+    motion: WARN
+    lsm6ds: WARN
+    remote_receiver: WARN
+    remote_transmitter: INFO
+    infrared: INFO
+
+esp_ldo:
+  - channel: 3
+    voltage: 2.5V
+
+wifi:
+  use_psram: true
+  enable_btm: true
+  enable_rrm: true
+
+preferences:
+  flash_write_interval: 5min
+
+http_request: # Needed by esp32_hosted update checks
+  buffer_size_rx: 2048
+
+# Network hardware (Stamp-AddOn C6 via SDIO)
+esp32_hosted:
+  variant: ESP32C6
+  reset_pin: ${pin.int.c6_hosted.rst}
+  clk_pin: ${pin.int.c6_hosted.clk}
+  cmd_pin: ${pin.int.c6_hosted.cmd}
+  d0_pin: ${pin.int.c6_hosted.d0}
+  d1_pin: ${pin.int.c6_hosted.d1}
+  d2_pin: ${pin.int.c6_hosted.d2}
+  d3_pin: ${pin.int.c6_hosted.d3}
+  use_psram: true
+
+# Local components: M5PM1 PMIC, bug-fixed M5IOE1 I/O expander, CST3530 touchscreen
+external_components:
+  - source:
+      type: local
+      path: components
+    components: [ m5pm1, m5ioe1, cst3530 ]
+
+# M5PM1 PMIC (Stamp Timer Power2 @ 0x6E, runs at BUS - 1.0f)
+m5pm1:
+  id: pmic_m5pm1
+  i2c_id: ${module.internal.i2c_bus}
+  address: 0x6E
+  charge: true
+  dcdc: true
+  ldo: true
+  boost: true
+  # Note: do NOT set `l3b: true` here — on CoreP4X M5PM1 G2 is PYG2_IRQ;
+  # L3B is controlled by M5IOE1 pin 11 (IO12 / PYB_L3B_EN).
+
+# M5IOE1 I/O Expander (@ 0x4F, ADD_SEL pulled to GND; runs at BUS - 2.0f)
+m5ioe1:
+  id: hub_m5ioe1
+  i2c_id: ${module.internal.i2c_bus}
+  address: 0x4F
+  reset: false
+  pwm_frequency: 1000Hz
+  boot_high_pins:
+    - 0   # IO1:  PYB_AU_PWR_EN (Audio 3.3V LDO + I2C hot-plug pull-ups)
+    - 4   # IO5:  PYB_GROVE_PWR_EN (Port.A Grove 5V boost — power up early before Grove sensors init)
+    - 7   # IO8:  PYB_TP_RST (release CST3530 reset early; pulsed again by touchscreen)
+    - 9   # IO10: PYB_LCD_PWR_EN (LCD 3.3V / 1.8V rails)
+    - 10  # IO11: PYB_LCD_RST (release ST7102 reset early; pulsed again by mipi_dsi)
+    - 11  # IO12: PYB_L3B_EN (3.3V L3B rail: microSD, IR, Ethernet PHY, M-Bus 3.3V)
+
+time:
+  - platform: rx8130
+    i2c_id: ${module.internal.i2c_bus}
+    id: time_rtc
+    update_interval: never
+  - id: !extend time_homeassistant
+    on_time_sync:
+      - then:
+          - rx8130.write_time:
+
+spi:
+  clk_pin: ${pin.int.spi.clk}
+  mosi_pin: ${pin.int.spi.mosi}
+  miso_pin: ${pin.int.spi.miso}
+
+switch:
+  # Peripheral power rail controls on M5IOE1
+  - platform: gpio
+    id: grove_power
+    pin:
+      m5ioe1_id: hub_m5ioe1
+      number: ${pin.ext.grove.pwr}
+      mode:
+        output: true
+    restore_mode: RESTORE_DEFAULT_ON
+    name: "Grove 5V Power"
+    icon: "mdi:power-socket"
+    entity_category: config
+    disabled_by_default: true
+  - platform: gpio
+    id: usba_power
+    pin:
+      m5ioe1_id: hub_m5ioe1
+      number: ${pin.ext.usb.a_host.en}
+      mode:
+        output: true
+    restore_mode: RESTORE_DEFAULT_OFF
+    name: "USB-A Host 5V Power"
+    icon: "mdi:usb-port"
+    entity_category: config
+    disabled_by_default: true
+  - platform: gpio
+    id: usbc_host_power
+    pin:
+      m5ioe1_id: hub_m5ioe1
+      number: ${pin.ext.usb.c_host.en}
+      mode:
+        output: true
+    restore_mode: RESTORE_DEFAULT_OFF
+    name: "USB-C Host 5V Power"
+    icon: "mdi:usb-c-port"
+    entity_category: config
+    disabled_by_default: true
+  - platform: gpio
+    id: l3b_power
+    pin:
+      m5ioe1_id: hub_m5ioe1
+      number: ${pin.ext.l3b_en}
+      mode:
+        output: true
+    restore_mode: ALWAYS_ON
+    name: "L3B 3.3V Power"
+    icon: "mdi:flash"
+    entity_category: config
+    disabled_by_default: true
+
+output:
+  - platform: m5ioe1
+    id: backlight_output
+    m5ioe1_id: hub_m5ioe1
+    channel: PWM_1 # IO9 / PYB_LCD_BL_PWM -> AW9967DNR CTRL
+    pwm_polarity: ACTIVE_HIGH
+    min_power: 0.003
+    max_power: 1.0
+    zero_means_zero: true
+
+light:
+  - platform: monochromatic
+    id: backlight_light
+    output: backlight_output
+    default_transition_length: 250ms
+    restore_mode: RESTORE_AND_ON
+    name: "Backlight"
+    entity_category: config
+
+# 2.64" 480x480 ST7102 MIPI-DSI LCD
+display:
+  - platform: mipi_dsi
+    id: display_lcd
+    model: CUSTOM
+    enable_pin:
+      m5ioe1_id: hub_m5ioe1
+      number: ${pin.disp.pwr}
+      mode:
+        output: true
+    # Reset handled cleanly in on_boot (priority 800) + SW_RESET_CMD + 120ms delay below
+    dimensions:
+      height: ${device.screen.height}
+      width: ${device.screen.width}
+    lanes: 2
+    lane_bit_rate: 600Mbps
+    pclk_frequency: 24MHz
+    color_order: RGB
+    hsync_pulse_width: 2
+    hsync_back_porch: 40
+    hsync_front_porch: 40
+    vsync_pulse_width: 4
+    vsync_back_porch: 8
+    vsync_front_porch: 200
+    # MADCTL = 0x03 matches M5GFX Panel_ST7102.hpp to avoid GIP scan-inversion flicker/ghosting;
+    # 180-degree orientation is applied via `lvgl: rotation: 180` (PPA-accelerated).
+    transform:
+      mirror_x: true
+      mirror_y: true
+    auto_clear_enabled: false
+    update_interval: 10s
+    # Panel init sequence from M5GFX Panel_ST7102.hpp (mipi_dsi appends PIXFMT, MADCTL, SLPOUT, DISPON)
+    init_sequence:
+      - delay 120ms
+      - [0x99, 0x71, 0x02, 0xA2]
+      - [0x99, 0x71, 0x02, 0xA3]
+      - [0x99, 0x71, 0x02, 0xA4]
+      - [0x78, 0x21]
+      - [0x79, 0xCF]
+      - [0xB0, 0x22, 0x43, 0x1E, 0x43, 0x2F, 0x57, 0x57]
+      - [0xB7, 0x7D, 0x7D]
+      - [0xBF, 0x7A, 0x7A]
+      - [0xC8, 0x00, 0x00, 0x13, 0x23, 0x3E, 0x00, 0x6A, 0x03, 0xB0, 0x06, 0x11, 0x0F, 0x07, 0x85, 0x03, 0x21, 0xD5, 0x01, 0x18, 0x00, 0x22, 0x56, 0x0F, 0x98, 0x0A, 0x32, 0xF8, 0x0D, 0x48, 0x0F, 0xF3, 0x80, 0x0F, 0xAC, 0xC1, 0x03, 0xC4]
+      - [0xC9, 0x00, 0x00, 0x13, 0x23, 0x3E, 0x00, 0x6A, 0x03, 0xB0, 0x06, 0x11, 0x0F, 0x07, 0x85, 0x03, 0x21, 0xD5, 0x01, 0x18, 0x00, 0x22, 0x56, 0x0F, 0x98, 0x0A, 0x32, 0xF8, 0x0D, 0x48, 0x0F, 0xF3, 0x80, 0x0F, 0xAC, 0xC1, 0x03, 0xC4]
+      - [0xD7, 0x10, 0x0C, 0x02, 0x19, 0x40, 0x40]
+      - [0xA3, 0x40, 0x03, 0x80, 0xCF, 0x44, 0x00, 0x00, 0x00, 0x02, 0x05, 0x6F, 0x6F, 0x00, 0x1A, 0x00, 0x45, 0x05, 0x00, 0x00, 0x00, 0x00, 0x46, 0x00, 0x00, 0x02, 0x20, 0x52, 0x00, 0x05, 0x00, 0x00, 0xFF]
+      - [0xA6, 0x02, 0x00, 0x24, 0x55, 0x35, 0x00, 0x38, 0x00, 0x97, 0x97, 0x00, 0x24, 0x55, 0x36, 0x00, 0x37, 0x00, 0x97, 0x97, 0x02, 0xAC, 0x51, 0x3A, 0x00, 0x00, 0x00, 0x97, 0x97, 0x00, 0xAC, 0x21, 0x00, 0x0B, 0x00, 0x00, 0x97, 0x97, 0x00, 0x00, 0x06, 0x00, 0x00, 0x00, 0x00]
+      - [0xA7, 0x19, 0x19, 0x00, 0x64, 0x40, 0x07, 0x16, 0x40, 0x00, 0x04, 0x03, 0x97, 0x97, 0x00, 0x64, 0x40, 0x25, 0x34, 0x00, 0x00, 0x02, 0x01, 0x97, 0x97, 0x00, 0x64, 0x40, 0x4B, 0x5A, 0x00, 0x00, 0x02, 0x01, 0x97, 0x97, 0x00, 0x24, 0x40, 0x69, 0x78, 0x00, 0x00, 0x00, 0x00, 0x97, 0x97, 0x00, 0x44]
+      - [0xAC, 0x11, 0x08, 0x13, 0x0A, 0x18, 0x1A, 0x1B, 0x00, 0x06, 0x03, 0x19, 0x1B, 0x1B, 0x1B, 0x18, 0x1B, 0x10, 0x09, 0x12, 0x0B, 0x18, 0x1A, 0x1B, 0x02, 0x06, 0x01, 0x19, 0x1B, 0x1B, 0x1B, 0x18, 0x1B, 0xFF, 0x67, 0xFF, 0x67, 0x00]
+      - [0xAD, 0xCC, 0x40, 0x46, 0x11, 0x04, 0x6F, 0x6F]
+      - [0xE8, 0x30, 0x07, 0x00, 0xB3, 0xB3, 0x9C, 0x00, 0xE2, 0x04, 0x00, 0x00, 0x00, 0x00, 0xEF]
+      - [0x75, 0x03, 0x04]
+      - [0xE7, 0x8B, 0x3C, 0x00, 0x0C, 0xF0, 0x5D, 0x00, 0x5D, 0x00, 0x5D, 0x00, 0x5D, 0x00, 0xFF, 0x00, 0x08, 0x7B, 0x00, 0x00, 0xC8, 0x6A, 0x5A, 0x08, 0x1A, 0x3C, 0x00, 0x71, 0x01, 0x8C, 0x01, 0x7F, 0xF0, 0x22]
+      - [0xE9, 0x3C, 0x7F, 0x08, 0x07, 0x1A, 0x7A, 0x22, 0x1A, 0x33]
+      - [0x35, 0x00]
+
+lvgl:
+  rotation: 180
+
+touchscreen:
+  - platform: cst3530
+    i2c_id: ${module.internal.i2c_bus}
+    address: 0x58
+    id: touchscreen_cst3530
+    display: display_lcd
+    reset_pin:
+      m5ioe1_id: hub_m5ioe1
+      number: ${pin.touch.rst}
+      mode:
+        output: true
+    interrupt_pin:
+      number: ${pin.touch.int}
+      inverted: true
+      mode:
+        input: true
+        pullup: true
+    transform:
+      mirror_x: true
+      mirror_y: true
+    calibration:
+      x_min: 0
+      x_max: 479
+      y_min: 0
+      y_max: 479
+    on_touch:
+      - then:
+          - lambda: |-
+                ESP_LOGD("cal", "x=%d, y=%d, x_raw=%d, y_raw=%d",
+                    touch.x,
+                    touch.y,
+                    touch.x_raw,
+                    touch.y_raw
+                    );
+          - if:
+              condition:
+                - light.is_off: backlight_light
+              then:
+                - light.turn_on:
+                    id: backlight_light
+                    brightness: 40%
+
+# Six-axis LSM6DS3TR-C IMU (I2C 0x6A, SDO=GND; U12 BMM150 is NC)
+motion:
+  - platform: lsm6ds
+    i2c_id: ${module.internal.i2c_bus}
+    address: 0x6A
+    id: motion_lsm6ds
+    accelerometer_range: 4G
+    gyroscope_range: 2000DPS
+    update_interval: 100ms
+    axis_map:
+      x: "-x"
+      y: "-y"
+      z: "-z"
+
+binary_sensor:
+  - platform: touchscreen
+    id: touch
+    name: Touchscreen
+    entity_category: diagnostic
+    x_min: 0
+    x_max: 480
+    y_min: 0
+    y_max: 480
+    disabled_by_default: true
+  - platform: m5pm1
+    type: external_power
+    name: "M5PM1 On USB"
+    entity_category: diagnostic
+  - platform: gpio
+    id: sd_card_inserted
+    name: "SD Card Inserted"
+    device_class: presence
+    entity_category: diagnostic
+    pin:
+      m5ioe1_id: hub_m5ioe1
+      number: ${pin.int.spi.card.det}
+      inverted: true
+      mode:
+        input: true
+        pullup: true
+    disabled_by_default: true
+  - platform: gpio
+    id: battery_charging
+    name: "Battery Charging"
+    device_class: battery_charging
+    entity_category: diagnostic
+    pin:
+      m5ioe1_id: hub_m5ioe1
+      number: ${pin.pmic.chg_stat}
+      inverted: true
+      mode:
+        input: true
+        pullup: true
+    disabled_by_default: true
+
+sensor:
+  # M5PM1 power telemetry
+  - platform: m5pm1
+    type: battery_voltage
+    name: "M5PM1 Battery Voltage"
+    entity_category: diagnostic
+    update_interval: 30s
+    disabled_by_default: true
+    force_update: true
+  - platform: m5pm1
+    type: vin_voltage
+    name: "M5PM1 VIN Voltage"
+    entity_category: diagnostic
+    update_interval: 30s
+    disabled_by_default: true
+    force_update: true
+  - platform: m5pm1
+    type: temperature
+    name: "M5PM1 Temperature"
+    entity_category: diagnostic
+    update_interval: 30s
+    disabled_by_default: true
+    force_update: true
+
+  # LSM6DS3TR-C IMU telemetry
+  - platform: motion
+    type: acceleration_x
+    id: motion_accel_x
+    name: "Motion Accel X"
+    filters:
+      - sliding_window_moving_average:
+          window_size: 3
+          send_every: 2
+    disabled_by_default: true
+  - platform: motion
+    type: acceleration_y
+    id: motion_accel_y
+    name: "Motion Accel Y"
+    filters:
+      - sliding_window_moving_average:
+          window_size: 3
+          send_every: 2
+    disabled_by_default: true
+  - platform: motion
+    type: acceleration_z
+    id: motion_accel_z
+    name: "Motion Accel Z"
+    filters:
+      - sliding_window_moving_average:
+          window_size: 3
+          send_every: 2
+    disabled_by_default: true
+  - platform: motion
+    type: gyroscope_x
+    id: motion_gyro_x
+    name: "Motion Gyro X"
+    filters:
+      - sliding_window_moving_average:
+          window_size: 4
+          send_every: 2
+    disabled_by_default: true
+  - platform: motion
+    type: gyroscope_y
+    id: motion_gyro_y
+    name: "Motion Gyro Y"
+    filters:
+      - sliding_window_moving_average:
+          window_size: 4
+          send_every: 2
+    disabled_by_default: true
+  - platform: motion
+    type: gyroscope_z
+    id: motion_gyro_z
+    name: "Motion Gyro Z"
+    filters:
+      - sliding_window_moving_average:
+          window_size: 4
+          send_every: 2
+    disabled_by_default: true
+  - platform: motion
+    type: pitch
+    id: motion_pitch
+    name: "Motion Pitch"
+    filters:
+      - sliding_window_moving_average:
+          window_size: 3
+          send_every: 1
+    disabled_by_default: true
+  - platform: motion
+    type: roll
+    id: motion_roll
+    name: "Motion Roll"
+    filters:
+      - sliding_window_moving_average:
+          window_size: 3
+          send_every: 1
+    disabled_by_default: true
+
+text_sensor:
+  - platform: m5pm1
+    type: power_source
+    name: "M5PM1 Power Source"
+    entity_category: diagnostic
+
+remote_transmitter:
+  id: ir_tx
+  pin: ${pin.light.ir.tx}
+  carrier_duty_percent: 50%
+  rmt_symbols: ${device.rmt_symbols_block}
+  non_blocking: true
+
+remote_receiver:
+  id: ir_rx
+  pin: ${pin.light.ir.rx}
+  rmt_symbols: ${device.rmt_symbols_block}
+
+infrared:
+  - platform: ir_rf_proxy
+    name: IR Transmitter
+    remote_transmitter_id: ir_tx
+  - platform: ir_rf_proxy
+    name: IR Receiver
+    receiver_frequency: 38kHz
+    remote_receiver_id: ir_rx
+
+# Firmware update for esp32_hosted ESP32-C6
+update:
+  - platform: esp32_hosted
+    name: "C6 CoProcessor Update"
+    icon: mdi:chip
+    type: http
+    source: https://esphome.github.io/esp-hosted-firmware/manifest/esp32c6.json
+    update_interval: 6h

@@ -1,0 +1,152 @@
+---
+# https://docs.m5stack.com/en/core/CoreP4X
+# PINs for M5Stack CoreP4X
+#
+# Note: ESP32-P4 Low-Power GPIOs labeled LPG0..LPG15 in M5Stack docs correspond
+# directly to GPIO0..GPIO15 in ESPHome.
+# Note: M5IOE1 I/O expander pins IO1..IO14 use 0-based indices 0..13 in ESPHome.
+# Note: M5PM1 PMIC GPIO pins PYG0..PYG4 use indices 0..4.
+
+substitutions:
+  pin:
+    int:
+      i2c:
+        sda: GPIO11 # LPG11 / SYS_SDA
+        scl: GPIO9  # LPG9  / SYS_SCL
+        int: GPIO0  # LPG0  / PYG2_IRQ (M5PM1 interrupt; M5IOE1 INT is unconnected)
+      spi:
+        clk: GPIO10  # LPG10 / TF_CLK
+        mosi: GPIO7  # LPG7  / TF_MOSI
+        miso: GPIO8  # LPG8  / TF_MISO
+        card:
+          cs: GPIO50 # G50 / TF_CS
+          det: 12    # M5IOE1 IO13 (PYB_SD_DEC, active-low)
+      c6_hosted: # Stamp-AddOn C6 for P4 (SDIO slot 1)
+        rst: GPIO42
+        cmd: GPIO44
+        clk: GPIO43
+        d0: GPIO45
+        d1: GPIO46
+        d2: GPIO47
+        d3: GPIO48
+        wake: GPIO40
+
+    disp: # ST7102 (480x480 MIPI-DSI 2-lane)
+      DSI_D0_P: LCD_DSI_D0_P
+      DSI_D0_N: LCD_DSI_D0_N
+      DSI_D1_P: LCD_DSI_D1_P
+      DSI_D1_N: LCD_DSI_D1_N
+      DSI_CLK_P: LCD_DSI_CLK_P
+      DSI_CLK_N: LCD_DSI_CLK_N
+      rst: 10 # M5IOE1 IO11 (PYB_LCD_RST)
+      bl: 8   # M5IOE1 IO9  (PYB_LCD_BL_PWM -> PWM_1 -> AW9967DNR)
+      pwr: 9  # M5IOE1 IO10 (PYB_LCD_PWR_EN -> 3.3V / 1.8V LCD rails)
+
+    touch: # CST3530 (I2C addr 0x58)
+      int: GPIO1 # LPG1 / TP_INT
+      rst: 7     # M5IOE1 IO8 (PYB_TP_RST)
+
+    imu: # LSM6DS3TR-C (I2C addr 0x6A, SDO=GND)
+      int: 0 # M5PM1 G0 (PYG0_IMU_INT)
+
+    rtc: # RX8130CE (I2C addr 0x32)
+      int: 4 # M5PM1 G4 (PYG4_RTC_INT)
+
+    pmic: # M5PM1 Stamp Timer Power2 (I2C addr 0x6E)
+      chg_stat: 5   # M5IOE1 IO6 (PY_CHG_STAT, active-low)
+      irq: GPIO0    # LPG0 / PYG2_IRQ
+
+    light:
+      disp_bl: 8 # M5IOE1 IO9 (PYB_LCD_BL_PWM -> PWM_1)
+      ir:
+        tx: GPIO49
+        rx: GPIO13 # LPG13
+
+    audio: # ES8311 DAC (0x18) + ES7210 ADC (0x40) + AW8737A Speaker Amp
+      i2s_lrclk: GPIO4 # LPG4 / LRCK
+      i2s_wck: GPIO4   # LPG4 / LRCK
+      i2s_bclk: GPIO6  # LPG6 / SCK
+      i2s_mclk: GPIO2  # LPG2 / MCLK
+      i2s_din: GPIO5   # LPG5 / ES7210 SDOUT1
+      i2s_dati: GPIO5
+      i2s_dout: GPIO3  # LPG3 / ES8311 DSDIN
+      i2s_dato: GPIO3
+      mic: GPIO5
+      spk: GPIO3
+      amp: 2 # M5IOE1 IO3 (PYB_SPK_PWR_EN -> AW8737A SHDN)
+      pwr: 0 # M5IOE1 IO1 (PYB_AU_PWR_EN -> Audio 3.3V LDO)
+
+    ext:
+      i2c:
+        mbus:
+          sda: GPIO18
+          scl: GPIO16
+        grove:
+          sda: GPIO18
+          scl: GPIO16
+      uart:
+        mbus:
+          tx: GPIO37
+          rx: GPIO38
+        grove:
+          tx: GPIO18
+          rx: GPIO16
+      gpio:
+        mbus:
+          in: GPIO39
+          out: GPIO34
+        grove:
+          in: GPIO18
+          out: GPIO16
+      grove:
+        pwr: 4  # M5IOE1 IO5 (PYB_GROVE_PWR_EN -> PORT.A 5V boost)
+      l3b_en: 11 # M5IOE1 IO12 (PYB_L3B_EN -> 3.3V L3B rail: SD, IR, Ethernet PHY, M-Bus 3V3)
+      mbus:
+        p2: GPIO17  # adc1
+        p4: GPIO20  # adc2
+        p7: GPIO7   # LPG7 / mosi
+        p8: GPIO21  # adc1
+        p9: GPIO8   # LPG8 / miso
+        p10: GPIO22 # adc1
+        p11: GPIO10 # LPG10 / sck
+        p13: GPIO38 # rxd0
+        p14: GPIO37 # txd0
+        p15: GPIO15 # LPG15 / lp uart rx / pc_rx
+        p16: GPIO14 # LPG14 / lp uart tx / pc_tx
+        p17: GPIO11 # LPG11 / int SDA
+        p18: GPIO9  # LPG9  / int SCL
+        p19: GPIO18 # Port.A SDA / adc1
+        p20: GPIO16 # Port.A SCL / adc1
+        p21: GPIO39 # GPIO
+        p22: GPIO12 # LPG12 / GPIO
+        p23: GPIO34 # GPIO
+        p24: GPIO23 # adc1
+        p26: GPIO19 # adc1
+      usb:
+        c_debug: # USB-C (Download / Debug / USB-Serial-JTAG)
+          dp: GPIO27 # USB1_P
+          dm: GPIO26 # USB1_N
+          vbus: VUSBIN
+        c_host: # USB-C (Host)
+          dp: GPIO25 # USBC_P
+          dm: GPIO24 # USBC_N
+          vbus: P4USBC_L3
+          en: 3 # M5IOE1 IO4 (PYB_P4USBC_OUT_EN)
+        a_host: # USB-A (Host)
+          dp: USB2_HOST_P
+          dm: USB2_HOST_N
+          vbus: USBA_L3
+          en: 1 # M5IOE1 IO2 (PYB_USBA_OUT_EN)
+
+      ethernet: # IP101GRI RMII PHY (addr 1)
+        mdc: GPIO31
+        mdio: GPIO36
+        pwr: 11     # M5IOE1 IO12 (PYB_L3B_EN)
+        clk: GPIO32 # REF_CLK
+        tx_en: GPIO33
+        tx_d0: GPIO41
+        tx_d1: GPIO35
+        crs_dv: GPIO28
+        rx_d0: GPIO29
+        rx_d1: GPIO30
+        rst: GPIO52

@@ -17,6 +17,7 @@ Base hardware definitions for every supported ESP32/ESP8266/host target in the r
 | `m5stack_atom_s3r_m12.yaml` | M5Stack AtomS3R-M12 | ESP32-S3 | `OV3660` camera, `BMI270` IMU, `BMM150`, I2C, IR |
 | `m5stack_atom_s3r_voice.yaml` | M5Stack Atom EchoS3R | ESP32-S3 | `ES8311` I2S codec, microphone, speaker, I2C, IR |
 | `m5stack_atom_s3u.yaml` | M5Stack AtomS3U | ESP32-S3 | USB-A host form factor, `WS2812` RGB LED, PDM microphone |
+| `m5stack_core_p4x.yaml` | M5Stack Core P4X | ESP32-P4 | `480×480` `ST7102` MIPI-DSI LCD, `CST3530` touch, `LSM6DS3TR-C` IMU, `RX8130CE` RTC, `ES8311`/`ES7210` audio, `M5PM1` PMIC, `M5IOE1` I/O expander, IR, `ESP32-C6` hosted Wi-Fi/BLE |
 | `m5stack_core_s3lite.yaml` | M5Stack Core S3-Lite | ESP32-S3 | `320×240` `ILI9342`/`M5CORE` LCD, touch, `GC0308` camera, `BMI270`/`BMM150`, `LTR553`, `BM8563` RTC, audio |
 | `m5stack_core_s3se.yaml` | M5Stack Core S3 SE | ESP32-S3 | `320×240` `ILI9342`/`M5CORE` LCD, touch, `BM8563` RTC, audio |
 | `m5stack_core_tab5.yaml` | M5Stack Core Tab5 | ESP32-S3 | `ILI9342` LCD, `BM8563` RTC, `ES8388` / `ES7210` audio |
