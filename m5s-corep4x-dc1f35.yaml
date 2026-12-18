@@ -99,3 +99,12 @@ binary_sensor:
       } else {
         return false;
       }
+
+button:
+  - platform: template
+    id: diag_probe_io5
+    name: "Diag: Probe M5IOE1 IO5"
+    entity_category: diagnostic
+    on_press:
+      - lambda: |-
+          id(hub_m5ioe1).probe_io5_diag(&id(i2c_grove));
