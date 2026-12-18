@@ -69,6 +69,8 @@ wifi:
     gateway: 192.168.68.1
     subnet: 255.255.252.0
     static_ip: 192.168.70.83
+    dns1: 192.168.68.107
+    dns2: 1.1.1.1
 
 lvgl:
   buffer_size: 50%
