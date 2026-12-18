@@ -107,4 +107,4 @@ button:
     entity_category: diagnostic
     on_press:
       - lambda: |-
-          id(hub_m5ioe1).probe_io5_diag(&id(i2c_grove));
+          id(hub_m5ioe1).probe_io5_diag(id(i2c_grove));
