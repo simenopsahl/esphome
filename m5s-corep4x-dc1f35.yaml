@@ -5,8 +5,6 @@ packages:
 
   # --- BOARD AND MODULES ---
   board: !include board/m5stack_core_p4x.yaml
-  grove_i2c: !include board/extension/grove_i2c.yaml
-  env_iii: !include board/module/unit_env_iii.yaml
 
   # --- FEATURE PACKAGES ---
   media_player: !include features/media_player.yaml
