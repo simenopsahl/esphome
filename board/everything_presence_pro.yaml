@@ -2,7 +2,6 @@
 # https://github.com/EverythingSmartHome/everything-presence-pro
 # https://docs.everythingsmart.io/s/products/doc/everything-presence-pro-nh3fIXmow9
 
-# Specific bluetooth settings, paste in root device yaml
 substitutions:
   illuminance_update_interval: "5s"
   device:
@@ -48,6 +47,7 @@ api:
   on_client_disconnected:
     - script.execute: control_leds
 
+# Specific bluetooth settings, paste in root device yaml
 esp32_ble:
   max_connections: 2
 esp32_ble_tracker:

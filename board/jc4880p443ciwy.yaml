@@ -6,8 +6,8 @@ labels: [esp32p4, psram, JC4880P443, display, i2c]
 # Guition module ESP32-P4 & ESP32-C6 with 4.3" display and camera (JC4880P443C_I_W_Y)
 #
 
-# Pins for this model
 packages:
+  # Pins for this model
   pins: !include pins/jc4880p443ciwy.yaml
   i2c_int: !include extension/internal_i2c.yaml
   audio: !include

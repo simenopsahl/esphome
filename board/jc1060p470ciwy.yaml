@@ -1,14 +1,16 @@
 labels: [esp32p4, psram, JC1060P470, display, i2c]
 ---
-# https://github.com/jtenniswood/espcontrol/blob/main/devices/guition-esp32-p4-jc1060p470-v3/device/device.yaml
-# https://github.com/agillis/esphome-modular-lvgl-buttons/blob/main/hardware/guition-esp32-p4-jc1060p470-v2.yaml
 # Schematic reference: "esphome/pinmap/schematics/esp32p4 jc1060p470.pdf"
 # Base functions for:
 # Guition module ESP32-P4 & ESP32-C6 jc1060p470c_i_w_y V3 (1024x600 7.0" display and camera)
 #
+# YAML Example configurations
+# https://github.com/jtenniswood/espcontrol/blob/main/devices/guition-esp32-p4-jc1060p470-v3/device/device.yaml
+# https://github.com/agillis/esphome-modular-lvgl-buttons/blob/main/hardware/guition-esp32-p4-jc1060p470-v2.yaml
+#
 
-# Pins for this model
 packages:
+  # Pins for this model
   pins: !include pins/jc1060p470ciwy.yaml
   i2c_int: !include extension/internal_i2c.yaml
   # known i2c devices

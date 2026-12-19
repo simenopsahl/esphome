@@ -23,7 +23,7 @@ substitutions:
 light:
   - platform: esp32_rmt_led_strip
     id: rgb_led_m5go
-    rgb_order: GRB
+    channel_colors: GRB
     pin: ${pin.m5go.light.rgb_led}
     num_leds: 10
     # RMT 0 channels will be occupied by IR

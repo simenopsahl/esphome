@@ -5,9 +5,12 @@ labels: [esp32, SK6812, RGB]
 # Base functions for:
 # M5Stack Atom Lite
 #
+# YAML Example configurations
+# https://docs.m5stack.com/en/homeassistant/devices/atom_lite
+#
 
-# Pins for this model
 packages:
+  # Pins for this model
   pins: !include pins/m5stack_atom_lite.yaml
   status_led: !include ../features/system_status_led.yaml
   audio: !include
@@ -51,7 +54,7 @@ wifi:
 light:
   - platform: esp32_rmt_led_strip
     id: rgb_led
-    rgb_order: GRB
+    channel_colors: GRB
     pin: ${pin.light.rgb}
     num_leds: 1
     rmt_symbols: ${device.rmt_symbols_block}

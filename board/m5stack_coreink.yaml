@@ -2,12 +2,12 @@ labels: [esp32, ePaper, display]
 ---
 # https://docs.m5stack.com/en/core/coreink
 # Schematic reference: "esphome/pinmap/schematics/esp32 M5Stack CoreInk.png"
-# Base LVGL e-Paper hardware package for:
+# Base functions for:
 # M5Stack CoreInk (ESP32-PICO-D4, no PSRAM)
 #
 
-# Pins for this model & shared gui/epaper engine
 packages:
+  # Pins for this model
   pins: !include pins/m5stack_coreink.yaml
   epaper: !include ../gui/epaper/base.yaml
 

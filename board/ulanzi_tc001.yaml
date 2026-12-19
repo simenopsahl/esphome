@@ -9,6 +9,15 @@ labels: [esp32, WS2812, RGB, RMT_LED, display, SHT30, temperature, humidity]
 # Base functions for Ulanzi TC001 Pixel Clock
 #
 
+# > [!IMPORTANT]
+# > **End of development:** Version `2026.9.1` is the last release of EspHoMaTriXv2. There will be no further updates, features or bug fixes.
+# >
+# > A big **thank you** to all users of EHMTX! Your feedback, bug reports, pull requests, icons, ideas and support over the years made this project what it is. 🙏
+# >
+# > If you are looking for an actively maintained firmware for your pixel clock (e.g. Ulanzi TC001), have a look at [**AWTRIX NG**](https://github.com/Blueforcer/awtrix-ng) ([documentation](https://blueforcer.github.io/awtrix-ng)), the successor of AWTRIX 3.
+# >
+# > See the [Migration Guide](./migration.md) for help moving from EHMTX to AWTRIX NG.
+
 # Pins for this model
 packages:
   pins: !include pins/ulanzi_tc001.yaml
@@ -50,6 +59,16 @@ esp32:
       sram1_as_iram: true
       flash_chip: generic
 
+esp32_ble:
+  max_connections: 2
+esp32_ble_tracker:
+  scan_parameters:
+    interval: 500ms
+    window: 15ms
+bluetooth_proxy:
+  active: false
+  connection_slots: 1
+
 api:
   # Enable custom Home Assistant services for EHMTXv2
   custom_services: true
@@ -65,7 +84,7 @@ external_components:
   - source:
       type: git
       url: https://github.com/lubeda/EsphoMaTrixv2
-      ref: 2026.7.1
+      ref: 2026.9.1
     components: [ ehmtxv2 ]
 
 time:
@@ -107,7 +126,7 @@ light:
   - platform: esp32_rmt_led_strip
     id: light_ehmtx
     chipset: ws2812
-    rgb_order: GRB
+    channel_colors: GRB
     max_refresh_rate: 30ms
     pin: ${pin.light.led_matrix}
     num_leds: 256

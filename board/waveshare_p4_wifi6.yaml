@@ -8,8 +8,8 @@ labels: [esp32p4, psram, i2c, mipi_csi, mipi_dsi]
 # For REVISION 1.3
 # --
 
-# Pins for this model
 packages:
+  # Pins for this model
   pins: !include pins/waveshare_p4_wifi6.yaml
   i2c_int: !include extension/internal_i2c.yaml
   audio: !include

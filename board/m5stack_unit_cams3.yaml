@@ -1,11 +1,14 @@
 labels: [camera, i2c]
 ---
 # https://docs.m5stack.com/en/unit/Unit-CAMS3%205MP
+# Schematic reference: "esphome/pinmap/schematics/esp32s3 M5Stack Unit CamS3-5MP.pdf"
+#
+# YAML example configurations
 # https://docs.m5stack.com/en/homeassistant/camera/unit_cams3_5mp
 
 # UNIT CamS3-5MP
-# Pins for this model
 packages:
+  # Pins for this model
   pins: !include pins/m5stack_unit_cams3.yaml
   i2c: !include extension/internal_i2c.yaml
   camera: !include module/esp32_camera.yaml

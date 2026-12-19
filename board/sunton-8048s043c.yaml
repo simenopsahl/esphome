@@ -7,6 +7,7 @@ labels: [esp32s3, psram, display, i2c]
 #
 
 packages:
+  # Pins for this model
   pins: !include pins/sunton-8048s043c.yaml
 
 substitutions:

@@ -1,8 +1,8 @@
 labels: [esp32s3, psram, camera]
 ---
 
-# Pins for this model
 packages:
+  # Pins for this model
   pins: !include pins/esp32s3_cam_n16r8_freenove.yaml
   i2c: !include extension/internal_i2c.yaml
   camera: !include module/esp32_camera.yaml
@@ -86,7 +86,7 @@ spi:
 light:
   - platform: esp32_rmt_led_strip
     id: rgb_led
-    rgb_order: GRB
+    channel_colors: GRB
     pin: ${pin.light.rgb}
     num_leds: 1
     rmt_symbols: ${device.rmt_symbols_block}

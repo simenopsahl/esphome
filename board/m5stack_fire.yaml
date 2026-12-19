@@ -1,8 +1,12 @@
 labels: [esp32, psram, ILI9342, display, MPU6886, speaker]
 ---
 # https://docs.m5stack.com/en/core/fire_v2.7
+# Schematic reference: "esphome/pinmap/schematics/esp32 M5Stack Core.pdf"
 # Base functions for:
-# M5Stack Fire
+# M5Stack Fire 2.7
+#
+# YAML example configurations
+# https://devices.esphome.io/devices/m5stack-fire/ For older revision
 #
 
 # Pins for this model

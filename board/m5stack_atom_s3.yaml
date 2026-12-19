@@ -7,6 +7,7 @@ labels: [esp32s3, psram, ST7789V, display, MPU6886]
 #
 
 packages:
+  # Pins for this model
   pins: !include pins/m5stack_atom_s3.yaml
   audio: !include
     file: module/audio/${feature.audio.hardware_module | default(feature_audio_module)}

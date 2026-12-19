@@ -46,7 +46,7 @@ esp32:
 light:
   - platform: esp32_rmt_led_strip
     id: rgb_led
-    rgb_order: GRB
+    channel_colors: GRB
     pin: ${pin.light.rgb}
     num_leds: 1
     rmt_symbols: ${device.rmt_symbols_block}

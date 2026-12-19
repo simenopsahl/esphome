@@ -1,8 +1,8 @@
 labels: [esp32, psram, ov5640, camera]
 ---
 
-# Pins for this model
 packages:
+  # Pins for this model
   pins: !include pins/esp32_cam_ov5640.yaml
   i2c: !include extension/internal_i2c.yaml
   camera: !include module/esp32_camera.yaml

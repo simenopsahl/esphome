@@ -1,11 +1,12 @@
 labels: [esp32, ePaper, display]
 ---
 # https://www.waveshare.com/wiki/E-Paper_ESP32_Driver_Board
+# Schematic reference: "esphome/pinmap/schematics/esp32 waveshare esp32dev.pdf"
 # Base functions for Waveshare e-paper ESP32 driver board
 #
 
-# Pins for this model
 packages:
+  # Pins for this model
   pins: !include pins/waveshare_epaper_driver.yaml
   epaper: !include ../features/epaper.yaml
 

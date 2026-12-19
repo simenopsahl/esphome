@@ -6,6 +6,7 @@ labels: [esp32s3, psram]
 # Seeed XIAO ESP32-S3
 
 packages:
+  # Pins for this model
   pins: !include pins/seeed_xiao_esp32s3.yaml
   i2c: !include extension/internal_i2c.yaml
 

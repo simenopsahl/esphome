@@ -1,14 +1,18 @@
 labels: [esp32s3, BM8563, RTC, SCD40, CO2, temperature, humidity, SEN55, particulates, VOC, ePaper, display, i2c]
 ---
 # https://docs.m5stack.com/en/core/Air_Quality
-# https://devices.esphome.io/devices/M5Stack-AirQ
-# https://github.com/Chill-Division/M5Stack-ESPHome/blob/main/Air%20Quality%20Kit%20v1.1%20with%20M5StampS3A%20(SEN55%2C%20SCD40).md
+# Schematic reference: "esphome/pinmap/schematics/esp32s3 M5Stack AirQuality.pdf"
+#   + "esphome/pinmap/schematics/esp32s3 M5Stack StampS3.pdf"
 # Base functions for:
 # M5Stack PM2.5 Air Quality
 #
+# YAML Example configurations
+# https://devices.esphome.io/devices/M5Stack-AirQ
+# https://github.com/Chill-Division/M5Stack-ESPHome/blob/main/Air%20Quality%20Kit%20v1.1%20with%20M5StampS3A%20(SEN55%2C%20SCD40).md
+#
 
-# Pins for this model
 packages:
+  # Pins for this model
   pins: !include pins/m5stack_air_quality.yaml
   i2c_int: !include extension/internal_i2c.yaml
   epaper: !include ../gui/epaper/base.yaml
@@ -113,7 +117,7 @@ output:
 light:
   - platform: esp32_rmt_led_strip
     id: rgb_led
-    rgb_order: GRB
+    channel_colors: GRB
     pin: ${pin.light.rgb}
     num_leds: 1
 #    rmt_channel: 0 # Not for ESP-IDF

@@ -11,7 +11,7 @@ substitutions:
 light:
   - platform: esp32_rmt_led_strip
     id: unit_rgb_strip
-    rgb_order: GRB
+    channel_colors: GRB
     pin: ${module.rgb_in_pin}
     num_leds: 15
     rmt_symbols: ${device.rmt_symbols_block}

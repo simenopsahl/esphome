@@ -3,12 +3,13 @@ labels: [esp32s3, psram, st7789t3, display, cst816d, touch, camera, qmi8658, imu
 # https://www.waveshare.com/esp32-s3-touch-lcd-2.htm?sku=29668
 # https://docs.waveshare.com/ESP32-S3-Touch-LCD-2
 # https://spotpear.com/wiki/ESP32-S3R8-2-inch-LCD-Display--ST7789-TouchScreen-Camera.html
+# Schematic reference: "esphome/pinmap/schematics/esp32s3 Waveshare Touch 2in cam.pdf"
 # Base functions for:
 # WaveShare ESP32-S3 Touch LCD 2" w/ Camera
 #
 
-# Pins for this model
 packages:
+  # Pins for this model
   pins: !include pins/waveshare_s3_touch_2in_cam.yaml
   i2c: !include extension/internal_i2c.yaml
   camera: !include module/esp32_camera.yaml

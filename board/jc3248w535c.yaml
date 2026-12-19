@@ -1,12 +1,13 @@
 labels: [esp32s3, psram, JC4832W535, display, i2c, audio, speaker]
 ---
-# Base functions for:
-# Sunton module ESP32-S3 with Guition 3.5" display
 # Schematic reference: "esphome/pinmap/schematics/esp32s3 jc3248w535 main.png"
 # + "esphome/pinmap/schematics/esp32s3 jc3248w535 peripherals.png"
+# Base functions for:
+# Sunton module ESP32-S3 with Guition 3.5" display
 #
 
 packages:
+  # Pins for this model
   pins: !include pins/jc3248w535c.yaml
   audio: !include
     file: module/audio/${feature.audio.hardware_module | default("jc3248w535c_audio.yaml")}

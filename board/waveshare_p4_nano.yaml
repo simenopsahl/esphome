@@ -9,8 +9,8 @@ labels: [esp32p4, psram, i2c, ethernet, mipi_csi, mipi_dsi]
 # For REVISION 3.1
 # --
 
-# Pins for this model
 packages:
+  # Pins for this model
   pins: !include pins/waveshare_p4_nano.yaml
   i2c_int: !include extension/internal_i2c.yaml
   audio: !include

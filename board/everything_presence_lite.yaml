@@ -2,7 +2,6 @@
 # https://github.com/EverythingSmartHome/everything-presence-lite
 # https://docs.everythingsmart.io/s/products/doc/everything-presence-lite-epl-ZVnBzYzuX2
 
-# Specific bluetooth settings, paste in root device yaml
 substitutions:
   illuminance_update_interval: "5s"
   device:
@@ -47,6 +46,7 @@ api:
   encryption:
     key: !secret homeassistant_api
 
+# Specific bluetooth settings, paste in root device yaml
 esp32_ble:
   max_connections: 2
 esp32_ble_tracker:

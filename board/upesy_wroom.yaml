@@ -3,8 +3,8 @@ labels: [esp32]
 # Base functions for uPesy Wroom
 #
 
-# Pins for this model
 packages:
+  # Pins for this model
   pins: !include pins/upesy_wroom.yaml
   i2c: !include extension/internal_i2c.yaml
 

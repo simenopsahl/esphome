@@ -1,8 +1,8 @@
 labels: [esp32s3, psram, camera]
 ---
 
-# Pins for this model
 packages:
+  # Pins for this model
   pins: !include pins/esp32s3_cam.yaml
   i2c: !include extension/internal_i2c.yaml
   camera: !include module/esp32_camera.yaml

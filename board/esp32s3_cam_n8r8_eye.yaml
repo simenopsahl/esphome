@@ -2,8 +2,8 @@ labels: [esp32s3, psram, camera]
 ---
 # https://github.com/nulllaborg/esp32s3-cam
 
-# Pins for this model
 packages:
+  # Pins for this model
   pins: !include pins/esp32s3_cam_n8r8_eye.yaml
   i2c: !include extension/internal_i2c.yaml
   camera: !include module/esp32_camera.yaml

@@ -1,13 +1,14 @@
 labels: [esp32s3, psram, audio]
 ---
 # https://github.com/MichalZaniewicz/esphome-waveshare-esp32-s3-audio-va/blob/main/base/core.yaml
+# Schematic reference: "esphome/pinmap/schematics/esp32s3 Waveshare Audio Board.pdf"
 # Base functions for Waveshare ESP32S3 Audio Board
 # Model:  ESP32-S3R8
 # Flash:  16MB
 # PSRAM:  8MB
 
-# Pins for this model
 packages:
+  # Pins for this model
   pins: !include pins/waveshare_s3_audio_board.yaml
   i2c: !include extension/internal_i2c.yaml
   audio: !include

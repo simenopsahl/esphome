@@ -1,14 +1,15 @@
 labels: [esp32s3, psram, ES8311, I2S, microphone, speaker, i2c]
 ---
 # https://docs.m5stack.com/en/core/Atom_EchoS3R
-# https://docs.m5stack.com/en/homeassistant/voice_assistant/atom_echos3r_voice_assistant
-# https://github.com/m5stack/esphome-yaml/blob/main/common/atom-echos3r-satellite-base.yaml
 # Base functions for:
 # M5Stack Atom Voice S3R
 #
+# YAML Example configurations
+# https://docs.m5stack.com/en/homeassistant/voice_assistant/atom_echos3r_voice_assistant
+# https://github.com/m5stack/esphome-yaml/blob/main/common/atom-echos3r-satellite-base.yaml
 
-# Pins for this model
 packages:
+  # Pins for this model
   pins: !include pins/m5stack_atom_s3r.yaml
 # Limit of 2 i2c buses on ESP32-S3, one already used for es8311
 # Include Grove *OR* HAT i2c in top level config

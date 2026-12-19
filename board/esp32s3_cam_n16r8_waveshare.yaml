@@ -4,8 +4,8 @@ labels: [esp32s3, psram, camera]
 # Base functions for Waveshare ESP32-S3 camera board
 #
 
-# Pins for this model
 packages:
+  # Pins for this model
   pins: !include pins/esp32s3_cam_n16r8_waveshare.yaml
   i2c: !include extension/internal_i2c.yaml
   camera: !include module/esp32_camera.yaml

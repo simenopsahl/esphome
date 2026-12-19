@@ -7,8 +7,8 @@ labels: [esp32, WS2812, RGB, RMT_LED, display]
 # M5Stack Atom Matrix v1.1
 #
 
-# Pins for this model
 packages:
+  # Pins for this model
   pins: !include pins/m5stack_atom_lite.yaml
   audio: !include
     file: module/audio/${feature.audio.hardware_module | default(feature_audio_module)}
@@ -56,7 +56,7 @@ wifi:
 light:
   - platform: esp32_rmt_led_strip
     id: rgb_led
-    rgb_order: GRB
+    channel_colors: GRB
     pin: ${pin.light.rgb}
     num_leds: 25
     rmt_symbols: ${device.rmt_symbols_block * 2}
