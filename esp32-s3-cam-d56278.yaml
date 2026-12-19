@@ -38,7 +38,7 @@ light:
   # NullLab ws2812 8bit bar
   - platform: esp32_rmt_led_strip
     id: rgb_led
-    rgb_order: GRB
+    channel_colors: GRB
     pin: ${pin.ext.h2.p2}
     num_leds: 8
     rmt_symbols: ${device.rmt_symbols_block}
