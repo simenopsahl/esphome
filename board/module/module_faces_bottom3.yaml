@@ -1,0 +1,93 @@
+labels: [SK6812, led, battery]
+---
+# https://docs.m5stack.com/en/faces/Faces_Bottom3
+# Schematic reference: "esphome/pinmap/schematics/addon M5Stack Faces Bottom3.pdf"
+#
+# Configuration for M5Stack Faces Bottom3 module
+#   - RGB LED strips on both sides (5 SK6812 LEDs per side, 10 total)
+#   - 2 x HY2.0-4P (grove) expansion ports (PORT.B / PORT.C)
+#   - Built-in 600mAh rechargeable battery
+#   - Integrated TP4057 standalone linear charging IC (no I2C interface; CHRG/STDBY unconnected)
+#     Battery routes via SW1 / ME1502CM5G load switch directly to M-Bus pin 29 (BATTERY),
+#     so hosts with a PMIC (e.g. CoreP4X M5PM1) read battery voltage natively when SW1 is ON.
+#   - Pogo Pin magnetic charging contacts on the back
+#   - LED IO SPDT switch S1: selects G25 (${pin.ext.mbus.p8}, default) or G15 (${pin.ext.mbus.p23})
+#   - Battery power switch SW1 on the back
+#   - G35 (${pin.ext.mbus.p2}) routes via FPC1 to Faces panel connector J2 pin 10 (active-low panel IRQ)
+
+substitutions:
+  pin:
+    faces:
+      bottom3:
+        int: ${pin.ext.mbus.p2} # Active-low Faces panel keypress interrupt (G35_INT)
+        light:
+          rgb: ${pin.ext.mbus.p8} # SPDT switch S1 selects mbus.p8 (G25) or mbus.p23 (G15)
+        uart:
+          grove:
+            tx: ${pin.ext.mbus.p16}
+            rx: ${pin.ext.mbus.p15}
+        gpio:
+          grove:
+            in: ${pin.ext.mbus.p4}
+            out: ${pin.ext.mbus.p10}
+
+# RGB SK6812-2020
+light:
+  - platform: esp32_rmt_led_strip
+    id: rgb_led_bottom3
+    channel_colors: GRB
+    pin: ${pin.faces.bottom3.light.rgb}
+    num_leds: 10
+    # RMT 0 channels will be occupied by IR
+#    rmt_channel: 1
+    rmt_symbols: ${device.rmt_symbols_block * 2}
+    chipset: sk6812
+    effects:
+      - pulse:
+      - strobe:
+      - strobe:
+          name: "Slow Blink" # 500ms on, 2000ms off
+          colors:
+            - state: true
+              brightness: 25%
+              red: 100%
+              green: 0%
+              blue: 0%
+              duration: 500ms
+              transition_length: 500ms
+            - state: false
+              duration: 2000ms
+              transition_length: 1000ms
+#      - addressable_flicker:
+#      - addressable_rainbow:
+#      - addressable_color_wipe:
+#      - addressable_scan:
+#      - addressable_twinkle:
+    default_transition_length: 100ms
+    initial_state:
+      state: true
+      brightness: 50%
+      color_brightness: 100%
+      red: 100%
+      green: 0%
+      blue: 0%
+    name: "Bottom3 LED"
+    entity_category: config
+  - platform: partition
+    id: rgb_led_bottom3_right
+    segments:
+      - id: rgb_led_bottom3
+        from: 0
+        to: 4
+    name: "Bottom3 LED Right"
+    entity_category: config
+    disabled_by_default: true
+  - platform: partition
+    id: rgb_led_bottom3_left
+    segments:
+      - id: rgb_led_bottom3
+        from: 5
+        to: 9
+    name: "Bottom3 LED Left"
+    entity_category: config
+    disabled_by_default: true

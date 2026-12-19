@@ -5,6 +5,7 @@ packages:
 
   # --- BOARD AND MODULES ---
   board: !include board/m5stack_core_p4x.yaml
+  faces_calculator3: !include board/module/module_faces_calculator3.yaml
 
   # --- FEATURE PACKAGES ---
   media_player: !include features/media_player.yaml
