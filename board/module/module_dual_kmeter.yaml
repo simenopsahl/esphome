@@ -1,7 +1,11 @@
 labels: [kmeter, temperature, i2c]
 ---
 # https://docs.m5stack.com/en/module/DualKmeter%20Module13.2
+# ESPHome custom component
 # https://github.com/m5stack/esphome-yaml/tree/main/components/dual_kmeter
+# YAML example configurations
+# https://docs.m5stack.com/en/homeassistant/components/sensor/module13.2_dual_kmeter
+#
 
 substitutions:
   module:

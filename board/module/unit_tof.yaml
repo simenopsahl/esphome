@@ -3,6 +3,9 @@ labels: [VL53L0X, distance, i2c]
 # https://docs.m5stack.com/en/unit/TOF
 # https://docs.m5stack.com/en/unit/Unit%20Mini%20ToF-90
 # https://esphome.io/components/sensor/vl53l0x/
+# YAML example configurations
+# https://docs.m5stack.com/en/homeassistant/components/sensor/unit_tof
+#
 
 substitutions:
   module:

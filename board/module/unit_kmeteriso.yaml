@@ -1,7 +1,10 @@
 labels: [KMeter, temperature, i2c]
 ---
-# https://docs.m5stack.com/en/unit/KMeterISO%20Unit
+# https://docs.m5stack.com/en/unit/Unit_KMeter-ISO
 # https://esphome.io/components/sensor/kmeteriso
+# YAML example configurations
+# https://docs.m5stack.com/en/homeassistant/components/sensor/unit_kmeteriso
+#
 
 substitutions:
   module:

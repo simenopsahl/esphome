@@ -1,7 +1,10 @@
 labels: [SGP30, VOC, CO2, i2c]
 ---
-# https://docs.m5stack.com/en/unit/tvoc
+# https://docs.m5stack.com/en/unit/Unit_Mini_TVOC_eCO2
 # https://esphome.io/components/sensor/sgp30.html
+# YAML example configurations
+# https://docs.m5stack.com/en/homeassistant/components/sensor/unit_mini_tvoc_eco2
+#
 
 substitutions:
   module:

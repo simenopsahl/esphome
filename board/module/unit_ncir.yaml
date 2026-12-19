@@ -2,6 +2,9 @@ labels: [MLX90614, temperature, i2c]
 ---
 # https://docs.m5stack.com/en/unit/ncir
 # https://esphome.io/components/sensor/mlx90614/
+# YAML example configurations
+# https://docs.m5stack.com/en/homeassistant/components/sensor/unit_ncir
+#
 
 substitutions:
   module:

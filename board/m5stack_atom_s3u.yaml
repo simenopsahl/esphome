@@ -5,6 +5,9 @@ labels: [esp32s3, WS2812, RGB, microphone]
 # Base functions for:
 # M5Stack AtomS3U
 #
+# YAML example configurations
+# https://docs.m5stack.com/en/homeassistant/devices/atoms3u
+#
 
 packages:
   # Pins for this model

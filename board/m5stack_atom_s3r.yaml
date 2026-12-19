@@ -5,6 +5,11 @@ labels: [esp32s3, psram, GC9107, ST7735, display, BMI270]
 # Base functions for:
 # M5Stack AtomS3R
 #
+# YAML example configurations
+# https://docs.m5stack.com/en/homeassistant/applications/voice_assistant/atoms3r_atomic_voice_base
+# https://docs.m5stack.com/en/homeassistant/applications/voice_assistant/atoms3r_voice_pyramid
+# https://docs.m5stack.com/en/homeassistant/applications/audio/atoms3r_atomic_audio_3.5_base
+#
 
 packages:
   # Pins for this model

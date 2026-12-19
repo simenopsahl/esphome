@@ -5,7 +5,7 @@ labels: [esp32s3, psram, ES8311, I2S, microphone, speaker, i2c]
 # M5Stack Atom Voice S3R
 #
 # YAML Example configurations
-# https://docs.m5stack.com/en/homeassistant/voice_assistant/atom_echos3r_voice_assistant
+# https://docs.m5stack.com/en/homeassistant/applications/voice_assistant/atom_voices3r
 # https://github.com/m5stack/esphome-yaml/blob/main/common/atom-echos3r-satellite-base.yaml
 
 packages:

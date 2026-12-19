@@ -1,7 +1,11 @@
 labels: [STHS34PF80, PIR, presence, i2c]
 ---
 # https://docs.m5stack.com/en/unit/UNIT-TMOS%20PIR
+# ESPHome custom component
 # https://docs.m5stack.com/en/homeassistant/sensor/unit_tmos_pir
+# YAML example configurations
+# https://docs.m5stack.com/en/homeassistant/components/sensor/unit_tmos_pir
+#
 
 substitutions:
   module:

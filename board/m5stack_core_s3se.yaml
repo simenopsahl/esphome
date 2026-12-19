@@ -9,6 +9,7 @@ labels: [esp32s3, psram, ILI9342, display, BM8563, microphone, speaker]
 # https://community.home-assistant.io/t/m5stack-m5cores3-se-with-microwakeword/761965/5
 # https://github.com/luka6000/wake-word-voice-assistants/blob/main/m5stack-coreS3-se/m5stack-coreS3-se-spk.yaml
 # https://github.com/m5stack/esphome-yaml/blob/main/common/cores3-satellite-base.yaml
+# https://docs.m5stack.com/en/homeassistant/applications/voice_assistant/cores3 For the full-featured CoreS3 (similar hardware)
 
 packages:
   # Pins for this model
