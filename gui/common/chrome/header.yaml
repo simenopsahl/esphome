@@ -9,7 +9,13 @@ api:
   on_client_connected:
     - lvgl.widget.show: lbl_ha_status
   on_client_disconnected:
-    - lvgl.widget.hide: lbl_ha_status
+    - if:
+        condition:
+          not:
+            api.connected:
+              state_subscription_only: true
+        then:
+          - lvgl.widget.hide: lbl_ha_status
 
 wifi:
   on_connect:

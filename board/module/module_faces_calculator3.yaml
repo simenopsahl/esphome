@@ -27,7 +27,15 @@ labels: [input, i2c]
 # Adding:
 #   packages:
 #     faces_calculator3: !include board/module/module_faces_calculator3.yaml
-# to a device YAML automatically includes Faces Bottom3.
+# automatically includes Faces Bottom3 and the LVGL UI package (`calculator` by default).
+#
+# To select a different mode (e.g. a future `gui/pages/security/main.yaml` that implements
+# the same `faces_on_key(key: int)` script contract):
+#   packages:
+#     faces_calculator3: !include
+#       file: board/module/module_faces_calculator3.yaml
+#       vars:
+#         mode: security
 
 substitutions:
   module:
@@ -40,6 +48,7 @@ packages:
   # Note: Do NOT include board/extension/mbus_i2c.yaml — M-Bus pins p17/p18 (G21/G22)
   # already map to ${module.internal.i2c_bus} on all M5Stack Core boards in this repo.
   faces_bottom3: !include module_faces_bottom3.yaml
+  faces_ui: !include ../../gui/pages/${mode | default("calculator")}/main.yaml
 
 external_components:
   - source:
@@ -48,15 +57,26 @@ external_components:
     components: [ m5faces_calculator3 ]
 
 m5faces_calculator3:
-  id: faces_calculator3
-  i2c_id: ${module.faces.i2c_bus}
-  address: ${module.faces.calculator3.address}
-  interrupt_pin:
-    number: ${pin.faces.bottom3.int}
-    inverted: true
-    mode:
-      input: true
-      pullup: true
+  - id: faces_calculator3
+    i2c_id: ${module.faces.i2c_bus}
+    address: ${module.faces.calculator3.address}
+    interrupt_pin:
+      number: ${pin.faces.bottom3.int}
+      inverted: true
+      mode:
+        input: true
+        pullup: true
+    on_key:
+      - if:
+          condition:
+            - light.is_off: backlight_light
+          then:
+            - light.turn_on:
+                id: backlight_light
+                brightness: 40%
+      - script.execute:
+          id: faces_on_key
+          key: !lambda 'return static_cast<int>(x);'
 
 text_sensor:
   - platform: m5faces_calculator3
@@ -64,13 +84,3 @@ text_sensor:
     m5faces_calculator3_id: faces_calculator3
     name: "Calculator3 Last Key"
     icon: "mdi:calculator-variant"
-
-# include lvgl page for calculator
-# Does not exist yet, we can first try to get the key matrix working and then create the lvgl page for the calculator
-# Or we can use the key matrix to interact with a /pages/security/page.yaml and a Home Assistant alarm_control_panel entity (pin/password for disarming)
-#lvgl:
-#  pages:
-#    - <<: !include
-#        file: ../../gui/pages/calculator/page.yaml
-#        vars:
-#          page_title: Kalkulator

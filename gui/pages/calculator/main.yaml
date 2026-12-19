@@ -1,0 +1,30 @@
+# Self-contained entry package for the internal-only LVGL Calculator page.
+#
+# Automatically included by `board/module/module_faces_calculator3.yaml` when
+# `mode: calculator` (the default). Implements the `faces_on_key` hook contract
+# so alternative modes (e.g. `gui/pages/security/main.yaml`) can drop in cleanly.
+#
+# Optional vars:
+#   calc_page_id:    LVGL page ID (default: "page_calculator")
+#   calc_page_title: Header title text (default: "Kalkulator")
+
+substitutions:
+  calc_page_id: "page_calculator"
+  calc_page_title: "Kalkulator"
+
+packages:
+  calc_logic: !include logic.yaml
+  calc_page: !include
+    file: page.yaml
+    vars:
+      calc_page_id: ${calc_page_id}
+      calc_page_title: ${calc_page_title}
+
+script:
+  - id: faces_on_key
+    parameters:
+      key: int
+    then:
+      - script.execute:
+          id: calc_handle_key
+          key: !lambda 'return key;'

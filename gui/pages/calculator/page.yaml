@@ -1,0 +1,245 @@
+# LVGL Calculator page: Tape history + Highlighted LCD readout + Last-key echo.
+# Responsive for both 480x480 (CoreP4X) and 320x240 (Fire / CoreS3).
+#
+# Optional vars:
+#   calc_page_id:    (default: "page_calculator")
+#   calc_page_title: (default: "Kalkulator")
+
+substitutions:
+  calc_page_id: "page_calculator"
+  calc_page_title: "Kalkulator"
+
+lvgl:
+  pages:
+    - id: ${calc_page_id}
+      styles: page_style
+      on_load:
+        - script.execute:
+            id: set_page_title
+            title: ${calc_page_title}
+            icon: "\U000F00EC"
+        - script.execute: calc_on_update
+      <<: !include
+        file: ../../functions/swipe_navigation.yaml
+      widgets:
+        - container:
+            styles: container_style
+            layout:
+              type: FLEX
+              flex_flow: COLUMN
+              flex_align_main: SPACE_BETWEEN
+              flex_align_cross: STRETCH
+              pad_row: ${ 8 if (screen_height|int) >= 360 else 4 }
+            widgets:
+              # --- Tape history card (3 lines on 480x480, 2 lines on 320x240) ---
+              - obj:
+                  width: 100%
+                  flex_grow: 1
+                  bg_color: c_bg_p
+                  bg_opa: COVER
+                  border_width: 1
+                  border_color: c_dark_gray
+                  radius: ${ 14 if (screen_height|int) >= 360 else 10 }
+                  pad_left: ${ 14 if (screen_height|int) >= 360 else 10 }
+                  pad_right: ${ 14 if (screen_height|int) >= 360 else 10 }
+                  pad_top: ${ 10 if (screen_height|int) >= 360 else 4 }
+                  pad_bottom: ${ 10 if (screen_height|int) >= 360 else 4 }
+                  scrollbar_mode: "OFF"
+                  layout:
+                    type: FLEX
+                    flex_flow: COLUMN
+                    flex_align_main: END
+                    flex_align_cross: END
+                    pad_row: ${ 6 if (screen_height|int) >= 360 else 2 }
+                  widgets:
+                    - label:
+                        id: lbl_calc_hist_2
+                        hidden: ${ 'false' if (screen_height|int) >= 360 else 'true' }
+                        width: 100%
+                        text: ""
+                        text_align: RIGHT
+                        text_font: font_md
+                        text_color: c_gray
+                        long_mode: CLIP
+                    - label:
+                        id: lbl_calc_hist_1
+                        width: 100%
+                        text: ""
+                        text_align: RIGHT
+                        text_font: ${ 'font_md' if (screen_height|int) >= 360 else 'font_sm' }
+                        text_color: c_dark_gray
+                        long_mode: CLIP
+                    - label:
+                        id: lbl_calc_hist_0
+                        width: 100%
+                        text: ""
+                        text_align: RIGHT
+                        text_font: ${ 'font_lg' if (screen_height|int) >= 360 else 'font_md' }
+                        text_color: c_text_s
+                        long_mode: CLIP
+
+              # --- Highlighted LCD readout card ---
+              - obj:
+                  width: 100%
+                  height: ${ 176 if (screen_height|int) >= 360 else 102 }
+                  bg_color: c_bg_s
+                  bg_opa: COVER
+                  border_width: 2
+                  border_color: c_blue
+                  radius: ${ 16 if (screen_height|int) >= 360 else 12 }
+                  pad_left: ${ 16 if (screen_height|int) >= 360 else 10 }
+                  pad_right: ${ 16 if (screen_height|int) >= 360 else 10 }
+                  pad_top: ${ 12 if (screen_height|int) >= 360 else 6 }
+                  pad_bottom: ${ 12 if (screen_height|int) >= 360 else 6 }
+                  scrollbar_mode: "OFF"
+                  layout:
+                    type: FLEX
+                    flex_flow: COLUMN
+                    flex_align_main: SPACE_BETWEEN
+                    flex_align_cross: STRETCH
+                  widgets:
+                    - container:
+                        width: 100%
+                        height: SIZE_CONTENT
+                        layout:
+                          type: FLEX
+                          flex_flow: ROW
+                          flex_align_main: SPACE_BETWEEN
+                          flex_align_cross: CENTER
+                        widgets:
+                          - container:
+                              width: SIZE_CONTENT
+                              height: SIZE_CONTENT
+                              layout:
+                                type: FLEX
+                                flex_flow: ROW
+                                flex_align_main: START
+                                flex_align_cross: CENTER
+                                pad_column: 8
+                              widgets:
+                                - obj:
+                                    id: obj_calc_op_chip
+                                    hidden: true
+                                    width: SIZE_CONTENT
+                                    height: ${ 28 if (screen_height|int) >= 360 else 20 }
+                                    bg_color: c_pink
+                                    bg_opa: COVER
+                                    radius: ${ 8 if (screen_height|int) >= 360 else 6 }
+                                    pad_left: ${ 10 if (screen_height|int) >= 360 else 6 }
+                                    pad_right: ${ 10 if (screen_height|int) >= 360 else 6 }
+                                    pad_top: 0
+                                    pad_bottom: 0
+                                    scrollbar_mode: "OFF"
+                                    layout:
+                                      type: FLEX
+                                      flex_flow: ROW
+                                      flex_align_main: CENTER
+                                      flex_align_cross: CENTER
+                                    widgets:
+                                      - label:
+                                          id: lbl_calc_op
+                                          text: ""
+                                          text_font: ${ 'font_md' if (screen_height|int) >= 360 else 'font_sm' }
+                                          text_color: c_black
+                                - label:
+                                    id: lbl_calc_mem
+                                    text: ""
+                                    text_font: ${ 'font_md' if (screen_height|int) >= 360 else 'font_sm' }
+                                    text_color: c_yellow
+                          - label:
+                              id: lbl_calc_expr
+                              flex_grow: 1
+                              text: ""
+                              text_align: RIGHT
+                              text_font: ${ 'font_lg' if (screen_height|int) >= 360 else 'font_sm' }
+                              text_color: c_blue
+                              long_mode: CLIP
+                    - label:
+                        id: lbl_calc_main
+                        width: 100%
+                        text: "0"
+                        text_align: RIGHT
+                        text_font: ${ 'font_hg' if (screen_height|int) >= 360 else 'font_xxl' }
+                        text_color: c_text_p
+                        long_mode: CLIP
+                    - container:
+                        width: 100%
+                        height: SIZE_CONTENT
+                        layout:
+                          type: FLEX
+                          flex_flow: ROW
+                          flex_align_main: SPACE_BETWEEN
+                          flex_align_cross: CENTER
+                        widgets:
+                          - label:
+                              id: lbl_calc_lastkey
+                              text: ""
+                              text_font: font_sm
+                              text_color: c_dark_gray
+
+              # --- Bottom hint bar ---
+              - label:
+                  id: lbl_calc_hint
+                  width: 100%
+                  height: ${ 22 if (screen_height|int) >= 360 else 18 }
+                  text: "Hold AC: BS  |  Hold =: Enter  |  2x AC: Tøm"
+                  text_align: CENTER
+                  text_font: font_sm
+                  text_color: c_dark_gray
+                  long_mode: CLIP
+
+script:
+  - id: !extend calc_on_update
+    then:
+      - lambda: |-
+          const std::string &inp = id(calc_input);
+          lv_label_set_text(id(lbl_calc_main), inp.c_str());
+          lv_label_set_text(id(lbl_calc_expr), id(calc_expr).c_str());
+          lv_label_set_text(id(lbl_calc_hist_0), id(calc_hist_0).c_str());
+          lv_label_set_text(id(lbl_calc_hist_1), id(calc_hist_1).c_str());
+          lv_label_set_text(id(lbl_calc_hist_2), id(calc_hist_2).c_str());
+          lv_label_set_text(id(lbl_calc_mem), id(calc_mem_text).state.c_str());
+
+          const char *op_str = "";
+          switch (id(calc_op)) {
+            case '+': op_str = "+"; break;
+            case '-': op_str = "-"; break;
+            case '*': op_str = "×"; break;
+            case '/': op_str = "÷"; break;
+            default:  op_str = "";  break;
+          }
+          lv_label_set_text(id(lbl_calc_op), op_str);
+
+          if (id(calc_last_key).empty()) {
+            lv_label_set_text(id(lbl_calc_lastkey), "");
+          } else {
+            lv_label_set_text(id(lbl_calc_lastkey), ("Tast: " + id(calc_last_key)).c_str());
+          }
+
+          if (${ 'true' if (screen_height|int) >= 360 else 'false' }) {
+            if (inp.size() <= 6) {
+              lv_obj_set_style_text_font(id(lbl_calc_main), id(font_hg)->get_lv_font(), LV_PART_MAIN);
+            } else if (inp.size() <= 10) {
+              lv_obj_set_style_text_font(id(lbl_calc_main), id(font_xxl)->get_lv_font(), LV_PART_MAIN);
+            } else {
+              lv_obj_set_style_text_font(id(lbl_calc_main), id(font_xl)->get_lv_font(), LV_PART_MAIN);
+            }
+          } else {
+            if (inp.size() <= 9) {
+              lv_obj_set_style_text_font(id(lbl_calc_main), id(font_xxl)->get_lv_font(), LV_PART_MAIN);
+            } else if (inp.size() <= 12) {
+              lv_obj_set_style_text_font(id(lbl_calc_main), id(font_xl)->get_lv_font(), LV_PART_MAIN);
+            } else {
+              lv_obj_set_style_text_font(id(lbl_calc_main), id(font_lg)->get_lv_font(), LV_PART_MAIN);
+            }
+          }
+
+          Color txt_col = id(calc_error) ? id(c_red) : id(c_text_p);
+          lv_obj_set_style_text_color(id(lbl_calc_main), lv_color_make(txt_col.r, txt_col.g, txt_col.b), LV_PART_MAIN);
+      - if:
+          condition:
+            lambda: 'return id(calc_op) != 0;'
+          then:
+            - lvgl.widget.show: obj_calc_op_chip
+          else:
+            - lvgl.widget.hide: obj_calc_op_chip

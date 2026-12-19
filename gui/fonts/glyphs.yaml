@@ -30,6 +30,7 @@
 - "\U000F02FC" # information
 - "\U000F0D49" # axis-arrow
 - "\U000F056E" # view-dashboard
+- "\U000F00EC" # calculator
 # status
 - "\U000F05A9" # wifi
 - "\U000F07D0" # home-assistant

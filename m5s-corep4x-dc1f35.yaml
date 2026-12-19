@@ -5,7 +5,10 @@ packages:
 
   # --- BOARD AND MODULES ---
   board: !include board/m5stack_core_p4x.yaml
-  faces_calculator3: !include board/module/module_faces_calculator3.yaml
+  faces_calculator3: !include
+    file: board/module/module_faces_calculator3.yaml
+    vars:
+      mode: calculator # default: calculator (can be omitted, or set to security)
 
   # --- FEATURE PACKAGES ---
   media_player: !include features/media_player.yaml
