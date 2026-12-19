@@ -3,9 +3,8 @@
 substitutions:
   screen_width: "240"
   screen_height: "240"
+  screen_round: "true"
   chrome_footer: "false"
-  clock_meter_size: "180"
-  clock_translate_y: "22"
   img_size: "130x130"
   spinner_size: "46"
 

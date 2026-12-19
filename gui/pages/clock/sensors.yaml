@@ -6,12 +6,14 @@ substitutions:
     ${ 120 if ([screen_width|int, screen_height|int]|min) <= 128 else
        (135 if ([screen_width|int, screen_height|int]|min) <= 160 else
        (190 if ([screen_width|int, screen_height|int]|max) <= 200 else
+       (200 if (screen_round == 'true' and ([screen_width|int, screen_height|int]|max) <= 240) else
        (226 if ([screen_width|int, screen_height|int]|max) <= 240 else
        (186 if ([screen_width|int, screen_height|int]|max) <= 320 else
-       (320 if ([screen_width|int, screen_height|int]|max) <= 480 else 400))))) }
+       (320 if ([screen_width|int, screen_height|int]|max) <= 480 else 400)))))) }
 
   clock_label_offset: >-
-    ${ (24 if (screen_width|int) <= 128 else (34 if (screen_width|int) <= 200 else 38))
+    ${ (32 if (screen_round == 'true' and (screen_width|int) <= 240) else
+       (24 if (screen_width|int) <= 128 else (34 if (screen_width|int) <= 200 else 38)))
        if (screen_width|int == screen_height|int) else
        (80 if ([screen_width|int, screen_height|int]|max) <= 240 else
        (114 if ([screen_width|int, screen_height|int]|max) <= 320 else

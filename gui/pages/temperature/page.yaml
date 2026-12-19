@@ -18,37 +18,38 @@
           align: CENTER
           layout:
             type: GRID
-            grid_columns: [ FR(1), FR(2), FR(1) ]
-            grid_rows:
-              - ${ "FR(2)" if (screen_width|int < 180) else "FR(1)" }
-              - ${ "FR(1)" if (screen_width|int < 180) else "FR(4)" }
+            grid_columns:
+              - FR(1)
+              - ${ "FR(1)" if (screen_width|int < 180) else "FR(2)" }
+              - FR(1)
+            grid_rows: >-
+              ${ [ "FR(2)", "FR(1)" ] if (screen_width|int < 180) else
+                 ([ "FR(1)", "CONTENT" ] if screen_round == "true" else
+                 [ "FR(1)", "FR(2)", "FR(2)" ]) }
           widgets:
-            - container:
-                grid_cell_row_pos: 1
+            - label: # thermometer icon
+                id: rom_temp_icon_widget_icon
+                text: "\U000F050F"
+                text_font: mdi_lg
+                text_color: c_text_s
+                text_align: LEFT
+                pad_left: ${ 10 if screen_round == "true" else 0 }
                 grid_cell_column_pos: 0
-                grid_cell_column_span: ${ 2 if (screen_width|int < 180) else 1 }
-                grid_cell_y_align: ${ "CENTER" if (screen_width|int < 180) else "STRETCH" }
-                grid_cell_x_align: ${ "STRETCH" if (screen_width|int < 180) else "START" }
-                width: ${ "100%" if (screen_width|int < 180) else "SIZE_CONTENT" }
-                height: ${ "SIZE_CONTENT" if (screen_width|int < 180) else "100%" }
-                layout:
-                  type: FLEX
-                  flex_flow: ${ "ROW" if (screen_width|int < 180) else "COLUMN" }
-                  flex_align_main: ${ "SPACE_AROUND" if (screen_width|int < 180) else "CENTER" }
-                  flex_align_cross: ${ "CENTER" if (screen_width|int < 180) else "START" }
-                widgets:
-                  - label: # thermometer icon
-                      id: rom_temp_icon_widget_icon
-                      text: "\U000F050F"
-                      text_font: mdi_lg
-                      text_color: c_text_s
-                      text_align: LEFT
-                  - label: # area
-                      id: room_temp_area_widget_text
-                      text: ${display.page.temperature.area_label}
-                      text_font: font_lg
-                      text_color: c_text_s
-                      text_align: LEFT
+                grid_cell_row_pos: ${ 0 if screen_round == "true" else 1 }
+                grid_cell_x_align: ${ "CENTER" if (screen_width|int < 180) else "START" }
+                grid_cell_y_align: ${ "END" if ((screen_width|int >= 180) and (screen_round != "true")) else "CENTER" }
+            - label: # area
+                id: room_temp_area_widget_text
+                text: ${display.page.temperature.area_label}
+                text_font: font_lg
+                text_color: c_text_s
+                text_align: ${ "CENTER" if screen_round == "true" else "LEFT" }
+                pad_bottom: ${ 14 if screen_round == "true" else 0 }
+                grid_cell_column_pos: ${ 1 if (screen_width|int < 180) else 0 }
+                grid_cell_column_span: ${ 3 if screen_round == "true" else 1 }
+                grid_cell_row_pos: ${ 1 if ((screen_width|int < 180) or (screen_round == "true")) else 2 }
+                grid_cell_x_align: ${ "CENTER" if ((screen_width|int < 180) or (screen_round == "true")) else "START" }
+                grid_cell_y_align: ${ "START" if ((screen_width|int >= 180) and (screen_round != "true")) else "CENTER" }
             - label: # temperature value
                 id: room_temp_value_widget_text
                 text: "?"
@@ -57,7 +58,8 @@
                 text_align: CENTER
                 grid_cell_column_pos: ${ 0 if (screen_width|int < 180) else 1 }
                 grid_cell_column_span: ${ 3 if (screen_width|int < 180) else 1 }
-                grid_cell_row_pos: ${ 0 if (screen_width|int < 180) else 1 }
+                grid_cell_row_pos: ${ 0 if ((screen_width|int < 180) or (screen_round == "true")) else 1 }
+                grid_cell_row_span: ${ 1 if ((screen_width|int < 180) or (screen_round == "true")) else 2 }
                 grid_cell_x_align: CENTER
                 grid_cell_y_align: CENTER
             - label: # temperature unit
@@ -66,7 +68,9 @@
                 text_font: ${ "font_lg" if (screen_width|int < 180) else "font_xl" }
                 text_color: c_text_s
                 text_align: RIGHT
+                pad_right: ${ 10 if screen_round == "true" else 0 }
                 grid_cell_column_pos: 2
-                grid_cell_row_pos: 1
+                grid_cell_row_pos: ${ 0 if screen_round == "true" else 1 }
+                grid_cell_row_span: ${ 1 if ((screen_width|int < 180) or (screen_round == "true")) else 2 }
                 grid_cell_x_align: ${ "CENTER" if (screen_width|int < 180) else "END" }
                 grid_cell_y_align: CENTER

@@ -11,10 +11,15 @@ packages:
   lvgl: !include gui/240r.yaml
 
   # --- LVGL WIDGET PACKAGES ---
+  printer_3d_page: !include gui/pages/3d_printer/main.yaml
   room_temperature_widget_sensors: !include { file: gui/functions/number_sensor.yaml, vars: {
     uid: room_temp_value,
     entity_id: sensor.t22_temperature
   }}
+  climate_screen_sensors: !include
+    file: gui/pages/climate/sensors.yaml
+    vars:
+      entity_id: climate.faircon_norgespumpa12
 
 substitutions:
   common:
@@ -48,6 +53,13 @@ wifi:
     subnet: 255.255.252.0
     static_ip: 192.168.71.76
 
+lvgl:
+  pages:
+    - <<: !include
+        file: gui/pages/climate/page.yaml
+        vars:
+          page_title: "Varmepumpe"
+
 binary_sensor:
   # Call sensors from HA.
   - platform: homeassistant
@@ -68,13 +80,13 @@ binary_sensor:
     on_press:
       - script.execute: go_home
 
-sensor:
-  - id: !extend rotaryencoder
-    on_anticlockwise:
-      - lvgl.page.previous:
-          animation: OVER_LEFT
-          time: 250ms
-    on_clockwise: 
-      - lvgl.page.next:
-          animation: OVER_RIGHT
-          time: 250ms
+# sensor:
+#   - id: !extend rotaryencoder
+#     on_anticlockwise:
+#       - lvgl.page.previous:
+#           animation: OVER_LEFT
+#           time: 250ms
+#     on_clockwise: 
+#       - lvgl.page.next:
+#           animation: OVER_RIGHT
+#           time: 250ms

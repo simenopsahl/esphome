@@ -21,6 +21,10 @@
       - container:
           styles: container_style
           align: CENTER
+          pad_left: ${ 20 if screen_round == "true" else container_pad_left }
+          pad_right: ${ 20 if screen_round == "true" else container_pad_right }
+          pad_top: ${ 4 if screen_round == "true" else container_pad_top }
+          pad_bottom: ${ 20 if screen_round == "true" else container_pad_bottom }
           layout:
             type: GRID
             grid_columns: [FR(1)]
@@ -46,6 +50,7 @@
                       grid_cell_x_align: START
                       grid_cell_y_align: CENTER
                       id: lbl_nordpool_price_0
+                      hidden: ${ "true" if screen_round == "true" else "false" }
                       text: "???"
                       text_font: font_md
                       text_color: c_text_p
@@ -53,7 +58,7 @@
                   - label:
                       grid_cell_column_pos: 2
                       grid_cell_row_pos: 0
-                      grid_cell_x_align: START
+                      grid_cell_x_align: ${ "CENTER" if screen_round == "true" else "START" }
                       grid_cell_y_align: CENTER
                       id: lbl_nordpool_price_2
                       text: "???"
@@ -84,6 +89,7 @@
                       text_align: CENTER
                   - label:
                       id: lbl_nordpool_price_8
+                      hidden: ${ "true" if screen_round == "true" else "false" }
                       text: "???"
                       grid_cell_column_pos: 8
                       grid_cell_row_pos: 0
@@ -149,6 +155,7 @@
                       grid_cell_x_align: START
                       grid_cell_y_align: CENTER
                       id: lbl_nordpool_time_0
+                      hidden: ${ "true" if screen_round == "true" else "false" }
                       text: "??:??"
                       text_font: font_sm
                       text_color: c_text_s
@@ -156,7 +163,7 @@
                   - label:
                       grid_cell_column_pos: 2
                       grid_cell_row_pos: 0
-                      grid_cell_x_align: START
+                      grid_cell_x_align: ${ "CENTER" if screen_round == "true" else "START" }
                       grid_cell_y_align: CENTER
                       id: lbl_nordpool_time_2
                       text: "??:??"
@@ -187,6 +194,7 @@
                       text_align: CENTER
                   - label:
                       id: lbl_nordpool_time_8
+                      hidden: ${ "true" if screen_round == "true" else "false" }
                       text: "??:??"
                       grid_cell_column_pos: 8
                       grid_cell_row_pos: 0

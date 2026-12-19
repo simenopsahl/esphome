@@ -33,6 +33,7 @@
                   - arc:
                       id: climate_arc
                       align: CENTER
+                      y: ${ -10 if screen_round == "true" else 0 }
                       width: ${climate_arc_size}
                       height: ${climate_arc_size}
                       adjustable: true
@@ -96,9 +97,9 @@
                   - button:
                       id: climate_swing_corner_btn
                       hidden: true
-                      align: TOP_LEFT
-                      x: ${container_pad_left}
-                      y: ${container_pad_left}
+                      align: ${ "BOTTOM_MID" if screen_round == "true" else "TOP_LEFT" }
+                      x: ${ 0 if screen_round == "true" else container_pad_left }
+                      y: ${ -6 if screen_round == "true" else container_pad_left }
                       width: ${climate_corner_btn_size}
                       height: ${climate_corner_btn_size}
                       radius: ${climate_corner_btn_radius}
@@ -156,9 +157,9 @@
                   # 7. Bottom-Left Corner Button — HVAC Mode
                   - button:
                       id: climate_mode_corner_btn
-                      align: BOTTOM_LEFT
-                      x: ${container_pad_left}
-                      y: ${ -(container_pad_left|int) }
+                      align: ${ "BOTTOM_MID" if screen_round == "true" else "BOTTOM_LEFT" }
+                      x: ${ -38 if screen_round == "true" else container_pad_left }
+                      y: ${ -12 if screen_round == "true" else -(container_pad_left|int) }
                       width: ${climate_corner_btn_size}
                       height: ${climate_corner_btn_size}
                       radius: ${climate_corner_btn_radius}
@@ -184,9 +185,9 @@
                   - button:
                       id: climate_fan_corner_btn
                       hidden: true
-                      align: BOTTOM_RIGHT
-                      x: ${ -(container_pad_left|int) }
-                      y: ${ -(container_pad_left|int) }
+                      align: ${ "BOTTOM_MID" if screen_round == "true" else "BOTTOM_RIGHT" }
+                      x: ${ 38 if screen_round == "true" else -(container_pad_left|int) }
+                      y: ${ -12 if screen_round == "true" else -(container_pad_left|int) }
                       width: ${climate_corner_btn_size}
                       height: ${climate_corner_btn_size}
                       radius: ${climate_corner_btn_radius}
@@ -231,7 +232,8 @@
                 hidden: true
                 align: CENTER
                 width: ${climate_dropdown_width}
-                height: 92%
+                height: ${ "82%" if screen_round == "true" else "92%" }
+                y: ${ -4 if screen_round == "true" else 0 }
                 radius: 16
                 pad_all: 6
                 layout:
@@ -367,7 +369,8 @@
                 hidden: true
                 align: CENTER
                 width: ${climate_dropdown_width}
-                height: 92%
+                height: ${ "82%" if screen_round == "true" else "92%" }
+                y: ${ -4 if screen_round == "true" else 0 }
                 radius: 16
                 pad_all: 6
                 layout:
@@ -484,7 +487,8 @@
                 hidden: true
                 align: CENTER
                 width: ${climate_dropdown_width}
-                height: 92%
+                height: ${ "82%" if screen_round == "true" else "92%" }
+                y: ${ -4 if screen_round == "true" else 0 }
                 radius: 16
                 pad_all: 6
                 layout:

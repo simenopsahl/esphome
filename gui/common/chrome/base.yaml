@@ -16,6 +16,7 @@
 #   chrome_title_mode: "auto" (default: icon if width < 180 else text) | "text" | "icon"
 
 substitutions:
+  screen_round: "false"
   chrome_header: "true"
   chrome_footer: ${ 'false' if ([screen_width|int, screen_height|int]|max) <= 240 else 'true' }
   chrome_title_mode: "auto"
@@ -27,10 +28,11 @@ substitutions:
     ${ 24 if ([screen_width|int, screen_height|int]|min) <= 128 else
        (26 if ([screen_width|int, screen_height|int]|min) <= 160 else
        (28 if ([screen_width|int, screen_height|int]|min) <= 200 else
+       (34 if (screen_round == 'true' and ([screen_width|int, screen_height|int]|max) <= 240) else
        (30 if ([screen_width|int, screen_height|int]|max) <= 240 else
        (32 if ([screen_width|int, screen_height|int]|max) <= 320 else
        (40 if ([screen_width|int, screen_height|int]|max) <= 480 else
-       (44 if ([screen_width|int, screen_height|int]|max) <= 800 else 56)))))) }
+       (44 if ([screen_width|int, screen_height|int]|max) <= 800 else 56))))))) }
 
   # Horizontal padding between status icons and title/clock in the header bar
   chrome_pad: >-
@@ -40,7 +42,7 @@ substitutions:
 
   # Font used for `lbl_page_title` in the header (`mdi_md` for icon mode, `font_md` for text mode)
   # Reference `screen_width|int` / `screen_height|int` so ESPHome defers evaluation until after `board:` loads dimensions.
-  chrome_use_icon_title: ${ 'true' if (chrome_title_mode == 'icon' or (chrome_title_mode == 'auto' and screen_width|int < 180)) else 'false' }
+  chrome_use_icon_title: ${ 'true' if (chrome_title_mode == 'icon' or screen_round == 'true' or (chrome_title_mode == 'auto' and screen_width|int < 180)) else 'false' }
   chrome_title_font: ${ 'mdi_md' if (screen_width|int and chrome_use_icon_title == 'true') else 'font_md' }
 
   # Top and bottom padding reserved by `page_style` so page content never overlaps header/footer

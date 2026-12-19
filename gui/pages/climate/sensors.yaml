@@ -7,7 +7,7 @@
 #     vars:
 #       entity_id: climate.faircon_norgespumpa12_proxy
 #
-# Also included automatically by `gui/ui/climate/remote.yaml` (or `base_only`
+# Also included automatically by `gui/tiles/climate/remote.yaml` (or `base_only`
 # part by `gui/ui/climate/local.yaml`).
 
 substitutions:
@@ -16,7 +16,8 @@ substitutions:
 
   # Responsive arc diameter (94% of usable content height/width between header & footer)
   climate_arc_size: >-
-    ${ (([ ((screen_width|int) - (container_pad_left|int) - (container_pad_right|int)),
+    ${ 180 if (screen_round == 'true' and ([screen_width|int, screen_height|int]|max) <= 240) else
+       (([ ((screen_width|int) - (container_pad_left|int) - (container_pad_right|int)),
            ((screen_height|int) - (page_pad_top|int) - (page_pad_bottom|int) - (container_pad_top|int) - (container_pad_bottom|int)) ] | min) * 94 // 100) }
 
   # Arc stroke width scales with display size (14px on 240/320px displays, 20px on 480px, 28px on 800px)
@@ -27,26 +28,31 @@ substitutions:
 
   # Corner action button size and radius
   climate_corner_btn_size: >-
-    ${ 34 if ([screen_width|int, screen_height|int]|max) <= 240 else
+    ${ 32 if (screen_round == 'true' and ([screen_width|int, screen_height|int]|max) <= 240) else
+       (34 if ([screen_width|int, screen_height|int]|max) <= 240 else
        (40 if ([screen_width|int, screen_height|int]|max) <= 320 else
-       (48 if ([screen_width|int, screen_height|int]|max) <= 480 else 60)) }
+       (48 if ([screen_width|int, screen_height|int]|max) <= 480 else 60))) }
   climate_corner_btn_radius: >-
-    ${ (34 if ([screen_width|int, screen_height|int]|max) <= 240 else
+    ${ (32 if (screen_round == 'true' and ([screen_width|int, screen_height|int]|max) <= 240) else
+       (34 if ([screen_width|int, screen_height|int]|max) <= 240 else
        (40 if ([screen_width|int, screen_height|int]|max) <= 320 else
-       (48 if ([screen_width|int, screen_height|int]|max) <= 480 else 60))) // 2 }
+       (48 if ([screen_width|int, screen_height|int]|max) <= 480 else 60)))) // 2 }
   climate_corner_icon_font: >-
     ${ 'mdi_md' if ([screen_width|int, screen_height|int]|max) <= 320 else 'mdi_lg' }
 
-  # Vertical label offsets inside the arc (proportional to arc diameter)
+  # Vertical label offsets inside the arc (proportional to arc diameter; shifted -10px on round screens)
   climate_mode_label_y: >-
     ${ -(([ ((screen_width|int) - (container_pad_left|int) - (container_pad_right|int)),
-            ((screen_height|int) - (page_pad_top|int) - (page_pad_bottom|int) - (container_pad_top|int) - (container_pad_bottom|int)) ] | min) * 23 // 100) }
+            ((screen_height|int) - (page_pad_top|int) - (page_pad_bottom|int) - (container_pad_top|int) - (container_pad_bottom|int)) ] | min) * 23 // 100)
+       - (10 if screen_round == 'true' else 0) }
   climate_target_label_y: >-
     ${ -(([ ((screen_width|int) - (container_pad_left|int) - (container_pad_right|int)),
-            ((screen_height|int) - (page_pad_top|int) - (page_pad_bottom|int) - (container_pad_top|int) - (container_pad_bottom|int)) ] | min) * 3 // 100) }
+            ((screen_height|int) - (page_pad_top|int) - (page_pad_bottom|int) - (container_pad_top|int) - (container_pad_bottom|int)) ] | min) * 3 // 100)
+       - (10 if screen_round == 'true' else 0) }
   climate_current_label_y: >-
     ${ (([ ((screen_width|int) - (container_pad_left|int) - (container_pad_right|int)),
-           ((screen_height|int) - (page_pad_top|int) - (page_pad_bottom|int) - (container_pad_top|int) - (container_pad_bottom|int)) ] | min) * 20 // 100) }
+           ((screen_height|int) - (page_pad_top|int) - (page_pad_bottom|int) - (container_pad_top|int) - (container_pad_bottom|int)) ] | min) * 20 // 100)
+       - (10 if screen_round == 'true' else 0) }
 
   # Fonts for arc labels and modal dropdown buttons
   climate_mode_font: font_sm
@@ -55,9 +61,10 @@ substitutions:
   climate_current_font: >-
     ${ 'font_md' if ([screen_width|int, screen_height|int]|max) <= 320 else 'font_lg' }
   climate_dropdown_width: >-
-    ${ 150 if (screen_width|int) <= 240 else
+    ${ 136 if (screen_round == 'true' and (screen_width|int) <= 240) else
+       (150 if (screen_width|int) <= 240 else
        (170 if (screen_width|int) <= 320 else
-       (210 if (screen_width|int) <= 480 else 260)) }
+       (210 if (screen_width|int) <= 480 else 260))) }
   climate_dropdown_font: >-
     ${ 'font_sm' if ([screen_width|int, screen_height|int]|max) <= 320 else 'font_md' }
 

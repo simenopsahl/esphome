@@ -16,6 +16,8 @@
       - container:
           styles: container_style
           align: CENTER
+          pad_top: ${ 6 if screen_round == "true" else container_pad_top }
+          pad_bottom: ${ 18 if screen_round == "true" else container_pad_bottom }
           layout:
             type: FLEX
             flex_flow: COLUMN
@@ -28,12 +30,12 @@
             # --- Row 1: Device Name ---
             - container:
                 height: SIZE_CONTENT
-                pad_left: ${ 0 if (screen_width|int < 180) else container_pad_left }
-                pad_right: ${ 0 if (screen_width|int < 180) else container_pad_right }
+                pad_left: ${ 0 if ((screen_width|int < 180) or screen_round == "true") else container_pad_left }
+                pad_right: ${ 0 if ((screen_width|int < 180) or screen_round == "true") else container_pad_right }
                 layout:
                   type: FLEX
                   flex_flow: ROW
-                  flex_align_main: ${ "CENTER" if (screen_width|int < 180) else "SPACE_BETWEEN" }
+                  flex_align_main: ${ "CENTER" if ((screen_width|int < 180) or screen_round == "true") else "SPACE_BETWEEN" }
                   flex_align_cross: CENTER
                   pad_row: 0
                   pad_column: 0
@@ -42,7 +44,7 @@
                   - label:
                       id: lbl_name_l
                       text: "ID: "
-                      hidden: ${ "true" if (screen_width|int < 180) else "false" }
+                      hidden: ${ "true" if ((screen_width|int < 180) or screen_round == "true") else "false" }
                       pad_left: ${container_pad_left}
                       pad_right: ${container_pad_right}
                       text_font: font_sm
@@ -51,19 +53,19 @@
                   - label:
                       id: lbl_name
                       text: ${device.name}
-                      pad_right: ${ 0 if (screen_width|int < 180) else container_pad_right }
-                      text_font: ${ "font_sm" if (screen_width|int < 180) else "font_md" }
+                      pad_right: ${ 0 if ((screen_width|int < 180) or screen_round == "true") else container_pad_right }
+                      text_font: ${ "font_sm" if ((screen_width|int < 180) or screen_round == "true") else "font_md" }
                       text_color: c_text_p
 
             # --- Row 2: Build Info ---
             - container:
                 height: SIZE_CONTENT
-                pad_left: ${ 0 if (screen_width|int < 180) else container_pad_left }
-                pad_right: ${ 0 if (screen_width|int < 180) else container_pad_right }
+                pad_left: ${ 0 if ((screen_width|int < 180) or screen_round == "true") else container_pad_left }
+                pad_right: ${ 0 if ((screen_width|int < 180) or screen_round == "true") else container_pad_right }
                 layout:
                   type: FLEX
                   flex_flow: ROW
-                  flex_align_main: ${ "CENTER" if (screen_width|int < 180) else "SPACE_BETWEEN" }
+                  flex_align_main: ${ "CENTER" if ((screen_width|int < 180) or screen_round == "true") else "SPACE_BETWEEN" }
                   flex_align_cross: CENTER
                   pad_row: 0
                   pad_column: 0
@@ -72,7 +74,7 @@
                   - label:
                       id: lbl_build_l
                       text: "Build: "
-                      hidden: ${ "true" if (screen_width|int < 180) else "false" }
+                      hidden: ${ "true" if ((screen_width|int < 180) or screen_round == "true") else "false" }
                       pad_left: ${container_pad_left}
                       pad_right: ${container_pad_right}
                       text_font: font_sm
@@ -80,8 +82,8 @@
                   # Value Label
                   - label:
                       id: lbl_build
-                      pad_right: ${ 0 if (screen_width|int < 180) else container_pad_right }
-                      text_font: ${ "font_sm" if (screen_width|int < 180) else "font_md" }
+                      pad_right: ${ 0 if ((screen_width|int < 180) or screen_round == "true") else container_pad_right }
+                      text_font: ${ "font_sm" if ((screen_width|int < 180) or screen_round == "true") else "font_md" }
                       text_color: c_text_p
                       text:
                         format: "%s - %s"
@@ -90,12 +92,12 @@
             # --- Row 3: SSID ---
             - container:
                 height: SIZE_CONTENT
-                pad_left: ${ 0 if (screen_width|int < 180) else container_pad_left }
-                pad_right: ${ 0 if (screen_width|int < 180) else container_pad_right }
+                pad_left: ${ 0 if ((screen_width|int < 180) or screen_round == "true") else container_pad_left }
+                pad_right: ${ 0 if ((screen_width|int < 180) or screen_round == "true") else container_pad_right }
                 layout:
                   type: FLEX
                   flex_flow: ROW
-                  flex_align_main: ${ "CENTER" if (screen_width|int < 180) else "SPACE_BETWEEN" }
+                  flex_align_main: ${ "CENTER" if ((screen_width|int < 180) or screen_round == "true") else "SPACE_BETWEEN" }
                   flex_align_cross: CENTER
                   pad_row: 0
                   pad_column: 0
@@ -104,7 +106,7 @@
                   - label:
                       id: lbl_ssid_l
                       text: "SSID: "
-                      hidden: ${ "true" if (screen_width|int < 180) else "false" }
+                      hidden: ${ "true" if ((screen_width|int < 180) or screen_round == "true") else "false" }
                       pad_left: ${container_pad_left}
                       pad_right: ${container_pad_right}
                       text_font: font_sm
@@ -113,19 +115,19 @@
                   - label:
                       id: lbl_ssid
                       text: "?"
-                      pad_right: ${ 0 if (screen_width|int < 180) else container_pad_right }
-                      text_font: ${ "font_sm" if (screen_width|int < 180) else "font_md" }
+                      pad_right: ${ 0 if ((screen_width|int < 180) or screen_round == "true") else container_pad_right }
+                      text_font: ${ "font_sm" if ((screen_width|int < 180) or screen_round == "true") else "font_md" }
                       text_color: c_text_p
 
             # --- Row 4: IP Address ---
             - container:
                 height: SIZE_CONTENT
-                pad_left: ${ 0 if (screen_width|int < 180) else container_pad_left }
-                pad_right: ${ 0 if (screen_width|int < 180) else container_pad_right }
+                pad_left: ${ 0 if ((screen_width|int < 180) or screen_round == "true") else container_pad_left }
+                pad_right: ${ 0 if ((screen_width|int < 180) or screen_round == "true") else container_pad_right }
                 layout:
                   type: FLEX
                   flex_flow: ROW
-                  flex_align_main: ${ "CENTER" if (screen_width|int < 180) else "SPACE_BETWEEN" }
+                  flex_align_main: ${ "CENTER" if ((screen_width|int < 180) or screen_round == "true") else "SPACE_BETWEEN" }
                   flex_align_cross: CENTER
                   pad_row: 0
                   pad_column: 0
@@ -134,7 +136,7 @@
                   - label:
                       id: lbl_ip_l
                       text: "IP: "
-                      hidden: ${ "true" if (screen_width|int < 180) else "false" }
+                      hidden: ${ "true" if ((screen_width|int < 180) or screen_round == "true") else "false" }
                       pad_left: ${container_pad_left}
                       pad_right: ${container_pad_right}
                       text_font: font_sm
@@ -143,19 +145,19 @@
                   - label:
                       id: lbl_ip
                       text: "?"
-                      pad_right: ${ 0 if (screen_width|int < 180) else container_pad_right }
-                      text_font: ${ "font_sm" if (screen_width|int < 180) else "font_md" }
+                      pad_right: ${ 0 if ((screen_width|int < 180) or screen_round == "true") else container_pad_right }
+                      text_font: ${ "font_sm" if ((screen_width|int < 180) or screen_round == "true") else "font_md" }
                       text_color: c_text_p
 
             # --- Row 5: MAC Address ---
             - container:
                 height: SIZE_CONTENT
-                pad_left: ${ 0 if (screen_width|int < 180) else container_pad_left }
-                pad_right: ${ 0 if (screen_width|int < 180) else container_pad_right }
+                pad_left: ${ 0 if ((screen_width|int < 180) or screen_round == "true") else container_pad_left }
+                pad_right: ${ 0 if ((screen_width|int < 180) or screen_round == "true") else container_pad_right }
                 layout:
                   type: FLEX
                   flex_flow: ROW
-                  flex_align_main: ${ "CENTER" if (screen_width|int < 180) else "SPACE_BETWEEN" }
+                  flex_align_main: ${ "CENTER" if ((screen_width|int < 180) or screen_round == "true") else "SPACE_BETWEEN" }
                   flex_align_cross: CENTER
                   pad_row: 0
                   pad_column: 0
@@ -164,7 +166,7 @@
                   - label:
                       id: lbl_mac_l
                       text: "MAC: "
-                      hidden: ${ "true" if (screen_width|int < 180) else "false" }
+                      hidden: ${ "true" if ((screen_width|int < 180) or screen_round == "true") else "false" }
                       pad_left: ${container_pad_left}
                       pad_right: ${container_pad_right}
                       text_font: font_sm
@@ -173,6 +175,6 @@
                   - label:
                       id: lbl_mac
                       text: "?"
-                      pad_right: ${ 0 if (screen_width|int < 180) else container_pad_right }
-                      text_font: ${ "font_sm" if (screen_width|int < 180) else "font_md" }
+                      pad_right: ${ 0 if ((screen_width|int < 180) or screen_round == "true") else container_pad_right }
+                      text_font: ${ "font_sm" if ((screen_width|int < 180) or screen_round == "true") else "font_md" }
                       text_color: c_text_p

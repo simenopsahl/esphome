@@ -19,6 +19,9 @@
       - container:
           styles: container_style
           align: CENTER
+          pad_left: ${ 14 if screen_round == "true" else container_pad_left }
+          pad_right: ${ 14 if screen_round == "true" else container_pad_right }
+          pad_bottom: ${ 20 if screen_round == "true" else container_pad_bottom }
           layout:
             type: FLEX
             flex_flow: COLUMN
@@ -72,6 +75,8 @@
             # The second row (forecast section). Entries beyond
             # `weather_forecast_count` (what fits the width) are hidden.
             - container:
+                pad_left: ${ 10 if screen_round == "true" else 0 }
+                pad_right: ${ 10 if screen_round == "true" else 0 }
                 layout:
                   type: FLEX
                   flex_flow: ROW

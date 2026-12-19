@@ -7,7 +7,8 @@ labels: [esp32s3, BM8563, RTC, ILI9342, display, i2c]
 # M5Stack Dial v1.1
 #
 # YAML example configurations
-# https://docs.m5stack.com/en/homeassistant/kit/dial
+# https://docs.m5stack.com/en/homeassistant/devices/dial
+# https://docs.m5stack.com/en/homeassistant/applications/dashboard/dial_v1.1_ha_hmi
 # https://devices.esphome.io/devices/m5stack-dial/ For older revision
 #
 
@@ -19,9 +20,10 @@ packages:
 substitutions:
   screen_width: "240"
   screen_height: "240"
+  screen_round: "true"
   time_timezone: "Europe/Oslo"
   display:
-    home_page: page_tempoerature
+    home_page: page_temperature
   module:
     internal:
       i2c_bus: i2c_internal
@@ -55,6 +57,7 @@ esp32:
   framework:
     advanced:
       compiler_optimization: PERF
+      flash_chip: generic
     sdkconfig_options:
       # Cache optimizations for display graphics
       CONFIG_ESP32S3_DATA_CACHE_64KB: y

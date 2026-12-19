@@ -181,6 +181,14 @@ def extract_screen_dims_from_layout(layout_file: Path) -> tuple[str, str]:
     return (w_match.group(1) if w_match else "320", h_match.group(1) if h_match else "240")
 
 
+def extract_screen_round_from_layout(layout_file: Path) -> bool:
+    """Return True if a `gui/<layout>.yaml` stub declares `screen_round: "true"`."""
+    if not layout_file.is_file():
+        return False
+    text = layout_file.read_text(encoding="utf-8")
+    return bool(re.search(r"^\s*screen_round:\s*[\"']?true[\"']?", text, re.M | re.I))
+
+
 @dataclass
 class VirtualContext:
     """Collected metadata and feature flags extracted from a root device YAML."""
@@ -400,10 +408,13 @@ def apply_host_substitutions(
     subs["common"] = common_sub
 
     if ctx.mode == "lcd":
-        if lcd_layout_file is not None and ("screen_width" not in subs or "screen_height" not in subs):
-            w, h = extract_screen_dims_from_layout(lcd_layout_file)
-            subs.setdefault("screen_width", w)
-            subs.setdefault("screen_height", h)
+        if lcd_layout_file is not None:
+            if "screen_width" not in subs or "screen_height" not in subs:
+                w, h = extract_screen_dims_from_layout(lcd_layout_file)
+                subs.setdefault("screen_width", w)
+                subs.setdefault("screen_height", h)
+            if "screen_round" not in subs and extract_screen_round_from_layout(lcd_layout_file):
+                subs["screen_round"] = "true"
         subs.setdefault("screen_width", "320")
         subs.setdefault("screen_height", "240")
         if size_override:
@@ -574,14 +585,14 @@ def build_lcd_on_boot(ctx: VirtualContext, live: bool) -> list[dict[str, Any]]:
                 "script.execute": {
                     "id": f"{ctx.printer_3d_uid}_sync_ui",
                     "printer_state": "ready",
-                    "job_state": "printing",
-                    "message": "Printer is ready",
+                    "print_state": "printing",
+                    "printer_msg": "Printer is ready",
                     "filename": "[Ext] [T] SeeedTRMNL EnclosurePrism [PLA] Wood DarkBrown 04@016.gcode",
                     "progress": 64,
-                    "current_layer": 142,
-                    "total_layer": 220,
+                    "cur_layer": 142,
+                    "tot_layer": 220,
                     "time_left": 47,
-                    "eta": "kl. 21:18",
+                    "eta_str": "kl. 21:18",
                     "nozzle_cur": 215,
                     "nozzle_tgt": 215,
                     "bed_cur": 60,
@@ -923,6 +934,32 @@ def generate_host_config(
     lvgl_cfg: dict[str, Any] = {}
     if debug_outline:
         lvgl_cfg["debug_outline"] = True
+
+    if str(ctx.substitutions.get("screen_round", "false")).lower() == "true":
+        w = int(str(ctx.substitutions.get("screen_width", "240")))
+        h = int(str(ctx.substitutions.get("screen_height", "240")))
+        outline_w = max(w, h) // 2
+        lvgl_cfg.setdefault("top_layer", {}).setdefault("widgets", []).append(
+            {
+                "obj": {
+                    "id": "host_sdl_round_bezel_mask",
+                    "align": "CENTER",
+                    "width": w,
+                    "height": h,
+                    "radius": "CIRCLE",
+                    "bg_opa": "TRANSP",
+                    "border_width": 1,
+                    "border_color": "0x00FF00",
+                    "border_opa": "60%",
+                    "outline_width": outline_w,
+                    "outline_color": "0x000000",
+                    "outline_opa": "85%",
+                    "pad_all": 0,
+                    "clickable": False,
+                    "scrollable": False,
+                }
+            }
+        )
 
     if ctx.mode == "epaper" and not hardware_rotation:
         # Render upright on the desktop monitor (logical screen_width x screen_height, LVGL rotation 0)

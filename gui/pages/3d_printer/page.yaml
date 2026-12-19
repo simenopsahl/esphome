@@ -21,6 +21,9 @@ widgets:
   - container:
       styles: container_style
       align: CENTER
+      pad_left: ${ 12 if screen_round == "true" else container_pad_left }
+      pad_right: ${ 12 if screen_round == "true" else container_pad_right }
+      pad_bottom: ${ 20 if screen_round == "true" else container_pad_bottom }
       layout:
         type: FLEX
         flex_flow: COLUMN
@@ -28,21 +31,25 @@ widgets:
         flex_align_cross: CENTER
         flex_align_track: CENTER
         pad_row: >-
-          ${ 4 if (screen_height|int) <= 240 else
+          ${ 3 if screen_round == "true" else
+             (4 if (screen_height|int) <= 240 else
              (6 if (screen_height|int) <= 320 else
              (8 if (screen_height|int) <= 480 else
-             (12 if (screen_height|int) <= 800 else 16))) }
+             (12 if (screen_height|int) <= 800 else 16)))) }
       widgets:
         # --- Row 1: State Icon/Text Left + Spoolman Pill Right ---
         - container:
             width: 100%
             height: SIZE_CONTENT
+            pad_left: ${ 20 if screen_round == "true" else 0 }
+            pad_right: ${ 20 if screen_round == "true" else 0 }
             layout:
               type: FLEX
               flex_flow: ROW
-              flex_align_main: SPACE_BETWEEN
+              flex_align_main: ${ "CENTER" if screen_round == "true" else "SPACE_BETWEEN" }
               flex_align_cross: CENTER
               flex_align_track: CENTER
+              pad_column: ${ 8 if screen_round == "true" else 0 }
             widgets:
               - container:
                   width: SIZE_CONTENT
@@ -63,6 +70,7 @@ widgets:
                         text_color: c_green
                     - label:
                         id: ${uid | default("p3d")}_state_lbl
+                        hidden: ${ "true" if screen_round == "true" else "false" }
                         text: "Klar"
                         text_font: font_md
                         text_color: c_text_p
@@ -143,9 +151,10 @@ widgets:
                         id: ${uid | default("p3d")}_spool_lbl
                         text: "Ingen spole"
                         max_width: >-
-                          ${ ((screen_width|int) * 29 // 100) if (screen_width|int) <= 240 else
+                          ${ 100 if (screen_round == "true" and (screen_width|int) <= 240) else
+                             (((screen_width|int) * 29 // 100) if (screen_width|int) <= 240 else
                              (((screen_width|int) * 40 // 100) if (screen_width|int) <= 320 else
-                             (((screen_width|int) * 48 // 100) if (screen_width|int) <= 480 else ((screen_width|int) * 54 // 100))) }
+                             (((screen_width|int) * 48 // 100) if (screen_width|int) <= 480 else ((screen_width|int) * 54 // 100)))) }
                         text_font: font_sm
                         text_color: c_text_p
                         long_mode: SCROLL_CIRCULAR
@@ -173,10 +182,11 @@ widgets:
                     flex_align_cross: CENTER
                     flex_align_track: CENTER
                     pad_row: >-
-                      ${ 5 if (screen_height|int) <= 240 else
+                      ${ 2 if screen_round == "true" else
+                         (5 if (screen_height|int) <= 240 else
                          (10 if (screen_height|int) <= 320 else
                          (14 if (screen_height|int) <= 480 else
-                         (20 if (screen_height|int) <= 800 else 28))) }
+                         (20 if (screen_height|int) <= 800 else 28)))) }
                   widgets:
                     - label:
                         id: ${uid | default("p3d")}_pct_lbl
@@ -263,33 +273,34 @@ widgets:
                     - label:
                         id: ${uid | default("p3d")}_msg_lbl
                         text: "Printer is ready"
-                        width: ${ (screen_width|int) * 66 // 100 }
+                        width: ${ ((screen_width|int) * 56 // 100) if screen_round == "true" else ((screen_width|int) * 66 // 100) }
                         text_font: ${ "font_md" if (screen_width|int) <= 240 else "font_lg" }
                         text_color: c_text_p
                         long_mode: WRAP
                         text_align: LEFT
 
-        # --- Row 3: Two Bottom Pills (Side-by-Side Landscape / Stacked Portrait) ---
+        # --- Row 3: Two Bottom Pills (Side-by-Side Landscape / Stacked Portrait or Round) ---
         - container:
             width: 100%
             height: SIZE_CONTENT
             layout:
               type: FLEX
-              flex_flow: ${ "COLUMN" if (screen_height|int) > (screen_width|int) else "ROW" }
+              flex_flow: ${ "COLUMN_REVERSE" if screen_round == "true" else ("COLUMN" if (screen_height|int) > (screen_width|int) else "ROW") }
               flex_align_main: SPACE_BETWEEN
               flex_align_cross: CENTER
               flex_align_track: CENTER
-              pad_row: ${ 6 if ([screen_width|int, screen_height|int]|max) <= 480 else 10 }
+              pad_row: ${ 4 if screen_round == "true" else (6 if ([screen_width|int, screen_height|int]|max) <= 480 else 10) }
               pad_column: >-
                 ${ 6 if ([screen_width|int, screen_height|int]|max) <= 320 else
                    (8 if ([screen_width|int, screen_height|int]|max) <= 480 else 12) }
             widgets:
               - obj:
-                  width: ${ "100%" if (screen_height|int) > (screen_width|int) else "44%" }
+                  width: ${ "66%" if screen_round == "true" else ("100%" if (screen_height|int) > (screen_width|int) else "44%") }
                   height: >-
-                    ${ 32 if ([screen_width|int, screen_height|int]|max) <= 320 else
+                    ${ 26 if screen_round == "true" else
+                       (32 if ([screen_width|int, screen_height|int]|max) <= 320 else
                        (38 if ([screen_width|int, screen_height|int]|max) <= 480 else
-                       (50 if ([screen_width|int, screen_height|int]|max) <= 800 else 64)) }
+                       (50 if ([screen_width|int, screen_height|int]|max) <= 800 else 64))) }
                   radius: >-
                     ${ 10 if ([screen_width|int, screen_height|int]|max) <= 320 else
                        (12 if ([screen_width|int, screen_height|int]|max) <= 480 else
@@ -342,12 +353,13 @@ widgets:
                         text_color: c_text_s
 
               - obj:
-                  width: ${ "100%" if (screen_height|int) > (screen_width|int) else "44%" }
-                  flex_grow: ${ 0 if (screen_height|int) > (screen_width|int) else 1 }
+                  width: ${ "78%" if screen_round == "true" else ("100%" if (screen_height|int) > (screen_width|int) else "44%") }
+                  flex_grow: ${ 0 if ((screen_height|int) > (screen_width|int) or screen_round == "true") else 1 }
                   height: >-
-                    ${ 32 if ([screen_width|int, screen_height|int]|max) <= 320 else
+                    ${ 26 if screen_round == "true" else
+                       (32 if ([screen_width|int, screen_height|int]|max) <= 320 else
                        (38 if ([screen_width|int, screen_height|int]|max) <= 480 else
-                       (50 if ([screen_width|int, screen_height|int]|max) <= 800 else 64)) }
+                       (50 if ([screen_width|int, screen_height|int]|max) <= 800 else 64))) }
                   radius: >-
                     ${ 10 if ([screen_width|int, screen_height|int]|max) <= 320 else
                        (12 if ([screen_width|int, screen_height|int]|max) <= 480 else

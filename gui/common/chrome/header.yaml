@@ -20,7 +20,11 @@ wifi:
 script:
   - id: !extend set_page_title
     then:
-      - lvgl.widget.show: nav_clock
+      - if:
+          condition:
+            lambda: 'return std::string("${screen_round}") != "true";'
+          then:
+            - lvgl.widget.show: nav_clock
       - lvgl.label.update:
           id: lbl_page_title
           text: !lambda |-
@@ -34,16 +38,18 @@ lvgl:
     widgets:
       - container:
           id: titlebar
+          width: ${ "SIZE_CONTENT" if screen_round == "true" else "100%" }
           height: ${chrome_h}
           bg_color: c_black
-          bg_opa: COVER
+          bg_opa: ${ "TRANSP" if screen_round == "true" else "COVER" }
+          pad_top: ${ 6 if screen_round == "true" else 0 }
           align: TOP_MID
           layout:
             type: FLEX
             flex_flow: ROW
-            flex_align_main: SPACE_BETWEEN
+            flex_align_main: ${ "CENTER" if screen_round == "true" else "SPACE_BETWEEN" }
             flex_align_cross: CENTER
-            pad_column: 1
+            pad_column: ${ 8 if screen_round == "true" else 1 }
           widgets:
             # Left side: Wi-Fi icon + page title
             - container:
@@ -60,11 +66,11 @@ lvgl:
                   - label:
                       id: lbl_wifi_status
                       text: "\U000F05A9" # wifi
-                      text_font: mdi_lg
+                      text_font: ${ "mdi_sm" if screen_round == "true" else "mdi_lg" }
                       text_color: c_green
                   - label:
                       id: lbl_page_title
-                      pad_left: ${chrome_pad}
+                      pad_left: ${ 8 if screen_round == "true" else chrome_pad }
                       text_font: ${chrome_title_font}
                       text: " "
 
@@ -82,10 +88,11 @@ lvgl:
                 widgets:
                   - label:
                       id: nav_clock
+                      hidden: ${ "true" if screen_round == "true" else "false" }
                       pad_right: ${chrome_pad}
                       text: " "
                   - label:
                       id: lbl_ha_status
                       text: "\U000F07D0" # home-assistant
-                      text_font: mdi_lg
+                      text_font: ${ "mdi_sm" if screen_round == "true" else "mdi_lg" }
                       text_color: c_ha_icon
