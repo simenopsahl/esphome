@@ -39,6 +39,7 @@ lvgl:
 | `air_quality/` | `page_airq` | `board/module/module_air_quality.yaml` |
 | `dual_kmeter/` | `page_kmeter` | `board/module/module_dual_kmeter.yaml` |
 | `cc1101/` | `page_cc1101`, `page_cc1101_wmbus` | `board/module/module_cc1101_{async,packet,wmbus}.yaml` |
+| `calculator/` | `page_calculator` | `board/module/module_faces_calculator3.yaml` (default `mode: calculator`) |
 
 ---
 

@@ -46,6 +46,8 @@ For I2S codecs, microphones, and Voice Assistant audio bases, see [`audio/README
 | `module_cc1101_wmbus.yaml` | CC1101 Sub-GHz Water Meter (wM-Bus) | SPI + GDO0 | Uses `pin.ext.mbus.*` + `gui/pages/cc1101/wmbus.yaml` |
 | `module_cc1101_packet.yaml` / `_async.yaml` | CC1101 433/868 MHz generic packet TX/RX | SPI + GDO0 | Includes `gui/pages/cc1101/{packet,async}.yaml` |
 | `module_dual_kmeter.yaml` | Dual KMeterISO water-tank monitor | I2C | `module.kmeteriso_i2c_bus: i2c_mbus` + `gui/pages/dual_kmeter/page.yaml` |
+| `module_faces_bottom3.yaml` | M5Stack Faces Bottom3 (`SK6812` 10-LED RGB + 600 mAh battery + Port.B/C) | RMT + M-BUS | `pin.faces.bottom3.light.rgb` (`mbus.p8` via S1) + `pin.faces.bottom3.int` (`mbus.p2`) |
+| `module_faces_calculator3.yaml` | M5Stack Faces Calculator3 (`STM32G031G8U6` 5×4 keypad) | I2C (`0x08`) + IRQ | `module.faces.i2c_bus: ${module.internal.i2c_bus}`; pulls `module_faces_bottom3.yaml` + `gui/pages/${mode \| default("calculator")}/main.yaml` |
 
 ### Onboard Chips, Displays & Specialized Modules
 
