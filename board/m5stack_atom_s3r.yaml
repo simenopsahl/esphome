@@ -42,6 +42,9 @@ substitutions:
     screen:
       width: ${screen_width}
       height: ${screen_height}
+      # model:
+      #   rev1: M5STACK-ATOMS3R-GC9107
+      #   rev2: M5STACK-ATOMS3R-ST7735
       model: M5STACK-ATOMS3R-GC9107
   feature:
     audio:

@@ -1,4 +1,4 @@
-labels: [es8311, audio]
+labels: [es8388, es7210, audio]
 ---
 # Shared audio hardware definitions for M5Stack Core Tab5:
 # DAC / Codec: ES8388 (addr 0x10 on i2c_internal)

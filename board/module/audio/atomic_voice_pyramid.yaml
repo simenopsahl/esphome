@@ -3,7 +3,7 @@ labels: [es8311, speaker, i2s_audio, light]
 # https://docs.m5stack.com/en/atom/Voice_Pyramid
 # Audio functions for:
 # Atomic Voice Pyramid
-# Schematic reference: "esphome/pinmap/schematics/M5Stack Atomic Voice Pyramid.pdf"
+# Schematic reference: "esphome/pinmap/schematics/addon M5Stack Atomic Voice Pyramid.pdf"
 
 # YAML example configuration
 # https://docs.m5stack.com/en/homeassistant/components/audio/voice_pyramid
