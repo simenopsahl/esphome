@@ -25,7 +25,7 @@ packages:
   pins: !include pins/m5stack_core_p4x.yaml
   i2c_int: !include extension/internal_i2c.yaml
   audio: !include
-    file: module/audio/${feature.audio.hardware_module | default("m5stack_core_p4x_audio.yaml")}
+    file: module/audio/${feature.audio.hardware_module | default(feature_audio_module)}
     condition: ${feature_audio_enabled | default("false")}
 
 substitutions:
@@ -33,6 +33,7 @@ substitutions:
   screen_height: "480"
   time_timezone: "Europe/Oslo"
   mbus_i2c_shared: "false"
+  feature_audio_module: m5stack_core_p4x_audio.yaml
   module:
     internal:
       i2c_bus: i2c_internal

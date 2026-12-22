@@ -8,9 +8,10 @@ Hardware-specific I2S buses, codecs, microphones, speaker amplifiers, and diagno
 2. **Conditional inclusion (`feature_audio_enabled`)**: General board YAMLs include their audio hardware conditionally:
    ```yaml
    audio: !include
-     file: module/audio/${feature.audio.hardware_module | default("m5stack_core_s3_audio.yaml")}
+     file: module/audio/${feature.audio.hardware_module | default(feature_audio_module)}
      condition: ${feature_audio_enabled | default("false")}
    ```
+   Using `default(feature_audio_module)` (instead of a quoted string literal) ensures ESPHome's remote bundler captures alternate audio modules when overridden in a root device YAML.
    When you include [`../../../features/media_player.yaml`](../../../features/media_player.yaml) or [`../../../features/voice_assistant.yaml`](../../../features/voice_assistant.yaml), `feature_audio_enabled` becomes `"true"` and the board automatically pulls in its matching audio module.
 3. **Full-duplex dual I2S bus pattern**: On shared-clock codecs (such as `ES8311` + `ES7210` on P4/Tab5/S3 boards), audio files configure `i2s_input` (mic, I2S master) and `i2s_output` (speaker, secondary) cleanly without I2S driver contention.
 4. **Swappable add-on audio bases**: Boards without built-in speakers (such as `m5stack_atom_s3r.yaml`) can attach an Atomic Echo Base or Voice Pyramid by pointing `feature.audio.hardware_module` to `atomic_voice_base.yaml` or `atomic_voice_pyramid.yaml`.
@@ -30,8 +31,10 @@ Hardware-specific I2S buses, codecs, microphones, speaker amplifiers, and diagno
 | `jc3248w535c_audio.yaml` | Sunton/Guition 3.5" (`JC3248W535C`) | Speaker-only `MAX98357A` I2S amp (no mic) |
 | `jc4880p443ciwy_audio.yaml` | Guition 4.3" ESP32-P4 (`JC4880P443`) | `ES8311` (`0x18` on `i2c_internal`), dual I2S bus |
 | `m5stack_atom_s3r_voice_audio.yaml` | M5Stack Atom EchoS3R / Voice S3R | `ES8311` on `${module.internal.i2c_bus}` |
+| `m5stack_core_p4x_audio.yaml` | M5Stack CoreP4X | `ES8311` (`0x18`) + `ES7210` (`0x40`) + `AW8737A` amp (via `M5IOE1`), dual I2S bus |
 | `m5stack_core_s3_audio.yaml` | CoreS3 / CoreS3-SE / CoreS3-Lite | `AW88298` speaker amp + `ES7210` 4-ch ADC on `${module.internal.i2c_bus}` |
 | `m5stack_core_tab5_audio.yaml` | M5Stack Core Tab5 | `ES8388` (`0x10`) + `ES7210` (`0x40`) on `i2c_internal`, dual I2S bus |
+| `m5stack_module_audio.yaml` | M5Stack Module Audio (Stack add-on) | `ES8388` (`0x10`) stereo headphone DAC + mic ADC, `STM32G030F6P6` (`0x33`, `components/m5module_audio`) for headphone detect & 3× WS2812C RGB LEDs |
 | `m5stack_stick_s3_audio.yaml` | M5Stack StickS3 | `ES8311` + `AW8737` amp (via `M5PM1` GPIO3) |
 | `waveshare_p4_audio.yaml` | Waveshare P4-Nano & P4-WIFI6 | `ES8311` (`0x18` on `i2c_internal`), dual I2S bus |
 | `waveshare_s3_audio_board_audio.yaml` | Waveshare ESP32-S3 Audio Board | `ES8311` DAC + `ES7210` dual-mic ADC |

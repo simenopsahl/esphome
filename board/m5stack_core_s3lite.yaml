@@ -18,7 +18,7 @@ packages:
   imu: !include module/chip_imu_bmi270.yaml
   camera: !include module/esp32_camera.yaml
   audio: !include
-    file: module/audio/${feature.audio.hardware_module | default("m5stack_core_s3_audio.yaml")}
+    file: module/audio/${feature.audio.hardware_module | default(feature_audio_module)}
     condition: ${feature_audio_enabled | default("false")}
 
 substitutions:
@@ -27,6 +27,7 @@ substitutions:
   time_timezone: "Europe/Oslo"
   imu_bmm150_enabled: "true"
   mbus_i2c_shared: "false"
+  feature_audio_module: m5stack_core_s3_audio.yaml
   module:
     internal:
       i2c_bus: i2c_mbus

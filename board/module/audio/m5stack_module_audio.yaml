@@ -1,0 +1,193 @@
+labels: [es8388, audio]
+---
+# https://docs.m5stack.com/en/module/Module_Audio
+# Schematic reference: "esphome/pinmap/schematics/addon M5Stack Module Audio.pdf"
+#
+# M5Stack Module Audio (For Stack-series: Fire, CoreS3, Core P4X):
+# MCU:              STM32G030F6P6 (addr 0x33 on i2c_internal)
+# Audio Codec:      ES8388 (addr 0x10 on i2c_internal, CE=AGND)
+# Audio I/O:        2-channel mic input, 1-channel stereo headphone output
+# Jack Types:       1 × TRS (mic-only, J1 -> RIN1), 1 × TRRS (mic + headphone, J2 -> LIN1 + LOUT1/ROUT1)
+# Status LEDs:      3 × WS2812C_2020 (via STM32 PA7)
+# Headset Standard: CTIA / OMTP (FSUSB42MUX OE#=AGND, S/HP_MODE_SET pulled LOW = CTIA default)
+#
+# RGB & FSUSB42MUX & I2C
+# | STM32G030F6P6 | PA7     | PA2         | PA1    | PA12  | PA11  |
+# | ------------- | ------- | ----------- | ------ | ----- | ----- |
+# | WS2812C       | LED_DAT |             |        |       |       |
+# | FSUSB42MUX    |         | HP_MODE_SET | HP_DET |       |       |
+# | I2C           |         |             |        | SDA   | SCL   |
+#
+# Pin Details (Onboard DIP Switch S1)
+# - Configuration A (default): p22 = SCLK/BCLK (G19), p24 = MCLK (G0)
+# - Configuration B:           p22 = MCLK (G19),      p24 = SCLK/BCLK (G0)
+#   (Swaps SCLK/MCLK to avoid conflict on hosts where needed.)
+# CURRENTLY SET TO Configuration A.
+#
+# Example arduino tutorial with Core2
+# https://docs.m5stack.com/en/arduino/projects/module/module_audio
+#
+# M5Stack Module Audio Arduino library
+# https://github.com/m5stack/M5Module-Audio
+#
+# STM32G030F6P6 internal firmware & I2C protocol
+# https://github.com/m5stack/M5Module-Audio-Internal-FW
+
+substitutions:
+  feature:
+    audio:
+      channels: "2"
+  pin:
+    module:
+      stack_audio: # I2C over standard M-Bus pins (mbus.p17 SDA / mbus.p18 SCL)
+        audio:
+          i2s_lrclk: ${pin.ext.mbus.p21} # G27 (CoreP4X GPIO39) -> ES8388 LRCK
+          i2s_bclk: ${pin.ext.mbus.p22}  # G19 (CoreP4X GPIO12) -> ES8388 SCLK (swaps w/ p24 in Config B)
+          i2s_mclk: ${pin.ext.mbus.p24}  # G0  (CoreP4X GPIO23) -> ES8388 MCLK (swaps w/ p22 in Config B)
+          i2s_din: ${pin.ext.mbus.p26}   # G34 (CoreP4X GPIO19) <- ES8388 ASDOUT
+          i2s_dout: ${pin.ext.mbus.p23}  # G2  (CoreP4X GPIO34) -> ES8388 DSDIN
+          mic: ${pin.ext.mbus.p26}
+          spk: ${pin.ext.mbus.p23}
+
+# The ES8388 DAC and ADC share BCLK/LRCLK pins, so we use two I2S ports over
+# the shared clock lines:
+#   - i2s_input  = MIC bus, I2S master (drives MCLK/BCLK/LRCLK continuously)
+#   - i2s_output = SPEAKER bus, I2S slave (reads the mic's clocks)
+packages:
+  mic_common: !include common_mic.yaml
+
+external_components:
+  - source:
+      type: local
+      path: components
+    components: [ m5module_audio ]
+
+# STM32G030F6P6 auxiliary controller (headphone detect, CTIA/OMTP mode, 3x WS2812C RGB LEDs)
+m5module_audio:
+  id: hub_m5module_audio
+  i2c_id: ${module.internal.i2c_bus}
+  address: 0x33
+  headphone_mode: ctia # ctia (0x00, modern global/Apple/Android standard) or omtp (0x01, legacy Nokia/China)
+  update_interval: 500ms
+
+i2s_audio:
+  - id: i2s_input
+    i2s_mclk_pin: ${pin.module.stack_audio.audio.i2s_mclk}
+    i2s_bclk_pin:
+      number: ${pin.module.stack_audio.audio.i2s_bclk}
+      allow_other_uses: true
+    i2s_lrclk_pin:
+      number: ${pin.module.stack_audio.audio.i2s_lrclk}
+      allow_other_uses: true
+  - id: i2s_output
+    i2s_bclk_pin:
+      number: ${pin.module.stack_audio.audio.i2s_bclk}
+      allow_other_uses: true
+    i2s_lrclk_pin:
+      number: ${pin.module.stack_audio.audio.i2s_lrclk}
+      allow_other_uses: true
+
+audio_dac:
+  - platform: es8388
+    i2c_id: ${module.internal.i2c_bus}
+    address: 0x10
+    id: dac_es8388
+    mic_gain: 18db
+
+# LOUT1/ROUT1 feed TRRS headphone jack J2 (LOUT2/ROUT2 are NC).
+# LIN1=TRRS headset mic, RIN1=TRS mic jack J1 (LIN2/RIN2=headphone loopback).
+select:
+  - platform: es8388
+    id: select_es8388
+    es8388_id: dac_es8388
+    dac_output:
+      id: dac_output
+      name: "DAC Output"
+      initial_option: "LINE1"
+      internal: true
+    adc_input_mic:
+      id: adc_input_mic
+      name: "ADC Input Mic"
+      initial_option: "LINE1"
+      internal: true
+
+microphone:
+  - platform: i2s_audio
+    id: i2s_mic
+    i2s_audio_id: i2s_input
+    i2s_din_pin: ${pin.module.stack_audio.audio.mic}
+    sample_rate: 16000
+    bits_per_sample: 16bit
+    adc_type: external
+
+speaker:
+  - platform: i2s_audio
+    id: i2s_speaker
+    i2s_audio_id: i2s_output
+    i2s_dout_pin: ${pin.module.stack_audio.audio.spk}
+    i2s_mode: secondary
+    dac_type: external
+    sample_rate: 16000
+    audio_dac: dac_es8388
+    channel: stereo
+    buffer_duration: 250ms
+
+switch:
+  # Headphone output enable via ES8388 DAC mute (required by features/media_player.yaml)
+  - platform: template
+    id: amp_enable
+    name: "Amplifier"
+    icon: "mdi:volume-high"
+    entity_category: config
+    disabled_by_default: true
+    optimistic: true
+    restore_mode: ALWAYS_OFF
+    turn_on_action:
+      - lambda: 'id(dac_es8388).set_mute_off();'
+    turn_off_action:
+      - lambda: 'id(dac_es8388).set_mute_on();'
+
+binary_sensor:
+  - platform: m5module_audio
+    m5module_audio_id: hub_m5module_audio
+    id: headphone_detect
+    name: "Headphone Detected"
+    filters:
+      - delayed_on_off: 150ms
+
+# RGB WS2812-2020 (3 LEDs driven via STM32G030F6P6 @ 0x33)
+light:
+  - platform: m5module_audio
+    m5module_audio_id: hub_m5module_audio
+    id: rgb_led_module_audio
+    effects:
+      - pulse:
+      - strobe:
+      - strobe:
+          name: "Slow Blink" # 500ms on, 2000ms off
+          colors:
+            - state: true
+              brightness: 25%
+              red: 100%
+              green: 0%
+              blue: 0%
+              duration: 500ms
+              transition_length: 500ms
+            - state: false
+              duration: 2000ms
+              transition_length: 1000ms
+#      - addressable_flicker:
+#      - addressable_rainbow:
+#      - addressable_color_wipe:
+#      - addressable_scan:
+#      - addressable_twinkle:
+    default_transition_length: 100ms
+    initial_state:
+      state: true
+      brightness: 50%
+      color_brightness: 100%
+      red: 100%
+      green: 0%
+      blue: 0%
+    name: "Module Audio LED"
+    entity_category: config
