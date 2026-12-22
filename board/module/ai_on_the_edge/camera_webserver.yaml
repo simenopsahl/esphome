@@ -65,22 +65,6 @@ number:
   - id: !extend espcam_ae_level
     web_server:
       sorting_group_id: camera_controls
-  # esp32_camera_utils_controls.yaml
-  - id: !extend espcam_cam_window_offset_x
-    web_server:
-      sorting_group_id: camera_utils
-  - id: !extend espcam_cam_window_offset_y
-    web_server:
-      sorting_group_id: camera_utils
-  - id: !extend espcam_cam_window_width
-    web_server:
-      sorting_group_id: camera_utils
-  - id: !extend espcam_cam_window_height
-    web_server:
-      sorting_group_id: camera_utils
-  - id: !extend espcam_camera_rotation
-    web_server:
-      sorting_group_id: camera_utils
   # flash_light_controller_controls.yaml
   - id: !extend flc_pre_time_setting
     web_server:
@@ -169,13 +153,6 @@ sensor:
       sorting_group_id: debug_information
 
 switch:
-  # esp32_camera_utils_controls.yaml
-  - id: !extend espcam_enable_rotation
-    web_server:
-      sorting_group_id: camera_utils
-  - id: !extend espcam_enable_drawing
-    web_server:
-      sorting_group_id: camera_utils
   # meter_reader_tflite_controls.yaml
   - id: !extend tmr_pause_ai_processing
     web_server:

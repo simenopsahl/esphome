@@ -38,7 +38,6 @@ substitutions:
 
 packages:
   # Component-specific controls (comment to disable individual controls)
-  - !include ai_on_the_edge/components/esp32_camera_utils_controls.yaml
   - !include ai_on_the_edge/components/flash_light_controller_controls.yaml
   - !include ai_on_the_edge/components/meter_reader_tflite_controls.yaml
   - !include ai_on_the_edge/components/value_validator_controls.yaml
@@ -73,6 +72,7 @@ esphome:
     - "-DTF_LITE_DISABLE_X86_NEON"  #for tflite micro
 #    - "-DMAX_OPERATORS=25"  #default is 30
     - "-DESP_NN"  #use hardware acceleration : https://github.com/espressif/esp-nn (only if using tflite)
+  min_version: 2026.12.0
 
 # time:
 #   - platform: sntp
@@ -93,18 +93,6 @@ api:
 
 external_components:
   - source: github://nliaudat/esphome_ai_component
-    components:
-      # Choose the reader type you need:
-      - meter_reader_tflite   # AI-powered digit recognition
-      # - ssocr_reader        # Seven-segment OCR (no AI)
-      # - analog_reader       # Analog gauge/dial reader (no AI)
-
-      # Supporting components:
-      - value_validator       # Validation engine (recommended)
-      - tflite_micro_helper   # Required for meter_reader_tflite
-      - esp32_camera_utils    # Image processing utilities
-      - flash_light_controller
-      # - data_collector        # Optional: For collecting training data
 
 # Enable logging
 logger:
@@ -145,7 +133,7 @@ globals:
     # 1024x768 numbers
 #    initial_value: '"[[3,8,49,90],[49,8,93,90],[94,9,138,90],[141,10,186,91],[189,12,233,91],[236,11,279,91],[285,12,326,91],[331,13,373,91],[378,15,422,92]]"'
 
-tflite_micro_helper:
+tflite_micro_runtime:
   # best performance / accuracy
 #  model: "board/module/ai_on_the_edge/models/digit_recognizer_v3_quantized_integer_quant_uint8.tflite"
   # 99.46% acc | inference in 4150ms | 263.76 KB memory footprint
@@ -161,61 +149,8 @@ tflite_micro_helper:
 #  model: "board/module/ai_on_the_edge/models/dig-class11_2000_s2_q.tflite"
   - id: digit_model
     tensor_arena_size: 50KB
-    model_type: image
-    output_processing: direct_class
     model: "board/module/ai_on_the_edge/models/digit_recognizer_v40_quantized_integer_quant_uint8.tflite"
 
-esp32_camera_utils:
-  id: component_espcam_utils
-  camera_id: espcam
-  debug: false
-  ### zoom available for OV2640, OV3660, OV5640, SC101IOT, SC030IOT from crop zones (explicit)
-  ### windowing not available natively in grayscale mode (OV2640) due to driver limitations. The image is forced JPEG and then converted to grayscale in software by the ImageProcessor
-
-  # 800x600 crop zone
-#  camera_window:
-#    offset_x: 480 # multiple of 4
-#    offset_y: 500 # multiple of 4
-#    width: 432 # multiple of 4 or 16 if rotation enabled and 4:3 proportions with height for best quality
-#    height: 104 # multiple of 4 or 16 if rotation enabled and 4:3 proportions with height for best quality
-
-  # 1024x768 crop zone
-#  camera_window:
-#    offset_x: 452 # multiple of 4
-#    offset_y: 484 # multiple of 4
-#    width: 448 # multiple of 4 or 16 if rotation enabled and 4:3 proportions with height for best quality
-#    height: 120 # multiple of 4 or 16 if rotation enabled and 4:3 proportions with height for best quality
-
-  # 1600x1200 crop zone
-#  camera_window:
-#    offset_x: 464 # multiple of 4
-#    offset_y: 488 # multiple of 4
-#    width: 440 # multiple of 4 or 16 if rotation enabled and 4:3 proportions with height for best quality
-#    height: 112 # multiple of 4 or 16 if rotation enabled and 4:3 proportions with height for best quality
-
-  enable_rotation: false
-  # rotation: 270 # 0, 90, 180, 270 (special case built-in "accelerated" for 90, 180, 270 )
-
-  enable_scaler: false
-  # scaler:
-  #   width: 640
-  #   height: 480
-
-  enable_cropper: false
-  # cropper:
-  #   width: 320
-  #   height: 240
-  #   offset_x: 0
-  #   offset_y: 0
-  
-  enable_drawing: true # enable drawing subsystem,
-  # needed if 
-  #meter_reader_tflite:
-  #  generate_preview: true
-  #  +
-  #  show_crop_areas: true
-
-  debug_memory: false
 
 # optional : flash light at taking image
 flash_light_controller:
