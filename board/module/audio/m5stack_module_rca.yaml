@@ -1,0 +1,77 @@
+labels: [pcm5102a, audio, speaker]
+---
+# https://docs.m5stack.com/en/module/Module13.2_RCA
+# Schematic reference: "esphome/pinmap/schematics/addon M5Stack Module RCA.pdf"
+#
+# M5Stack Module13.2 RCA (For Stack-series: Fire, CoreS3, Core P4X):
+# - Stereo Audio DAC: PCM5102APWR (U3) — 3-wire I2S, hardware-configured (no I2C)
+#   - SCK pulled LOW (10k) -> internal PLL generates clock from BCK (no MCLK needed)
+#   - FMT=GND (I2S), XSMT=3V3 (unmuted), FLT=GND, DEMP=GND
+#   - OUTL/OUTR feed both RCA jacks (P5/P2) and 3.5mm headphone jack (P3) simultaneously
+# - Powered from M-Bus 5V (or DC 9-24V via MP1584EN) -> onboard 3.3V LDO (U2)
+# - 1 CVBS video output (DIP switch S1: G26 -> mbus.p10, G25 -> mbus.p8; unused here)
+# - Grove Port.C UART interface (mbus.p15 RX / mbus.p16 TX)
+#
+# Pin Details (Onboard DIP Switch S1)
+# - Configuration G26 (current): video output -> mbus.p10
+# - Configuration G25:           video output -> mbus.p8
+#
+# Note: J3 pin numbers in the schematic PDF are offset by 1 relative to standard
+# M5Stack M-Bus numbering; pins below match physical M-Bus slot positions:
+#   - mbus.p22 (CoreP4X GPIO12) -> PCM5102A BCK  (pin 13)
+#   - mbus.p24 (CoreP4X GPIO23) -> PCM5102A LRCK (pin 15)
+#   - mbus.p23 (CoreP4X GPIO34) -> PCM5102A DIN  (pin 14, ESP32 DOUT -> DAC DIN)
+#
+# Arduino example with M5Stack CoreBasic (Fire2.7 equivalent)
+# https://github.com/m5stack/M5Stack/tree/master/examples/Unit/RCA
+
+substitutions:
+  feature:
+    audio:
+      channels: "2"
+  pin:
+    module:
+      stack_rca:
+        uart: # Port.C
+          grove:
+            tx: ${pin.ext.mbus.p16}
+            rx: ${pin.ext.mbus.p15}
+        video_signal: ${pin.ext.mbus.p10} # DIP switch S1: G26=mbus.p10, G25=mbus.p8
+        audio:
+          i2s_lrclk: ${pin.ext.mbus.p24} # CoreP4X GPIO23 -> PCM5102A LRCK
+          i2s_bclk: ${pin.ext.mbus.p22}  # CoreP4X GPIO12 -> PCM5102A BCK
+          i2s_dout: ${pin.ext.mbus.p23}  # CoreP4X GPIO34 -> PCM5102A DIN
+          spk: ${pin.ext.mbus.p23}
+
+# Speaker-only 3-wire I2S DAC (PCM5102A uses internal PLL from BCK; no MCLK or I2C)
+i2s_audio:
+  - id: i2s_output
+    i2s_lrclk_pin: ${pin.module.stack_rca.audio.i2s_lrclk}
+    i2s_bclk_pin: ${pin.module.stack_rca.audio.i2s_bclk}
+
+speaker:
+  - platform: i2s_audio
+    id: i2s_speaker
+    i2s_audio_id: i2s_output
+    i2s_dout_pin: ${pin.module.stack_rca.audio.spk}
+    dac_type: external
+    sample_rate: 48000
+    bits_per_sample: 16bit
+    channel: stereo
+    buffer_duration: 250ms
+    timeout: never
+
+switch:
+  # Software mute switch (required by features/media_player.yaml)
+  - platform: template
+    id: amp_enable
+    name: "Amplifier"
+    icon: "mdi:volume-high"
+    entity_category: config
+    disabled_by_default: true
+    optimistic: true
+    restore_mode: ALWAYS_OFF
+    turn_on_action:
+      - lambda: 'id(i2s_speaker)->set_mute_state(false);'
+    turn_off_action:
+      - lambda: 'id(i2s_speaker)->set_mute_state(true);'

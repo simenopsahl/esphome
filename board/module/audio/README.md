@@ -35,6 +35,7 @@ Hardware-specific I2S buses, codecs, microphones, speaker amplifiers, and diagno
 | `m5stack_core_s3_audio.yaml` | CoreS3 / CoreS3-SE / CoreS3-Lite | `AW88298` speaker amp + `ES7210` 4-ch ADC on `${module.internal.i2c_bus}` |
 | `m5stack_core_tab5_audio.yaml` | M5Stack Core Tab5 | `ES8388` (`0x10`) + `ES7210` (`0x40`) on `i2c_internal`, dual I2S bus |
 | `m5stack_module_audio.yaml` | M5Stack Module Audio (Stack add-on) | `ES8388` (`0x10`) stereo headphone DAC + mic ADC, `STM32G030F6P6` (`0x33`, `components/m5module_audio`) for headphone detect & 3× WS2812C RGB LEDs |
+| `m5stack_module_rca.yaml` | M5Stack Module13.2 RCA (Stack add-on) | Speaker-only `PCM5102APWR` 3-wire I2S stereo DAC (48 kHz, internal PLL — no I2C/MCLK), RCA + 3.5 mm outputs |
 | `m5stack_stick_s3_audio.yaml` | M5Stack StickS3 | `ES8311` + `AW8737` amp (via `M5PM1` GPIO3) |
 | `waveshare_p4_audio.yaml` | Waveshare P4-Nano & P4-WIFI6 | `ES8311` (`0x18` on `i2c_internal`), dual I2S bus |
 | `waveshare_s3_audio_board_audio.yaml` | Waveshare ESP32-S3 Audio Board | `ES8311` DAC + `ES7210` dual-mic ADC |

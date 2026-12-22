@@ -61,7 +61,7 @@ substitutions:
     home_page: page_dashboard
   feature:
     audio:
-      hardware_module: m5stack_module_audio.yaml
+      hardware_module: m5stack_module_rca.yaml
 
 esphome:
   comment: ${device.model} @ ${device.location}
