@@ -1,0 +1,556 @@
+# Shared LVGL UI for Media Player / Audio Control Tile (Concept A — Clean Card Sheet).
+#
+# Renders a dashboard grid tile with dynamic speaker icon, live volume (%),
+# bottom level bar, and optional top-right mic status badge, plus a full-screen
+# dimmed `lvgl.top_layer` modal popup containing:
+#   - Volume slider (0-100%)
+#   - Boot sound toggle (`Oppstartslyd`)
+#   - Optional microphone mute (`Demp mikrofon`) & sound level (`Støymåling`) toggles
+#     when `has_mic: "true"`
+#   - Test sound button (`Testlyd`)
+#
+# Included by `local.yaml` (and by `host-sdl` virtualization). Do not include directly
+# unless you extend the `${uid}_*` hook scripts yourself.
+
+substitutions:
+  # Responsive sizing scaled from display dimensions
+  mp_modal_w: >-
+    ${ "92%" if (screen_width|int) <= 240 else
+       ("88%" if (screen_width|int) <= 320 else
+       ("84%" if (screen_width|int) <= 480 else "68%")) }
+  mp_modal_pad: >-
+    ${ 12 if ([screen_width|int, screen_height|int]|min) <= 240 else
+       (16 if ([screen_width|int, screen_height|int]|min) <= 320 else
+       (20 if ([screen_width|int, screen_height|int]|min) <= 480 else 26)) }
+  mp_modal_gap: >-
+    ${ 8 if ([screen_width|int, screen_height|int]|min) <= 240 else
+       (12 if ([screen_width|int, screen_height|int]|min) <= 320 else
+       (16 if ([screen_width|int, screen_height|int]|min) <= 480 else 20)) }
+  mp_slider_h: >-
+    ${ 14 if ([screen_width|int, screen_height|int]|min) <= 240 else
+       (18 if ([screen_width|int, screen_height|int]|min) <= 320 else
+       (22 if ([screen_width|int, screen_height|int]|min) <= 480 else 26)) }
+  mp_close_sz: >-
+    ${ 30 if ([screen_width|int, screen_height|int]|min) <= 240 else
+       (34 if ([screen_width|int, screen_height|int]|min) <= 320 else
+       (38 if ([screen_width|int, screen_height|int]|min) <= 480 else 44)) }
+  mp_close_rad: >-
+    ${ 15 if ([screen_width|int, screen_height|int]|min) <= 240 else
+       (17 if ([screen_width|int, screen_height|int]|min) <= 320 else
+       (19 if ([screen_width|int, screen_height|int]|min) <= 480 else 22)) }
+  mp_sw_w: >-
+    ${ 46 if ([screen_width|int, screen_height|int]|min) <= 240 else
+       (52 if ([screen_width|int, screen_height|int]|min) <= 320 else
+       (58 if ([screen_width|int, screen_height|int]|min) <= 480 else 66)) }
+  mp_sw_h: >-
+    ${ 24 if ([screen_width|int, screen_height|int]|min) <= 240 else
+       (28 if ([screen_width|int, screen_height|int]|min) <= 320 else
+       (30 if ([screen_width|int, screen_height|int]|min) <= 480 else 36)) }
+  mp_btn_h: >-
+    ${ 34 if ([screen_width|int, screen_height|int]|min) <= 240 else
+       (40 if ([screen_width|int, screen_height|int]|min) <= 320 else
+       (46 if ([screen_width|int, screen_height|int]|min) <= 480 else 54)) }
+  mp_tile_pad_x: ${ 8 if ([screen_width|int, screen_height|int]|min) <= 240 else (10 if ([screen_width|int, screen_height|int]|min) <= 320 else 14) }
+  mp_tile_pad_y: ${ 6 if ([screen_width|int, screen_height|int]|min) <= 240 else (8 if ([screen_width|int, screen_height|int]|min) <= 320 else 12) }
+  mp_bar_h: ${ 5 if ([screen_width|int, screen_height|int]|min) <= 240 else (6 if ([screen_width|int, screen_height|int]|min) <= 320 else 8) }
+
+lvgl:
+  top_layer:
+    widgets:
+      - obj:
+          id: ${uid}_modal
+          hidden: true
+          width: 100%
+          height: 100%
+          radius: 0
+          border_width: 0
+          bg_color: c_black
+          bg_opa: 65%
+          clickable: true
+          scrollbar_mode: "OFF"
+          on_click:
+            - lvgl.widget.hide: ${uid}_modal
+          widgets:
+            - obj:
+                align: CENTER
+                width: ${mp_modal_w}
+                height: SIZE_CONTENT
+                radius: 22
+                bg_color: c_bg_s
+                border_width: 2
+                border_color: c_dark_gray
+                pad_all: ${mp_modal_pad}
+                clickable: true
+                scrollbar_mode: "OFF"
+                layout:
+                  type: FLEX
+                  flex_flow: COLUMN
+                  flex_align_main: START
+                  flex_align_cross: CENTER
+                  pad_row: ${mp_modal_gap}
+                widgets:
+                  # Header: speaker icon + title | live % + close button
+                  - container:
+                      width: 100%
+                      height: SIZE_CONTENT
+                      scrollbar_mode: "OFF"
+                      layout:
+                        type: FLEX
+                        flex_flow: ROW
+                        flex_align_main: SPACE_BETWEEN
+                        flex_align_cross: CENTER
+                      widgets:
+                        - container:
+                            width: SIZE_CONTENT
+                            height: SIZE_CONTENT
+                            scrollbar_mode: "OFF"
+                            layout:
+                              type: FLEX
+                              flex_flow: ROW
+                              flex_align_cross: CENTER
+                              pad_column: 10
+                            widgets:
+                              - label:
+                                  id: ${uid}_modal_icon
+                                  text: "\U000F057E" # volume-high
+                                  text_font: mdi_md
+                                  text_color: c_blue
+                              - label:
+                                  text: "${title | default('Lyd')}"
+                                  text_font: font_lg
+                                  text_color: c_text_p
+                        - container:
+                            width: SIZE_CONTENT
+                            height: SIZE_CONTENT
+                            scrollbar_mode: "OFF"
+                            layout:
+                              type: FLEX
+                              flex_flow: ROW
+                              flex_align_cross: CENTER
+                              pad_column: 10
+                            widgets:
+                              - label:
+                                  id: ${uid}_modal_pct
+                                  text: "--%"
+                                  text_font: font_lg
+                                  text_color: c_blue
+                              - button:
+                                  width: ${mp_close_sz}
+                                  height: ${mp_close_sz}
+                                  radius: ${mp_close_rad}
+                                  bg_color: c_bg_p
+                                  border_width: 1
+                                  border_color: c_dark_gray
+                                  on_click:
+                                    - lvgl.widget.hide: ${uid}_modal
+                                  widgets:
+                                    - label:
+                                        align: CENTER
+                                        text: "\U000F0156" # close
+                                        text_font: mdi_sm
+                                        text_color: c_text_s
+                  # Volume slider row
+                  - container:
+                      width: 100%
+                      height: SIZE_CONTENT
+                      scrollbar_mode: "OFF"
+                      layout:
+                        type: FLEX
+                        flex_flow: ROW
+                        flex_align_main: SPACE_BETWEEN
+                        flex_align_cross: CENTER
+                        pad_column: 12
+                      widgets:
+                        - label:
+                            text: "\U000F0581" # volume-off
+                            text_font: mdi_sm
+                            text_color: c_text_s
+                            clickable: true
+                            on_click:
+                              - script.execute:
+                                  id: ${uid}_apply_volume
+                                  vol: 0
+                        - slider:
+                            id: ${uid}_slider
+                            flex_grow: 1
+                            height: ${mp_slider_h}
+                            min_value: 0
+                            max_value: 100
+                            value: 70
+                            bg_color: c_bg_p
+                            bg_opa: COVER
+                            indicator:
+                              bg_color: c_blue
+                            knob:
+                              bg_color: c_text_p
+                              border_color: c_blue
+                              border_width: 2
+                              pad_all: 4
+                            on_value:
+                              - lambda: |-
+                                  int pct = (int) roundf(x);
+                                  char buf[16];
+                                  snprintf(buf, sizeof(buf), "%d%%", pct);
+                                  lv_label_set_text(id(${uid}_modal_pct), buf);
+                                  lv_label_set_text(id(${uid}_value), buf);
+                                  lv_bar_set_value(id(${uid}_bar), pct, LV_ANIM_OFF);
+                                  const char *glyph = (pct <= 0) ? "\U000F0581" : (pct <= 33 ? "\U000F057F" : (pct <= 66 ? "\U000F0580" : "\U000F057E"));
+                                  lv_label_set_text(id(${uid}_icon), glyph);
+                                  lv_label_set_text(id(${uid}_modal_icon), glyph);
+                            on_release:
+                              - script.execute:
+                                  id: ${uid}_apply_volume
+                                  vol: !lambda 'return (int) lv_slider_get_value(id(${uid}_slider));'
+                        - label:
+                            text: "\U000F057E" # volume-high
+                            text_font: mdi_md
+                            text_color: c_blue
+                  # Divider
+                  - obj:
+                      width: 100%
+                      height: 1
+                      radius: 0
+                      border_width: 0
+                      bg_color: c_bg_p
+                  # Toggle 1: Boot sound
+                  - container:
+                      width: 100%
+                      height: SIZE_CONTENT
+                      scrollbar_mode: "OFF"
+                      layout:
+                        type: FLEX
+                        flex_flow: ROW
+                        flex_align_main: SPACE_BETWEEN
+                        flex_align_cross: CENTER
+                      widgets:
+                        - container:
+                            width: SIZE_CONTENT
+                            height: SIZE_CONTENT
+                            scrollbar_mode: "OFF"
+                            layout:
+                              type: FLEX
+                              flex_flow: ROW
+                              flex_align_cross: CENTER
+                              pad_column: 10
+                            widgets:
+                              - label:
+                                  text: "\U000F00E6" # bullhorn
+                                  text_font: mdi_sm
+                                  text_color: c_blue
+                              - label:
+                                  text: "Oppstartslyd"
+                                  text_font: font_md
+                                  text_color: c_text_p
+                        - switch:
+                            id: ${uid}_sw_boot_sound
+                            width: ${mp_sw_w}
+                            height: ${mp_sw_h}
+                            indicator:
+                              checked:
+                                bg_color: c_blue
+                                bg_grad_color: c_blue
+                            on_value:
+                              - script.execute:
+                                  id: ${uid}_apply_boot_sound
+                                  enabled: !lambda 'return x;'
+                  # Toggle 2: Mic mute (shown only when has_mic == "true")
+                  - container:
+                      hidden: ${ 'false' if ((has_mic | default('false')) | string | lower) == 'true' else 'true' }
+                      width: 100%
+                      height: SIZE_CONTENT
+                      scrollbar_mode: "OFF"
+                      layout:
+                        type: FLEX
+                        flex_flow: ROW
+                        flex_align_main: SPACE_BETWEEN
+                        flex_align_cross: CENTER
+                      widgets:
+                        - container:
+                            width: SIZE_CONTENT
+                            height: SIZE_CONTENT
+                            scrollbar_mode: "OFF"
+                            layout:
+                              type: FLEX
+                              flex_flow: ROW
+                              flex_align_cross: CENTER
+                              pad_column: 10
+                            widgets:
+                              - label:
+                                  id: ${uid}_ico_mic_mute
+                                  text: "\U000F036D" # microphone-off
+                                  text_font: mdi_sm
+                                  text_color: c_text_s
+                              - label:
+                                  text: "Demp mikrofon"
+                                  text_font: font_md
+                                  text_color: c_text_p
+                        - switch:
+                            id: ${uid}_sw_mic_mute
+                            width: ${mp_sw_w}
+                            height: ${mp_sw_h}
+                            indicator:
+                              checked:
+                                bg_color: c_red
+                                bg_grad_color: c_red
+                            on_value:
+                              - script.execute:
+                                  id: ${uid}_apply_mic_mute
+                                  enabled: !lambda 'return x;'
+                  # Toggle 3: Sound level tracking (shown only when has_mic == "true")
+                  - container:
+                      hidden: ${ 'false' if ((has_mic | default('false')) | string | lower) == 'true' else 'true' }
+                      width: 100%
+                      height: SIZE_CONTENT
+                      scrollbar_mode: "OFF"
+                      layout:
+                        type: FLEX
+                        flex_flow: ROW
+                        flex_align_main: SPACE_BETWEEN
+                        flex_align_cross: CENTER
+                      widgets:
+                        - container:
+                            width: SIZE_CONTENT
+                            height: SIZE_CONTENT
+                            scrollbar_mode: "OFF"
+                            layout:
+                              type: FLEX
+                              flex_flow: ROW
+                              flex_align_cross: CENTER
+                              pad_column: 10
+                            widgets:
+                              - label:
+                                  text: "\U000F147B" # waveform
+                                  text_font: mdi_sm
+                                  text_color: c_green
+                              - label:
+                                  text: "Støymåling"
+                                  text_font: font_md
+                                  text_color: c_text_p
+                        - switch:
+                            id: ${uid}_sw_sound_level
+                            width: ${mp_sw_w}
+                            height: ${mp_sw_h}
+                            indicator:
+                              checked:
+                                bg_color: c_green
+                                bg_grad_color: c_green
+                            on_value:
+                              - script.execute:
+                                  id: ${uid}_apply_sound_level
+                                  enabled: !lambda 'return x;'
+                  # Action button: Play test sound
+                  - button:
+                      id: ${uid}_btn_test_sound
+                      width: 100%
+                      height: ${mp_btn_h}
+                      radius: 14
+                      bg_color: c_bg_p
+                      border_width: 1
+                      border_color: c_blue
+                      on_click:
+                        - script.execute: ${uid}_apply_test_sound
+                      widgets:
+                        - container:
+                            align: CENTER
+                            width: SIZE_CONTENT
+                            height: SIZE_CONTENT
+                            scrollbar_mode: "OFF"
+                            layout:
+                              type: FLEX
+                              flex_flow: ROW
+                              flex_align_cross: CENTER
+                              pad_column: 8
+                            widgets:
+                              - label:
+                                  text: "\U000F040A" # play
+                                  text_font: mdi_sm
+                                  text_color: c_blue
+                              - label:
+                                  text: "Testlyd"
+                                  text_font: font_md
+                                  text_color: c_text_p
+
+  pages:
+    - id: !extend ${page_id | default("page_dashboard")}
+      widgets:
+        - button:
+            id: ${uid}_btn
+            radius: 16
+            bg_color: c_bg_s
+            border_width: 1
+            border_color: c_bg_p
+            grid_cell_row_pos: ${row}
+            grid_cell_column_pos: ${col}
+            grid_cell_row_span: ${row_span | default(1)}
+            grid_cell_column_span: ${col_span | default(1)}
+            grid_cell_x_align: STRETCH
+            grid_cell_y_align: STRETCH
+            pad_left: ${mp_tile_pad_x}
+            pad_right: ${mp_tile_pad_x}
+            pad_top: ${mp_tile_pad_y}
+            pad_bottom: ${mp_tile_pad_y}
+            scrollbar_mode: "OFF"
+            on_click:
+              - script.execute: ${uid}_refresh_ui
+              - lvgl.widget.show: ${uid}_modal
+            widgets:
+              # Top-right microphone status badge (visible only when has_mic == "true")
+              - obj:
+                  id: ${uid}_mic_badge
+                  hidden: ${ 'false' if ((has_mic | default('false')) | string | lower) == 'true' else 'true' }
+                  align: TOP_RIGHT
+                  width: 28
+                  height: 28
+                  radius: 14
+                  bg_color: c_bg_p
+                  border_width: 1
+                  border_color: c_green
+                  pad_all: 0
+                  scrollable: false
+                  scrollbar_mode: "OFF"
+                  widgets:
+                    - label:
+                        id: ${uid}_mic_badge_icon
+                        align: CENTER
+                        text: "\U000F036C" # microphone
+                        text_font: mdi_sm
+                        text_color: c_green
+              # Center icon + value + title
+              - container:
+                  align: CENTER
+                  y: -4
+                  width: 100%
+                  height: SIZE_CONTENT
+                  scrollbar_mode: "OFF"
+                  layout:
+                    type: FLEX
+                    flex_flow: COLUMN
+                    flex_align_main: CENTER
+                    flex_align_cross: CENTER
+                    pad_row: 2
+                  widgets:
+                    - container:
+                        width: SIZE_CONTENT
+                        height: SIZE_CONTENT
+                        scrollbar_mode: "OFF"
+                        layout:
+                          type: FLEX
+                          flex_flow: ROW
+                          flex_align_main: CENTER
+                          flex_align_cross: CENTER
+                          pad_column: 6
+                        widgets:
+                          - label:
+                              id: ${uid}_icon
+                              text: "\U000F057E" # volume-high
+                              text_font: mdi_lg
+                              text_color: c_blue
+                          - label:
+                              id: ${uid}_value
+                              text: "--%"
+                              text_font: font_xl
+                              text_color: c_text_p
+                    - label:
+                        id: ${uid}_title
+                        text: "${title | default('Lyd')}"
+                        text_font: font_sm
+                        text_color: c_text_s
+                        text_align: CENTER
+                        width: 100%
+                        long_mode: DOT
+              # Bottom volume progress bar
+              - bar:
+                  id: ${uid}_bar
+                  align: BOTTOM_MID
+                  width: 100%
+                  height: ${mp_bar_h}
+                  radius: 4
+                  min_value: 0
+                  max_value: 100
+                  value: 0
+                  bg_color: c_bg_p
+                  indicator:
+                    bg_color: c_blue
+                    radius: 4
+
+script:
+  # UI update helpers (called by local.yaml / local_mic.yaml / host-sdl mocks)
+  - id: ${uid}_set_ui_volume
+    parameters:
+      vol: int
+      muted: bool
+    then:
+      - lambda: |-
+          int pct = (vol < 0) ? 0 : ((vol > 100) ? 100 : vol);
+          char buf[16];
+          snprintf(buf, sizeof(buf), "%d%%", pct);
+          lv_label_set_text(id(${uid}_value), buf);
+          lv_label_set_text(id(${uid}_modal_pct), buf);
+          lv_bar_set_value(id(${uid}_bar), muted ? 0 : pct, LV_ANIM_OFF);
+          const char *glyph = (muted || pct <= 0) ? "\U000F0581" : (pct <= 33 ? "\U000F057F" : (pct <= 66 ? "\U000F0580" : "\U000F057E"));
+          lv_label_set_text(id(${uid}_icon), glyph);
+          lv_label_set_text(id(${uid}_modal_icon), glyph);
+          lv_obj_set_style_text_color(id(${uid}_icon), (muted || pct <= 0) ? id(c_text_s) : id(c_blue), 0);
+          if (!lv_obj_has_state(id(${uid}_slider), LV_STATE_PRESSED)) {
+            lv_slider_set_value(id(${uid}_slider), pct, LV_ANIM_OFF);
+          }
+
+  - id: ${uid}_set_ui_boot_sound
+    parameters:
+      enabled: bool
+    then:
+      - lambda: |-
+          lv_obj_set_state(id(${uid}_sw_boot_sound), LV_STATE_CHECKED, enabled);
+
+  - id: ${uid}_set_ui_mic_mute
+    parameters:
+      muted: bool
+    then:
+      - lambda: |-
+          lv_obj_set_state(id(${uid}_sw_mic_mute), LV_STATE_CHECKED, muted);
+          lv_obj_set_style_text_color(id(${uid}_ico_mic_mute), muted ? id(c_red) : id(c_text_s), 0);
+          lv_label_set_text(id(${uid}_mic_badge_icon), muted ? "\U000F036D" : "\U000F036C");
+          lv_obj_set_style_text_color(id(${uid}_mic_badge_icon), muted ? id(c_red) : id(c_green), 0);
+          lv_obj_set_style_border_color(id(${uid}_mic_badge), muted ? id(c_red) : id(c_green), 0);
+
+  - id: ${uid}_set_ui_sound_level
+    parameters:
+      enabled: bool
+    then:
+      - lambda: |-
+          lv_obj_set_state(id(${uid}_sw_sound_level), LV_STATE_CHECKED, enabled);
+
+  # Extension hooks implemented by local.yaml / local_mic.yaml / host-sdl mocks
+  - id: ${uid}_refresh_ui
+    mode: restart
+    then:
+      - lambda: |-
+          // Extended by backend package
+  - id: ${uid}_apply_volume
+    parameters:
+      vol: int
+    then:
+      - lambda: |-
+          (void) vol;
+  - id: ${uid}_apply_boot_sound
+    parameters:
+      enabled: bool
+    then:
+      - lambda: |-
+          (void) enabled;
+  - id: ${uid}_apply_mic_mute
+    parameters:
+      enabled: bool
+    then:
+      - lambda: |-
+          (void) enabled;
+  - id: ${uid}_apply_sound_level
+    parameters:
+      enabled: bool
+    then:
+      - lambda: |-
+          (void) enabled;
+  - id: ${uid}_apply_test_sound
+    then:
+      - lambda: |-
+          // Extended by backend package

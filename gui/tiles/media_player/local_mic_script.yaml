@@ -1,0 +1,31 @@
+# Microphone script bindings for `gui/tiles/media_player/local.yaml`.
+- id: !extend ${uid}_refresh_ui
+  then:
+    - script.execute:
+        id: ${uid}_set_ui_mic_mute
+        muted: !lambda 'return id(${mic_mute_id | default("mic_mute_switch")}).state;'
+    - script.execute:
+        id: ${uid}_set_ui_sound_level
+        enabled: !lambda 'return id(${sound_level_id | default("sound_level_enabled")}).state;'
+
+- id: !extend ${uid}_apply_mic_mute
+  then:
+    - lambda: |-
+        if (id(${mic_mute_id | default("mic_mute_switch")}).state != enabled) {
+          if (enabled) {
+            id(${mic_mute_id | default("mic_mute_switch")}).turn_on();
+          } else {
+            id(${mic_mute_id | default("mic_mute_switch")}).turn_off();
+          }
+        }
+
+- id: !extend ${uid}_apply_sound_level
+  then:
+    - lambda: |-
+        if (id(${sound_level_id | default("sound_level_enabled")}).state != enabled) {
+          if (enabled) {
+            id(${sound_level_id | default("sound_level_enabled")}).turn_on();
+          } else {
+            id(${sound_level_id | default("sound_level_enabled")}).turn_off();
+          }
+        }

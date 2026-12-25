@@ -1,0 +1,102 @@
+# Local Media Player / Audio Control Tile (ESPHome speaker media_player).
+#
+# Binds `gui/tiles/media_player/ui.yaml` to the on-device `speaker_media_player`,
+# `boot_sound`, and `play_test_sound`. Automatically includes `local_mic_script.yaml`
+# and `local_mic_switch.yaml` (`mic_mute_switch` + `sound_level_enabled`) when
+# `common_mic.yaml` sets `feature_mic_enabled: "true"`.
+#
+# Usage via packages:
+#   tile_audio: !include
+#     file: gui/tiles/media_player/local.yaml
+#     vars:
+#       row: 2
+#       col: 1
+#       # Optional: page_id, uid, row_span, col_span, title, media_player_id,
+#       #           boot_sound_id, test_sound_id, mic_mute_id, sound_level_id, has_mic
+
+packages:
+  tile_ui: !include
+    file: ui.yaml
+    vars:
+      page_id: ${page_id | default("page_dashboard")}
+      uid: ${uid}
+      row: ${row}
+      col: ${col}
+      row_span: ${row_span | default("1")}
+      col_span: ${col_span | default("1")}
+      title: ${title | default("Lyd")}
+      has_mic: ${has_mic | default(feature_mic_enabled | default("false"))}
+  tile_mic:
+    script: !include
+      file: ${ 'local_mic_script.yaml' if ((has_mic | default(feature_mic_enabled | default('false'))) | string | lower) == 'true' else 'empty_list.yaml' }
+      vars:
+        uid: ${uid}
+        mic_mute_id: ${mic_mute_id | default("mic_mute_switch")}
+        sound_level_id: ${sound_level_id | default("sound_level_enabled")}
+    switch: !include
+      file: ${ 'local_mic_switch.yaml' if ((has_mic | default(feature_mic_enabled | default('false'))) | string | lower) == 'true' else 'empty_list.yaml' }
+      vars:
+        uid: ${uid}
+        mic_mute_id: ${mic_mute_id | default("mic_mute_switch")}
+        sound_level_id: ${sound_level_id | default("sound_level_enabled")}
+
+script:
+  - id: !extend ${uid}_refresh_ui
+    then:
+      - script.execute:
+          id: ${uid}_set_ui_volume
+          vol: !lambda 'return (int) roundf(id(${media_player_id | default("speaker_media_player")}).volume * 100.0f);'
+          muted: !lambda 'return id(${media_player_id | default("speaker_media_player")}).is_muted();'
+      - script.execute:
+          id: ${uid}_set_ui_boot_sound
+          enabled: !lambda 'return id(${boot_sound_id | default("boot_sound")}).state;'
+
+  - id: !extend ${uid}_apply_volume
+    then:
+      - media_player.volume_set:
+          id: ${media_player_id | default("speaker_media_player")}
+          volume: !lambda 'return vol / 100.0f;'
+      - script.execute:
+          id: ${uid}_set_ui_volume
+          vol: !lambda 'return vol;'
+          muted: !lambda 'return id(${media_player_id | default("speaker_media_player")}).is_muted();'
+
+  - id: !extend ${uid}_apply_boot_sound
+    then:
+      - lambda: |-
+          if (id(${boot_sound_id | default("boot_sound")}).state != enabled) {
+            if (enabled) {
+              id(${boot_sound_id | default("boot_sound")}).turn_on();
+            } else {
+              id(${boot_sound_id | default("boot_sound")}).turn_off();
+            }
+          }
+
+  - id: !extend ${uid}_apply_test_sound
+    then:
+      - button.press: ${test_sound_id | default("play_test_sound")}
+
+media_player:
+  - id: !extend ${media_player_id | default("speaker_media_player")}
+    on_state:
+      - script.execute:
+          id: ${uid}_set_ui_volume
+          vol: !lambda 'return (int) roundf(id(${media_player_id | default("speaker_media_player")}).volume * 100.0f);'
+          muted: !lambda 'return id(${media_player_id | default("speaker_media_player")}).is_muted();'
+
+switch:
+  - id: !extend ${boot_sound_id | default("boot_sound")}
+    on_turn_on:
+      - script.execute:
+          id: ${uid}_set_ui_boot_sound
+          enabled: true
+    on_turn_off:
+      - script.execute:
+          id: ${uid}_set_ui_boot_sound
+          enabled: false
+
+esphome:
+  on_boot:
+    - priority: -200
+      then:
+        - script.execute: ${uid}_refresh_ui

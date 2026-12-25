@@ -1,0 +1,20 @@
+# Microphone switch-to-UI sync bindings for `gui/tiles/media_player/local.yaml`.
+- id: !extend ${mic_mute_id | default("mic_mute_switch")}
+  on_turn_on:
+    - script.execute:
+        id: ${uid}_set_ui_mic_mute
+        muted: true
+  on_turn_off:
+    - script.execute:
+        id: ${uid}_set_ui_mic_mute
+        muted: false
+
+- id: !extend ${sound_level_id | default("sound_level_enabled")}
+  on_turn_on:
+    - script.execute:
+        id: ${uid}_set_ui_sound_level
+        enabled: true
+  on_turn_off:
+    - script.execute:
+        id: ${uid}_set_ui_sound_level
+        enabled: false

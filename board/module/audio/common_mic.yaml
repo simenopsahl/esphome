@@ -1,6 +1,9 @@
 # Shared microphone controls and sound level sensor for boards with an i2s_mic.
 # Included by board/module/audio/<board>_audio.yaml when a physical microphone is present.
 
+substitutions:
+  feature_mic_enabled: "true"
+
 esphome:
   on_boot:
     - priority: -100

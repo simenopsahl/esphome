@@ -5,8 +5,8 @@ packages:
 
   # --- BOARD AND MODULES ---
   board: !include board/m5stack_core_p4x.yaml
-#  faces_calculator3: !include
-#    file: board/module/module_faces_calculator3.yaml
+  faces_calculator3: !include
+    file: board/module/module_faces_calculator3.yaml
 #    vars:
 #      mode: calculator # default: calculator (can be omitted, or set to security)
 
@@ -49,6 +49,18 @@ packages:
       unit: "°C"
       format: "%.1f"
       click_page: page_weather
+  tile_backlight: !include
+    file: gui/tiles/light/backlight.yaml
+    vars:
+      uid: tile_backlight
+      row: 2
+      col: 0
+  tile_audio: !include
+    file: gui/tiles/media_player/local.yaml
+    vars:
+      uid: tile_audio
+      row: 2
+      col: 1
 
 substitutions:
   common:
@@ -59,9 +71,6 @@ substitutions:
     location: "Storage"
   display:
     home_page: page_dashboard
-  feature:
-    audio:
-      hardware_module: m5stack_module_rca.yaml
 
 esphome:
   comment: ${device.model} @ ${device.location}
@@ -84,7 +93,7 @@ lvgl:
         file: gui/pages/grid_dashboard/page.yaml
         vars:
           page_title: "Kontrollpanel"
-          layout: 2x2
+          layout: 3x2
 
 binary_sensor:
   # Call sensors from HA.

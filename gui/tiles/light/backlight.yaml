@@ -1,0 +1,416 @@
+# Display Backlight Tile (Concept A — Clean Card Sheet) with lvgl.top_layer modal.
+#
+# Shows live backlight brightness (%) on a dashboard grid tile with a bottom
+# progress bar and a top-right "Auto" badge when display auto-off is enabled.
+# Tapping opens a full-screen dimmed modal on `lvgl.top_layer` with:
+#   - Brightness slider (targets `${light_id}`, default `backlight_light`)
+#   - Auto-off toggle (targets `${auto_switch_id}`, default `display_auto`)
+#
+# Usage via packages:
+#   tile_backlight: !include
+#     file: gui/tiles/light/backlight.yaml
+#     vars:
+#       row: 2
+#       col: 0
+#       # Optional: page_id, uid, row_span, col_span, title, icon, light_id, auto_switch_id
+
+substitutions:
+  # Responsive sizing scaled from display dimensions
+  bl_modal_w: >-
+    ${ "92%" if (screen_width|int) <= 240 else
+       ("88%" if (screen_width|int) <= 320 else
+       ("84%" if (screen_width|int) <= 480 else "68%")) }
+  bl_modal_pad: >-
+    ${ 12 if ([screen_width|int, screen_height|int]|min) <= 240 else
+       (16 if ([screen_width|int, screen_height|int]|min) <= 320 else
+       (20 if ([screen_width|int, screen_height|int]|min) <= 480 else 26)) }
+  bl_modal_gap: >-
+    ${ 10 if ([screen_width|int, screen_height|int]|min) <= 240 else
+       (14 if ([screen_width|int, screen_height|int]|min) <= 320 else
+       (18 if ([screen_width|int, screen_height|int]|min) <= 480 else 22)) }
+  bl_slider_h: >-
+    ${ 14 if ([screen_width|int, screen_height|int]|min) <= 240 else
+       (18 if ([screen_width|int, screen_height|int]|min) <= 320 else
+       (22 if ([screen_width|int, screen_height|int]|min) <= 480 else 26)) }
+  bl_close_sz: >-
+    ${ 30 if ([screen_width|int, screen_height|int]|min) <= 240 else
+       (34 if ([screen_width|int, screen_height|int]|min) <= 320 else
+       (38 if ([screen_width|int, screen_height|int]|min) <= 480 else 44)) }
+  bl_close_rad: >-
+    ${ 15 if ([screen_width|int, screen_height|int]|min) <= 240 else
+       (17 if ([screen_width|int, screen_height|int]|min) <= 320 else
+       (19 if ([screen_width|int, screen_height|int]|min) <= 480 else 22)) }
+  bl_sw_w: >-
+    ${ 46 if ([screen_width|int, screen_height|int]|min) <= 240 else
+       (52 if ([screen_width|int, screen_height|int]|min) <= 320 else
+       (60 if ([screen_width|int, screen_height|int]|min) <= 480 else 68)) }
+  bl_sw_h: >-
+    ${ 24 if ([screen_width|int, screen_height|int]|min) <= 240 else
+       (28 if ([screen_width|int, screen_height|int]|min) <= 320 else
+       (32 if ([screen_width|int, screen_height|int]|min) <= 480 else 36)) }
+  bl_tile_pad_x: ${ 8 if ([screen_width|int, screen_height|int]|min) <= 240 else (10 if ([screen_width|int, screen_height|int]|min) <= 320 else 14) }
+  bl_tile_pad_y: ${ 6 if ([screen_width|int, screen_height|int]|min) <= 240 else (8 if ([screen_width|int, screen_height|int]|min) <= 320 else 12) }
+  bl_bar_h: ${ 5 if ([screen_width|int, screen_height|int]|min) <= 240 else (6 if ([screen_width|int, screen_height|int]|min) <= 320 else 8) }
+
+lvgl:
+  top_layer:
+    widgets:
+      - obj:
+          id: ${uid}_modal
+          hidden: true
+          width: 100%
+          height: 100%
+          radius: 0
+          border_width: 0
+          bg_color: c_black
+          bg_opa: 65%
+          clickable: true
+          scrollbar_mode: "OFF"
+          on_click:
+            - lvgl.widget.hide: ${uid}_modal
+          widgets:
+            - obj:
+                align: CENTER
+                width: ${bl_modal_w}
+                height: SIZE_CONTENT
+                radius: 22
+                bg_color: c_bg_s
+                border_width: 2
+                border_color: c_dark_gray
+                pad_all: ${bl_modal_pad}
+                clickable: true
+                scrollbar_mode: "OFF"
+                layout:
+                  type: FLEX
+                  flex_flow: COLUMN
+                  flex_align_main: START
+                  flex_align_cross: CENTER
+                  pad_row: ${bl_modal_gap}
+                widgets:
+                  # Header: icon + title | live % + close button
+                  - container:
+                      width: 100%
+                      height: SIZE_CONTENT
+                      scrollbar_mode: "OFF"
+                      layout:
+                        type: FLEX
+                        flex_flow: ROW
+                        flex_align_main: SPACE_BETWEEN
+                        flex_align_cross: CENTER
+                      widgets:
+                        - container:
+                            width: SIZE_CONTENT
+                            height: SIZE_CONTENT
+                            scrollbar_mode: "OFF"
+                            layout:
+                              type: FLEX
+                              flex_flow: ROW
+                              flex_align_cross: CENTER
+                              pad_column: 10
+                            widgets:
+                              - label:
+                                  text: "${icon | default('\U000F00E0')}"
+                                  text_font: mdi_md
+                                  text_color: c_yellow
+                              - label:
+                                  text: "${title | default('Skjermlys')}"
+                                  text_font: font_lg
+                                  text_color: c_text_p
+                        - container:
+                            width: SIZE_CONTENT
+                            height: SIZE_CONTENT
+                            scrollbar_mode: "OFF"
+                            layout:
+                              type: FLEX
+                              flex_flow: ROW
+                              flex_align_cross: CENTER
+                              pad_column: 10
+                            widgets:
+                              - label:
+                                  id: ${uid}_modal_pct
+                                  text: "--%"
+                                  text_font: font_lg
+                                  text_color: c_yellow
+                              - button:
+                                  width: ${bl_close_sz}
+                                  height: ${bl_close_sz}
+                                  radius: ${bl_close_rad}
+                                  bg_color: c_bg_p
+                                  border_width: 1
+                                  border_color: c_dark_gray
+                                  on_click:
+                                    - lvgl.widget.hide: ${uid}_modal
+                                  widgets:
+                                    - label:
+                                        align: CENTER
+                                        text: "\U000F0156" # close
+                                        text_font: mdi_sm
+                                        text_color: c_text_s
+                  # Slider row
+                  - container:
+                      width: 100%
+                      height: SIZE_CONTENT
+                      scrollbar_mode: "OFF"
+                      layout:
+                        type: FLEX
+                        flex_flow: ROW
+                        flex_align_main: SPACE_BETWEEN
+                        flex_align_cross: CENTER
+                        pad_column: 12
+                      widgets:
+                        - label:
+                            text: "\U000F00DD" # brightness-4
+                            text_font: mdi_sm
+                            text_color: c_text_s
+                        - slider:
+                            id: ${uid}_slider
+                            flex_grow: 1
+                            height: ${bl_slider_h}
+                            min_value: 0
+                            max_value: 100
+                            value: 75
+                            bg_color: c_bg_p
+                            bg_opa: COVER
+                            indicator:
+                              bg_color: c_yellow
+                            knob:
+                              bg_color: c_text_p
+                              border_color: c_yellow
+                              border_width: 2
+                              pad_all: 4
+                            on_value:
+                              - lambda: |-
+                                  int pct = (int) roundf(x);
+                                  char buf[16];
+                                  if (pct <= 0) {
+                                    lv_label_set_text(id(${uid}_modal_pct), "AV");
+                                    lv_label_set_text(id(${uid}_value), "AV");
+                                    lv_obj_set_style_text_color(id(${uid}_icon), id(c_text_s), 0);
+                                  } else {
+                                    snprintf(buf, sizeof(buf), "%d%%", pct);
+                                    lv_label_set_text(id(${uid}_modal_pct), buf);
+                                    lv_label_set_text(id(${uid}_value), buf);
+                                    lv_obj_set_style_text_color(id(${uid}_icon), id(c_yellow), 0);
+                                  }
+                                  lv_bar_set_value(id(${uid}_bar), pct, LV_ANIM_OFF);
+                                  bool cur_on = id(${light_id | default("backlight_light")}).current_values.is_on();
+                                  int cur_pct = cur_on ? (int) roundf(id(${light_id | default("backlight_light")}).current_values.get_brightness() * 100.0f) : 0;
+                                  if (pct != cur_pct) {
+                                    if (pct <= 0) {
+                                      auto call = id(${light_id | default("backlight_light")}).turn_off();
+                                      call.set_transition_length(0);
+                                      call.perform();
+                                    } else {
+                                      auto call = id(${light_id | default("backlight_light")}).turn_on();
+                                      call.set_brightness(pct / 100.0f);
+                                      call.set_transition_length(0);
+                                      call.perform();
+                                    }
+                                  }
+                        - label:
+                            text: "\U000F00E0" # brightness-7
+                            text_font: mdi_md
+                            text_color: c_yellow
+                  # Divider
+                  - obj:
+                      width: 100%
+                      height: 1
+                      radius: 0
+                      border_width: 0
+                      bg_color: c_bg_p
+                  # Auto-off toggle row
+                  - container:
+                      width: 100%
+                      height: SIZE_CONTENT
+                      scrollbar_mode: "OFF"
+                      layout:
+                        type: FLEX
+                        flex_flow: ROW
+                        flex_align_main: SPACE_BETWEEN
+                        flex_align_cross: CENTER
+                      widgets:
+                        - container:
+                            width: SIZE_CONTENT
+                            height: SIZE_CONTENT
+                            scrollbar_mode: "OFF"
+                            layout:
+                              type: FLEX
+                              flex_flow: ROW
+                              flex_align_cross: CENTER
+                              pad_column: 10
+                            widgets:
+                              - label:
+                                  text: "\U000F00E1" # brightness-auto
+                                  text_font: mdi_md
+                                  text_color: c_yellow
+                              - label:
+                                  text: "Auto av"
+                                  text_font: font_md
+                                  text_color: c_text_p
+                        - switch:
+                            id: ${uid}_auto_sw
+                            width: ${bl_sw_w}
+                            height: ${bl_sw_h}
+                            indicator:
+                              checked:
+                                bg_color: c_yellow
+                                bg_grad_color: c_yellow
+                            on_value:
+                              - lambda: |-
+                                  if (id(${auto_switch_id | default("display_auto")}).state != x) {
+                                    if (x) {
+                                      id(${auto_switch_id | default("display_auto")}).turn_on();
+                                    } else {
+                                      id(${auto_switch_id | default("display_auto")}).turn_off();
+                                    }
+                                  }
+
+  pages:
+    - id: !extend ${page_id | default("page_dashboard")}
+      widgets:
+        - button:
+            id: ${uid}_btn
+            radius: 16
+            bg_color: c_bg_s
+            border_width: 1
+            border_color: c_bg_p
+            grid_cell_row_pos: ${row}
+            grid_cell_column_pos: ${col}
+            grid_cell_row_span: ${row_span | default(1)}
+            grid_cell_column_span: ${col_span | default(1)}
+            grid_cell_x_align: STRETCH
+            grid_cell_y_align: STRETCH
+            pad_left: ${bl_tile_pad_x}
+            pad_right: ${bl_tile_pad_x}
+            pad_top: ${bl_tile_pad_y}
+            pad_bottom: ${bl_tile_pad_y}
+            scrollbar_mode: "OFF"
+            on_click:
+              - script.execute: ${uid}_sync_ui
+              - lvgl.widget.show: ${uid}_modal
+            widgets:
+              # Top-right Auto badge (visible when display_auto is ON)
+              - obj:
+                  id: ${uid}_auto_badge
+                  align: TOP_RIGHT
+                  width: SIZE_CONTENT
+                  height: 22
+                  radius: 11
+                  bg_color: c_bg_p
+                  border_width: 1
+                  border_color: c_yellow
+                  pad_left: 8
+                  pad_right: 8
+                  pad_top: 0
+                  pad_bottom: 0
+                  scrollable: false
+                  scrollbar_mode: "OFF"
+                  widgets:
+                    - label:
+                        align: CENTER
+                        text: "Auto"
+                        text_font: font_sm
+                        text_color: c_yellow
+              # Center icon + value + title
+              - container:
+                  align: CENTER
+                  y: -4
+                  width: 100%
+                  height: SIZE_CONTENT
+                  scrollbar_mode: "OFF"
+                  layout:
+                    type: FLEX
+                    flex_flow: COLUMN
+                    flex_align_main: CENTER
+                    flex_align_cross: CENTER
+                    pad_row: 2
+                  widgets:
+                    - container:
+                        width: SIZE_CONTENT
+                        height: SIZE_CONTENT
+                        scrollbar_mode: "OFF"
+                        layout:
+                          type: FLEX
+                          flex_flow: ROW
+                          flex_align_main: CENTER
+                          flex_align_cross: CENTER
+                          pad_column: 6
+                        widgets:
+                          - label:
+                              id: ${uid}_icon
+                              text: "${icon | default('\U000F00E0')}"
+                              text_font: mdi_lg
+                              text_color: c_yellow
+                          - label:
+                              id: ${uid}_value
+                              text: "--%"
+                              text_font: font_xl
+                              text_color: c_text_p
+                    - label:
+                        id: ${uid}_title
+                        text: "${title | default('Skjermlys')}"
+                        text_font: font_sm
+                        text_color: c_text_s
+                        text_align: CENTER
+                        width: 100%
+                        long_mode: DOT
+              # Bottom level progress bar
+              - bar:
+                  id: ${uid}_bar
+                  align: BOTTOM_MID
+                  width: 100%
+                  height: ${bl_bar_h}
+                  radius: 4
+                  min_value: 0
+                  max_value: 100
+                  value: 0
+                  bg_color: c_bg_p
+                  indicator:
+                    bg_color: c_yellow
+                    radius: 4
+
+script:
+  - id: ${uid}_sync_ui
+    mode: restart
+    then:
+      - lambda: |-
+          bool is_on = id(${light_id | default("backlight_light")}).current_values.is_on();
+          int pct = is_on ? (int) roundf(id(${light_id | default("backlight_light")}).current_values.get_brightness() * 100.0f) : 0;
+          if (pct < 0) pct = 0;
+          if (pct > 100) pct = 100;
+          char buf[16];
+          if (pct <= 0) {
+            lv_label_set_text(id(${uid}_value), "AV");
+            lv_label_set_text(id(${uid}_modal_pct), "AV");
+            lv_obj_set_style_text_color(id(${uid}_icon), id(c_text_s), 0);
+          } else {
+            snprintf(buf, sizeof(buf), "%d%%", pct);
+            lv_label_set_text(id(${uid}_value), buf);
+            lv_label_set_text(id(${uid}_modal_pct), buf);
+            lv_obj_set_style_text_color(id(${uid}_icon), id(c_yellow), 0);
+          }
+          lv_bar_set_value(id(${uid}_bar), pct, LV_ANIM_OFF);
+          if (!lv_obj_has_state(id(${uid}_slider), LV_STATE_PRESSED)) {
+            lv_slider_set_value(id(${uid}_slider), pct, LV_ANIM_OFF);
+          }
+          bool auto_on = id(${auto_switch_id | default("display_auto")}).state;
+          lv_obj_set_hidden(id(${uid}_auto_badge), !auto_on);
+          lv_obj_set_state(id(${uid}_auto_sw), LV_STATE_CHECKED, auto_on);
+
+light:
+  - id: !extend ${light_id | default("backlight_light")}
+    on_state:
+      - script.execute: ${uid}_sync_ui
+
+switch:
+  - id: !extend ${auto_switch_id | default("display_auto")}
+    on_turn_on:
+      - script.execute: ${uid}_sync_ui
+    on_turn_off:
+      - script.execute: ${uid}_sync_ui
+
+esphome:
+  on_boot:
+    - priority: -200
+      then:
+        - script.execute: ${uid}_sync_ui

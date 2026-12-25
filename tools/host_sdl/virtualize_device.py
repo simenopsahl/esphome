@@ -209,6 +209,8 @@ class VirtualContext:
     has_climate: bool = False
     has_3d_printer: bool = False
     printer_3d_uid: str = "p3d"
+    media_player_tiles: list[dict[str, Any]] = field(default_factory=list)
+    has_mic: bool = False
     has_epaper_daily: bool = False
     has_epaper_ws: bool = False
     has_epaper_info: bool = False
@@ -262,6 +264,19 @@ def inspect_sensor_removals(device_doc: dict[str, Any]) -> bool:
     return False
 
 
+def detect_board_has_mic(merged_subs: dict[str, Any], repo_root: Path) -> bool:
+    """Return True if the board's audio module includes `common_mic.yaml`."""
+    feat_sub = merged_subs.get("feature") if isinstance(merged_subs.get("feature"), dict) else {}
+    audio_sub = feat_sub.get("audio") if isinstance(feat_sub.get("audio"), dict) else {}
+    mod_name = audio_sub.get("hardware_module") or merged_subs.get("feature_audio_module")
+    if not mod_name:
+        return False
+    mod_path = repo_root / "board" / "module" / "audio" / str(mod_name)
+    if not mod_path.is_file():
+        return False
+    return "common_mic.yaml" in mod_path.read_text(encoding="utf-8")
+
+
 def build_virtual_context(
     device_path: Path,
     repo_root: Path,
@@ -291,6 +306,7 @@ def build_virtual_context(
         mode=mode,
         substitutions=merged_subs,
         pressure_removed=inspect_sensor_removals(raw_doc),
+        has_mic=detect_board_has_mic(merged_subs, repo_root),
         orig_model=orig_model,
         orig_location=orig_location,
     )
@@ -338,6 +354,17 @@ def build_virtual_context(
         if norm == "gui/epaper/pages/air_quality/main.yaml":
             ctx.sim_flags.add("epaper_airq")
             extra_pages.append(make_include("gui/epaper/pages/air_quality/page.yaml"))
+            continue
+
+        # Local speaker media_player tile -> swap to pure UI + host-sdl mock hooks.
+        if norm == "gui/tiles/media_player/local.yaml":
+            ui_vars = dict(vars_dict)
+            has_mic_val = str(ui_vars.get("has_mic", "true" if ctx.has_mic else "false")).lower() == "true"
+            ui_vars["has_mic"] = "true" if has_mic_val else "false"
+            uid_val = str(ui_vars.get("uid", "tile_audio"))
+            ui_vars["uid"] = uid_val
+            ctx.media_player_tiles.append({"uid": uid_val, "has_mic": has_mic_val})
+            out_pkgs[key] = make_include("gui/tiles/media_player/ui.yaml", ui_vars)
             continue
 
         out_pkgs[key] = val
@@ -602,6 +629,21 @@ def build_lcd_on_boot(ctx: VirtualContext, live: bool) -> list[dict[str, Any]]:
                 }
             }
         )
+    for mp in ctx.media_player_tiles:
+        uid = mp["uid"]
+        mock_then.extend(
+            [
+                {"script.execute": {"id": f"{uid}_set_ui_volume", "vol": 70, "muted": False}},
+                {"script.execute": {"id": f"{uid}_set_ui_boot_sound", "enabled": True}},
+            ]
+        )
+        if mp["has_mic"]:
+            mock_then.extend(
+                [
+                    {"script.execute": {"id": f"{uid}_set_ui_mic_mute", "muted": False}},
+                    {"script.execute": {"id": f"{uid}_set_ui_sound_level", "enabled": True}},
+                ]
+            )
 
     actions.append({"priority": -200, "then": mock_then})
     return actions
@@ -930,6 +972,40 @@ def generate_host_config(
         "sensor": build_sensor_section(ctx),
         "binary_sensor": build_binary_sensor_section(ctx),
     }
+
+    if ctx.media_player_tiles:
+        mp_scripts: list[dict[str, Any]] = []
+        for mp in ctx.media_player_tiles:
+            uid = mp["uid"]
+            mp_scripts.append(
+                {
+                    "id": Tagged("!extend", f"{uid}_apply_volume"),
+                    "then": [
+                        {
+                            "script.execute": {
+                                "id": f"{uid}_set_ui_volume",
+                                "vol": Tagged("!lambda", "return vol;"),
+                                "muted": False,
+                            }
+                        }
+                    ],
+                }
+            )
+            if mp["has_mic"]:
+                mp_scripts.append(
+                    {
+                        "id": Tagged("!extend", f"{uid}_apply_mic_mute"),
+                        "then": [
+                            {
+                                "script.execute": {
+                                    "id": f"{uid}_set_ui_mic_mute",
+                                    "muted": Tagged("!lambda", "return enabled;"),
+                                }
+                            }
+                        ],
+                    }
+                )
+        out["script"] = mp_scripts
 
     lvgl_cfg: dict[str, Any] = {}
     if debug_outline:
