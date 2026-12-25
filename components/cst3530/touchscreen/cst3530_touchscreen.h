@@ -19,13 +19,15 @@ class CST3530Touchscreen final : public touchscreen::Touchscreen, public i2c::I2
   bool can_proceed() override { return this->setup_complete_ || this->is_failed(); }
 
  protected:
-  bool write_reg32_(uint32_t reg);
+  i2c::ErrorCode write_reg32_(uint32_t reg);
   bool read_reg32_(uint32_t reg, uint8_t *data, size_t len);
+  void start_reset_();
   void continue_setup_();
 
   InternalGPIOPin *interrupt_pin_{nullptr};
   GPIOPin *reset_pin_{nullptr};
   bool setup_complete_{false};
+  uint8_t init_attempt_{0};
 };
 
 }  // namespace esphome::cst3530
