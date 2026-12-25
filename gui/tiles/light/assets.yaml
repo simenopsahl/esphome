@@ -1,0 +1,27 @@
+# Shared image assets for `gui/tiles/light/ui.yaml`.
+# Auto-included once per device when at least one light tile (`local.yaml` or
+# `remote.yaml`) is added. Deduplicated across multiple tiles via
+# `light_assets_loaded`.
+
+substitutions:
+  light_assets_loaded: "true"
+
+image:
+  - platform: file
+    id: light_hue_ring_img
+    file: gui/img/light/hue_ring.png
+    type: RGB565
+    transparency: alpha_channel
+    resize: >-
+      ${ '136x136' if ([screen_width|int, screen_height|int]|min) <= 240 else
+         ('156x156' if ([screen_width|int, screen_height|int]|min) <= 320 else
+         ('220x220' if ([screen_width|int, screen_height|int]|min) <= 480 else '260x260')) }
+  - platform: file
+    id: light_kelvin_ring_img
+    file: gui/img/light/kelvin_ring.png
+    type: RGB565
+    transparency: alpha_channel
+    resize: >-
+      ${ '136x136' if ([screen_width|int, screen_height|int]|min) <= 240 else
+         ('156x156' if ([screen_width|int, screen_height|int]|min) <= 320 else
+         ('220x220' if ([screen_width|int, screen_height|int]|min) <= 480 else '260x260')) }

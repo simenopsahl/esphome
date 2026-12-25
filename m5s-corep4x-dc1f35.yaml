@@ -22,26 +22,18 @@ packages:
     uid: room_temp_value,
     entity_id: sensor.t22_temperature
   }}
-  tile_flip_clock: !include
-    file: gui/tiles/clock/flip_clock.yaml
+  tile_clock: !include
+    file: gui/tiles/clock/time_button.yaml
     vars:
-      uid: flip_clock
+      uid: tile_time
       row: 0
-      col: 0
-      row_span: 1
-      col_span: 2
-      show_date: true
-  tile_imu: !include
-    file: gui/tiles/imu/local.yaml
-    vars:
-      row: 1
       col: 0
   tile_t22_temp_sensor: !include
     file: gui/tiles/sensor/remote.yaml
     vars:
       page_id: page_dashboard
       uid: tile_t22_temp
-      row: 1
+      row: 0
       col: 1
       icon: "\U000F050F"
       title: "T22"
@@ -49,6 +41,27 @@ packages:
       unit: "°C"
       format: "%.1f"
       click_page: page_weather
+  tile_imu: !include
+    file: gui/tiles/imu/local.yaml
+    vars:
+      row: 1
+      col: 0
+#  tile_light: !include
+#    file: gui/tiles/light/local.yaml
+#    vars:
+#      uid: tile_led_light
+#      row: 1
+#      col: 1
+#      light_id: rgb_led_bottom3
+#      title: "LED Lys"
+  tile_light: !include
+    file: gui/tiles/light/remote.yaml
+    vars:
+      uid: tile_light
+      row: 1
+      col: 1
+      light_id: etg2_simen_taklampe
+      title: "Taklampe"
   tile_backlight: !include
     file: gui/tiles/light/backlight.yaml
     vars:

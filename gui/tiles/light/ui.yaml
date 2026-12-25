@@ -1,0 +1,1111 @@
+# Shared LVGL UI for Light Control Tile (Concept 3 — Dual Vertical Sliders + Ring).
+#
+# Renders a Concept A dashboard card (icon, %, title, bottom brightness bar, and
+# top-right live color swatch dot — no accent border) plus a full-screen dimmed
+# `lvgl.top_layer` modal popup that adapts at runtime to detected capabilities:
+#   - Binary-only:     Direct toggle on tile tap (no popup)
+#   - Brightness-only: Horizontal slider + 10 / 25 / 50 / 70 / 100% preset pills
+#   - RGB / CCT / Both: Dual vertical sliders (Brightness + Saturation for RGB)
+#                       paired with Hue / Kelvin color ring and center power orb
+#
+# Included by `local.yaml` and `remote.yaml` (and by `host-sdl` virtualization).
+# Do not include directly unless you extend the `${uid}_*` hook scripts yourself.
+
+packages:
+  light_assets: !include
+    file: assets.yaml
+    condition: ${ 'false' if (light_assets_loaded | default('false')) == 'true' else 'true' }
+
+substitutions:
+  # Responsive sizing tokens scaled from display dimensions (shared across all light tiles)
+  lt_modal_w: >-
+    ${ "94%" if (screen_width|int) <= 240 else
+       ("90%" if (screen_width|int) <= 320 else
+       ("88%" if (screen_width|int) <= 480 else "72%")) }
+  lt_modal_pad: >-
+    ${ 10 if ([screen_width|int, screen_height|int]|min) <= 240 else
+       (14 if ([screen_width|int, screen_height|int]|min) <= 320 else
+       (18 if ([screen_width|int, screen_height|int]|min) <= 480 else 24)) }
+  lt_modal_gap: >-
+    ${ 8 if ([screen_width|int, screen_height|int]|min) <= 240 else
+       (10 if ([screen_width|int, screen_height|int]|min) <= 320 else
+       (14 if ([screen_width|int, screen_height|int]|min) <= 480 else 18)) }
+  lt_ring_sz: >-
+    ${ 136 if ([screen_width|int, screen_height|int]|min) <= 240 else
+       (156 if ([screen_width|int, screen_height|int]|min) <= 320 else
+       (220 if ([screen_width|int, screen_height|int]|min) <= 480 else 260)) }
+  lt_ring_box: >-
+    ${ 144 if ([screen_width|int, screen_height|int]|min) <= 240 else
+       (164 if ([screen_width|int, screen_height|int]|min) <= 320 else
+       (228 if ([screen_width|int, screen_height|int]|min) <= 480 else 268)) }
+  lt_ring_arc_w: >-
+    ${ 18 if ([screen_width|int, screen_height|int]|min) <= 240 else
+       (20 if ([screen_width|int, screen_height|int]|min) <= 320 else
+       (29 if ([screen_width|int, screen_height|int]|min) <= 480 else 34)) }
+  lt_orb_sz: >-
+    ${ 54 if ([screen_width|int, screen_height|int]|min) <= 240 else
+       (62 if ([screen_width|int, screen_height|int]|min) <= 320 else
+       (82 if ([screen_width|int, screen_height|int]|min) <= 480 else 96)) }
+  lt_orb_rad: >-
+    ${ 27 if ([screen_width|int, screen_height|int]|min) <= 240 else
+       (31 if ([screen_width|int, screen_height|int]|min) <= 320 else
+       (41 if ([screen_width|int, screen_height|int]|min) <= 480 else 48)) }
+  lt_vsl_w: >-
+    ${ 20 if ([screen_width|int, screen_height|int]|min) <= 240 else
+       (24 if ([screen_width|int, screen_height|int]|min) <= 320 else
+       (28 if ([screen_width|int, screen_height|int]|min) <= 480 else 34)) }
+  lt_vsl_col_w: >-
+    ${ 34 if ([screen_width|int, screen_height|int]|min) <= 240 else
+       (38 if ([screen_width|int, screen_height|int]|min) <= 320 else
+       (44 if ([screen_width|int, screen_height|int]|min) <= 480 else 54)) }
+  lt_vsl_h: >-
+    ${ 108 if ([screen_width|int, screen_height|int]|min) <= 240 else
+       (126 if ([screen_width|int, screen_height|int]|min) <= 320 else
+       (192 if ([screen_width|int, screen_height|int]|min) <= 480 else 224)) }
+  lt_vsl_wrap_h: >-
+    ${ 148 if ([screen_width|int, screen_height|int]|min) <= 240 else
+       (168 if ([screen_width|int, screen_height|int]|min) <= 320 else
+       (242 if ([screen_width|int, screen_height|int]|min) <= 480 else 278)) }
+  lt_vsl_gap: >-
+    ${ 10 if ([screen_width|int, screen_height|int]|min) <= 240 else
+       (12 if ([screen_width|int, screen_height|int]|min) <= 320 else
+       (18 if ([screen_width|int, screen_height|int]|min) <= 480 else 22)) }
+  lt_close_sz: >-
+    ${ 30 if ([screen_width|int, screen_height|int]|min) <= 240 else
+       (32 if ([screen_width|int, screen_height|int]|min) <= 320 else
+       (36 if ([screen_width|int, screen_height|int]|min) <= 480 else 44)) }
+  lt_close_rad: >-
+    ${ 15 if ([screen_width|int, screen_height|int]|min) <= 240 else
+       (16 if ([screen_width|int, screen_height|int]|min) <= 320 else
+       (18 if ([screen_width|int, screen_height|int]|min) <= 480 else 22)) }
+  lt_footer_btn_h: >-
+    ${ 34 if ([screen_width|int, screen_height|int]|min) <= 240 else
+       (38 if ([screen_width|int, screen_height|int]|min) <= 320 else
+       (44 if ([screen_width|int, screen_height|int]|min) <= 480 else 52)) }
+  lt_footer_btn_w: >-
+    ${ 96 if ([screen_width|int, screen_height|int]|min) <= 240 else
+       (114 if ([screen_width|int, screen_height|int]|min) <= 320 else
+       (136 if ([screen_width|int, screen_height|int]|min) <= 480 else 168)) }
+  lt_bo_slider_h: >-
+    ${ 18 if ([screen_width|int, screen_height|int]|min) <= 240 else
+       (22 if ([screen_width|int, screen_height|int]|min) <= 320 else
+       (26 if ([screen_width|int, screen_height|int]|min) <= 480 else 30)) }
+  lt_bo_preset_h: >-
+    ${ 34 if ([screen_width|int, screen_height|int]|min) <= 240 else
+       (38 if ([screen_width|int, screen_height|int]|min) <= 320 else
+       (42 if ([screen_width|int, screen_height|int]|min) <= 480 else 48)) }
+  lt_tile_pad_x: ${ 8 if ([screen_width|int, screen_height|int]|min) <= 240 else (10 if ([screen_width|int, screen_height|int]|min) <= 320 else 14) }
+  lt_tile_pad_y: ${ 6 if ([screen_width|int, screen_height|int]|min) <= 240 else (8 if ([screen_width|int, screen_height|int]|min) <= 320 else 12) }
+  lt_bar_h: ${ 5 if ([screen_width|int, screen_height|int]|min) <= 240 else (6 if ([screen_width|int, screen_height|int]|min) <= 320 else 8) }
+
+globals:
+  - id: ${uid}_is_on
+    type: bool
+    initial_value: 'false'
+  - id: ${uid}_brightness
+    type: int
+    initial_value: '0'
+  - id: ${uid}_hue
+    type: float
+    initial_value: '0.0'
+  - id: ${uid}_sat
+    type: float
+    initial_value: '100.0'
+  - id: ${uid}_kelvin
+    type: int
+    initial_value: '3000'
+  - id: ${uid}_min_kelvin
+    type: int
+    initial_value: '2000'
+  - id: ${uid}_max_kelvin
+    type: int
+    initial_value: '6500'
+  - id: ${uid}_supports_rgb
+    type: bool
+    initial_value: 'false'
+  - id: ${uid}_supports_ct
+    type: bool
+    initial_value: 'false'
+  - id: ${uid}_supports_brightness
+    type: bool
+    initial_value: 'false'
+  - id: ${uid}_mode_kelvin
+    type: bool
+    initial_value: 'false'
+  - id: ${uid}_active_ct
+    type: bool
+    initial_value: 'false'
+
+lvgl:
+  top_layer:
+    widgets:
+      - obj:
+          id: ${uid}_modal
+          hidden: true
+          width: 100%
+          height: 100%
+          radius: 0
+          border_width: 0
+          bg_color: c_black
+          bg_opa: 65%
+          clickable: true
+          scrollbar_mode: "OFF"
+          on_click:
+            - lvgl.widget.hide: ${uid}_modal
+          widgets:
+            - obj:
+                align: CENTER
+                width: ${lt_modal_w}
+                height: SIZE_CONTENT
+                radius: 22
+                bg_color: c_bg_s
+                border_width: 2
+                border_color: c_dark_gray
+                pad_all: ${lt_modal_pad}
+                clickable: true
+                scrollbar_mode: "OFF"
+                layout:
+                  type: FLEX
+                  flex_flow: COLUMN
+                  flex_align_main: START
+                  flex_align_cross: CENTER
+                  pad_row: ${lt_modal_gap}
+                widgets:
+                  # Header: tinted icon + title | readout + close button
+                  - container:
+                      width: 100%
+                      height: SIZE_CONTENT
+                      scrollbar_mode: "OFF"
+                      layout:
+                        type: FLEX
+                        flex_flow: ROW
+                        flex_align_main: SPACE_BETWEEN
+                        flex_align_cross: CENTER
+                      widgets:
+                        - container:
+                            width: SIZE_CONTENT
+                            height: SIZE_CONTENT
+                            scrollbar_mode: "OFF"
+                            layout:
+                              type: FLEX
+                              flex_flow: ROW
+                              flex_align_cross: CENTER
+                              pad_column: 8
+                            widgets:
+                              - label:
+                                  id: ${uid}_modal_icon
+                                  text: "${icon | default('\U000F0335')}"
+                                  text_font: mdi_md
+                                  text_color: c_text_s
+                              - label:
+                                  text: "${title | default('Lys')}"
+                                  text_font: font_lg
+                                  text_color: c_text_p
+                        - container:
+                            width: SIZE_CONTENT
+                            height: SIZE_CONTENT
+                            scrollbar_mode: "OFF"
+                            layout:
+                              type: FLEX
+                              flex_flow: ROW
+                              flex_align_cross: CENTER
+                              pad_column: 10
+                            widgets:
+                              - label:
+                                  id: ${uid}_modal_readout
+                                  text: "AV"
+                                  text_font: font_md
+                                  text_color: c_text_s
+                              - button:
+                                  width: ${lt_close_sz}
+                                  height: ${lt_close_sz}
+                                  radius: ${lt_close_rad}
+                                  bg_color: c_bg_p
+                                  border_width: 1
+                                  border_color: c_dark_gray
+                                  scrollbar_mode: "OFF"
+                                  on_click:
+                                    - lvgl.widget.hide: ${uid}_modal
+                                  widgets:
+                                    - label:
+                                        align: CENTER
+                                        text: "\U000F0156" # close
+                                        text_font: mdi_sm
+                                        text_color: c_text_s
+
+                  # Body A: Color / CCT picker (Concept 3 — Dual vertical sliders + Ring)
+                  - container:
+                      id: ${uid}_color_body
+                      width: 100%
+                      height: SIZE_CONTENT
+                      scrollbar_mode: "OFF"
+                      layout:
+                        type: FLEX
+                        flex_flow: ROW
+                        flex_align_main: SPACE_EVENLY
+                        flex_align_cross: CENTER
+                      widgets:
+                        - container:
+                            id: ${uid}_sliders_wrap
+                            width: SIZE_CONTENT
+                            height: SIZE_CONTENT
+                            pad_left: 6
+                            pad_right: 6
+                            pad_top: 4
+                            pad_bottom: 4
+                            scrollbar_mode: "OFF"
+                            layout:
+                              type: FLEX
+                              flex_flow: ROW
+                              flex_align_cross: CENTER
+                              pad_column: ${lt_vsl_gap}
+                            widgets:
+                              # Brightness vertical slider
+                              - container:
+                                  id: ${uid}_col_bright
+                                  width: ${lt_vsl_col_w}
+                                  height: ${lt_vsl_wrap_h}
+                                  pad_top: 10
+                                  pad_bottom: 4
+                                  scrollbar_mode: "OFF"
+                                  layout:
+                                    type: FLEX
+                                    flex_flow: COLUMN
+                                    flex_align_main: SPACE_BETWEEN
+                                    flex_align_cross: CENTER
+                                    flex_align_track: CENTER
+                                  widgets:
+                                    - slider:
+                                        id: ${uid}_sl_bright
+                                        width: ${lt_vsl_w}
+                                        height: ${lt_vsl_h}
+                                        min_value: 0
+                                        max_value: 100
+                                        value: 0
+                                        bg_color: c_bg_p
+                                        bg_opa: COVER
+                                        indicator:
+                                          bg_color: c_yellow
+                                        knob:
+                                          bg_color: c_text_p
+                                          border_color: c_yellow
+                                          border_width: 2
+                                          pad_all: 4
+                                        on_value:
+                                          - lambda: |-
+                                              id(${uid}_brightness) = (int) roundf(x);
+                                          - script.execute: ${uid}_preview_color
+                                        on_release:
+                                          - script.execute:
+                                              id: ${uid}_apply_brightness
+                                              pct: !lambda 'return (int) lv_slider_get_value(id(${uid}_sl_bright));'
+                                    - label:
+                                        text: "\U000F00DF" # brightness-6
+                                        text_font: mdi_sm
+                                        text_color: c_yellow
+
+                              # Saturation vertical slider (RGB mode only)
+                              - container:
+                                  id: ${uid}_col_sat
+                                  width: ${lt_vsl_col_w}
+                                  height: ${lt_vsl_wrap_h}
+                                  pad_top: 10
+                                  pad_bottom: 4
+                                  scrollbar_mode: "OFF"
+                                  layout:
+                                    type: FLEX
+                                    flex_flow: COLUMN
+                                    flex_align_main: SPACE_BETWEEN
+                                    flex_align_cross: CENTER
+                                    flex_align_track: CENTER
+                                  widgets:
+                                    - slider:
+                                        id: ${uid}_sl_sat
+                                        width: ${lt_vsl_w}
+                                        height: ${lt_vsl_h}
+                                        min_value: 0
+                                        max_value: 100
+                                        value: 100
+                                        bg_color: c_bg_p
+                                        bg_opa: COVER
+                                        indicator:
+                                          bg_color: c_blue
+                                        knob:
+                                          bg_color: c_text_p
+                                          border_color: c_blue
+                                          border_width: 2
+                                          pad_all: 4
+                                        on_value:
+                                          - lambda: |-
+                                              id(${uid}_sat) = (float) x;
+                                          - script.execute: ${uid}_preview_color
+                                        on_release:
+                                          - script.execute:
+                                              id: ${uid}_apply_hs
+                                              hue: !lambda 'return id(${uid}_hue);'
+                                              sat: !lambda 'return id(${uid}_sat);'
+                                    - label:
+                                        text: "\U000F058E" # water-percent
+                                        text_font: mdi_sm
+                                        text_color: c_blue
+
+                        # Hue / Kelvin ring + centered glowing power orb
+                        - obj:
+                            width: ${lt_ring_box}
+                            height: ${lt_ring_box}
+                            bg_opa: TRANSP
+                            border_width: 0
+                            pad_all: 0
+                            scrollbar_mode: "OFF"
+                            widgets:
+                              - image:
+                                  id: ${uid}_img_hue
+                                  align: CENTER
+                                  src: light_hue_ring_img
+                              - arc:
+                                  id: ${uid}_arc_hue
+                                  align: CENTER
+                                  width: ${lt_ring_sz}
+                                  height: ${lt_ring_sz}
+                                  pad_all: 0
+                                  adjustable: true
+                                  adv_hittest: true
+                                  min_value: 0
+                                  max_value: 360
+                                  value: 0
+                                  start_angle: 0
+                                  end_angle: 360
+                                  rotation: 270
+                                  arc_width: ${lt_ring_arc_w}
+                                  arc_opa: TRANSP
+                                  indicator:
+                                    arc_opa: TRANSP
+                                    arc_width: ${lt_ring_arc_w}
+                                  knob:
+                                    bg_opa: TRANSP
+                                    border_width: 4
+                                    border_color: 0xFFFFFF
+                                    pad_all: 2
+                                    shadow_width: 6
+                                    shadow_color: 0x000000
+                                    shadow_opa: 50%
+                                  on_value:
+                                    - lambda: |-
+                                        id(${uid}_hue) = (float) x;
+                                    - script.execute: ${uid}_preview_color
+                                  on_release:
+                                    - script.execute:
+                                        id: ${uid}_apply_hs
+                                        hue: !lambda 'return id(${uid}_hue);'
+                                        sat: !lambda 'return id(${uid}_sat);'
+
+                              - image:
+                                  id: ${uid}_img_kelvin
+                                  hidden: true
+                                  align: CENTER
+                                  src: light_kelvin_ring_img
+                              - arc:
+                                  id: ${uid}_arc_kelvin
+                                  hidden: true
+                                  align: CENTER
+                                  width: ${lt_ring_sz}
+                                  height: ${lt_ring_sz}
+                                  pad_all: 0
+                                  adjustable: true
+                                  adv_hittest: true
+                                  min_value: 2000
+                                  max_value: 6500
+                                  value: 3000
+                                  start_angle: 0
+                                  end_angle: 360
+                                  rotation: 270
+                                  arc_width: ${lt_ring_arc_w}
+                                  arc_opa: TRANSP
+                                  indicator:
+                                    arc_opa: TRANSP
+                                    arc_width: ${lt_ring_arc_w}
+                                  knob:
+                                    bg_opa: TRANSP
+                                    border_width: 4
+                                    border_color: 0xFFFFFF
+                                    pad_all: 2
+                                    shadow_width: 6
+                                    shadow_color: 0x000000
+                                    shadow_opa: 50%
+                                  on_value:
+                                    - lambda: |-
+                                        id(${uid}_kelvin) = (int) roundf(x);
+                                    - script.execute: ${uid}_preview_color
+                                  on_release:
+                                    - script.execute:
+                                        id: ${uid}_apply_kelvin
+                                        kelvin: !lambda 'return id(${uid}_kelvin);'
+
+                              - button:
+                                  id: ${uid}_orb_btn
+                                  align: CENTER
+                                  width: ${lt_orb_sz}
+                                  height: ${lt_orb_sz}
+                                  radius: ${lt_orb_rad}
+                                  bg_color: c_bg_p
+                                  border_width: 3
+                                  border_color: c_dark_gray
+                                  shadow_color: c_yellow
+                                  shadow_width: 0
+                                  shadow_spread: 2
+                                  shadow_opa: 80%
+                                  scrollbar_mode: "OFF"
+                                  on_click:
+                                    - script.execute: ${uid}_apply_toggle
+                                  widgets:
+                                    - label:
+                                        id: ${uid}_orb_icon
+                                        align: CENTER
+                                        text: "\U000F0335" # lightbulb
+                                        text_font: mdi_lg
+                                        text_color: c_text_s
+
+                  # Body B: Brightness-only view (slider + 10 / 25 / 50 / 70 / 100% presets)
+                  - container:
+                      id: ${uid}_bright_only_body
+                      hidden: true
+                      width: 100%
+                      height: SIZE_CONTENT
+                      scrollbar_mode: "OFF"
+                      layout:
+                        type: FLEX
+                        flex_flow: COLUMN
+                        flex_align_main: CENTER
+                        flex_align_cross: CENTER
+                        pad_row: ${lt_modal_gap}
+                      widgets:
+                        - label:
+                            id: ${uid}_bo_pct
+                            text: "AV"
+                            text_font: font_xxl
+                            text_color: c_yellow
+                        - container:
+                            width: 100%
+                            height: SIZE_CONTENT
+                            pad_top: 6
+                            pad_bottom: 6
+                            scrollbar_mode: "OFF"
+                            layout:
+                              type: FLEX
+                              flex_flow: ROW
+                              flex_align_cross: CENTER
+                              pad_column: 10
+                            widgets:
+                              - label:
+                                  text: "\U000F00DD" # brightness-4
+                                  text_font: mdi_sm
+                                  text_color: c_text_s
+                              - slider:
+                                  id: ${uid}_bo_slider
+                                  flex_grow: 1
+                                  height: ${lt_bo_slider_h}
+                                  min_value: 0
+                                  max_value: 100
+                                  value: 0
+                                  bg_color: c_bg_p
+                                  bg_opa: COVER
+                                  indicator:
+                                    bg_color: c_yellow
+                                  knob:
+                                    bg_color: c_text_p
+                                    border_color: c_yellow
+                                    border_width: 3
+                                    pad_all: 4
+                                  on_value:
+                                    - lambda: |-
+                                        id(${uid}_brightness) = (int) roundf(x);
+                                    - script.execute: ${uid}_preview_color
+                                  on_release:
+                                    - script.execute:
+                                        id: ${uid}_apply_brightness
+                                        pct: !lambda 'return (int) lv_slider_get_value(id(${uid}_bo_slider));'
+                              - label:
+                                  text: "\U000F00E0" # brightness-7
+                                  text_font: mdi_md
+                                  text_color: c_yellow
+                        - container:
+                            width: 100%
+                            height: SIZE_CONTENT
+                            scrollbar_mode: "OFF"
+                            layout:
+                              type: FLEX
+                              flex_flow: ROW
+                              flex_align_main: SPACE_BETWEEN
+                              flex_align_cross: CENTER
+                              pad_column: 6
+                            widgets:
+                              - button:
+                                  id: ${uid}_bo_p10
+                                  flex_grow: 1
+                                  height: ${lt_bo_preset_h}
+                                  radius: 12
+                                  bg_color: c_bg_p
+                                  border_width: 1
+                                  border_color: c_dark_gray
+                                  scrollbar_mode: "OFF"
+                                  on_click:
+                                    - script.execute:
+                                        id: ${uid}_apply_brightness
+                                        pct: 10
+                                  widgets:
+                                    - label:
+                                        id: ${uid}_bo_p10_lbl
+                                        align: CENTER
+                                        text: "10%"
+                                        text_font: font_sm
+                                        text_color: c_text_p
+                              - button:
+                                  id: ${uid}_bo_p25
+                                  flex_grow: 1
+                                  height: ${lt_bo_preset_h}
+                                  radius: 12
+                                  bg_color: c_bg_p
+                                  border_width: 1
+                                  border_color: c_dark_gray
+                                  scrollbar_mode: "OFF"
+                                  on_click:
+                                    - script.execute:
+                                        id: ${uid}_apply_brightness
+                                        pct: 25
+                                  widgets:
+                                    - label:
+                                        id: ${uid}_bo_p25_lbl
+                                        align: CENTER
+                                        text: "25%"
+                                        text_font: font_sm
+                                        text_color: c_text_p
+                              - button:
+                                  id: ${uid}_bo_p50
+                                  flex_grow: 1
+                                  height: ${lt_bo_preset_h}
+                                  radius: 12
+                                  bg_color: c_bg_p
+                                  border_width: 1
+                                  border_color: c_dark_gray
+                                  scrollbar_mode: "OFF"
+                                  on_click:
+                                    - script.execute:
+                                        id: ${uid}_apply_brightness
+                                        pct: 50
+                                  widgets:
+                                    - label:
+                                        id: ${uid}_bo_p50_lbl
+                                        align: CENTER
+                                        text: "50%"
+                                        text_font: font_sm
+                                        text_color: c_text_p
+                              - button:
+                                  id: ${uid}_bo_p70
+                                  flex_grow: 1
+                                  height: ${lt_bo_preset_h}
+                                  radius: 12
+                                  bg_color: c_bg_p
+                                  border_width: 1
+                                  border_color: c_dark_gray
+                                  scrollbar_mode: "OFF"
+                                  on_click:
+                                    - script.execute:
+                                        id: ${uid}_apply_brightness
+                                        pct: 70
+                                  widgets:
+                                    - label:
+                                        id: ${uid}_bo_p70_lbl
+                                        align: CENTER
+                                        text: "70%"
+                                        text_font: font_sm
+                                        text_color: c_text_p
+                              - button:
+                                  id: ${uid}_bo_p100
+                                  flex_grow: 1
+                                  height: ${lt_bo_preset_h}
+                                  radius: 12
+                                  bg_color: c_bg_p
+                                  border_width: 1
+                                  border_color: c_dark_gray
+                                  scrollbar_mode: "OFF"
+                                  on_click:
+                                    - script.execute:
+                                        id: ${uid}_apply_brightness
+                                        pct: 100
+                                  widgets:
+                                    - label:
+                                        id: ${uid}_bo_p100_lbl
+                                        align: CENTER
+                                        text: "100%"
+                                        text_font: font_sm
+                                        text_color: c_text_p
+
+                  # Footer row: RGB/CCT mode toggle (left) + status/power pill (right)
+                  - container:
+                      width: 100%
+                      height: SIZE_CONTENT
+                      scrollbar_mode: "OFF"
+                      layout:
+                        type: FLEX
+                        flex_flow: ROW
+                        flex_align_main: SPACE_BETWEEN
+                        flex_align_cross: CENTER
+                      widgets:
+                        - button:
+                            id: ${uid}_btn_mode_toggle
+                            hidden: true
+                            width: ${lt_footer_btn_w}
+                            height: ${lt_footer_btn_h}
+                            radius: 14
+                            bg_color: c_bg_p
+                            border_width: 1
+                            border_color: c_yellow
+                            scrollbar_mode: "OFF"
+                            on_click:
+                              - script.execute: ${uid}_toggle_mode
+                            widgets:
+                              - container:
+                                  align: CENTER
+                                  width: SIZE_CONTENT
+                                  height: SIZE_CONTENT
+                                  scrollbar_mode: "OFF"
+                                  layout:
+                                    type: FLEX
+                                    flex_flow: ROW
+                                    flex_align_cross: CENTER
+                                    pad_column: 6
+                                  widgets:
+                                    - label:
+                                        id: ${uid}_mode_toggle_icon
+                                        text: "\U000F0599" # weather-sunny
+                                        text_font: mdi_sm
+                                        text_color: c_yellow
+                                    - label:
+                                        id: ${uid}_mode_toggle_lbl
+                                        text: "Hvitt"
+                                        text_font: font_md
+                                        text_color: c_text_p
+                        - button:
+                            id: ${uid}_btn_power
+                            width: ${lt_footer_btn_w}
+                            height: ${lt_footer_btn_h}
+                            radius: 14
+                            bg_color: c_bg_p
+                            border_width: 1
+                            border_color: c_dark_gray
+                            scrollbar_mode: "OFF"
+                            on_click:
+                              - script.execute: ${uid}_apply_toggle
+                            widgets:
+                              - label:
+                                  id: ${uid}_power_lbl
+                                  align: CENTER
+                                  text: "AV"
+                                  text_font: font_sm
+                                  text_color: c_text_s
+
+  pages:
+    - id: !extend ${page_id | default("page_dashboard")}
+      widgets:
+        - button:
+            id: ${uid}_btn
+            radius: 16
+            bg_color: c_bg_s
+            border_width: 1
+            border_color: c_bg_p
+            grid_cell_row_pos: ${row}
+            grid_cell_column_pos: ${col}
+            grid_cell_row_span: ${row_span | default(1)}
+            grid_cell_column_span: ${col_span | default(1)}
+            grid_cell_x_align: STRETCH
+            grid_cell_y_align: STRETCH
+            pad_left: ${lt_tile_pad_x}
+            pad_right: ${lt_tile_pad_x}
+            pad_top: ${lt_tile_pad_y}
+            pad_bottom: ${lt_tile_pad_y}
+            scrollbar_mode: "OFF"
+            on_click:
+              - script.execute: ${uid}_on_tile_click
+            widgets:
+              # Top-right live color swatch dot (visible when on and RGB/CCT supported)
+              - obj:
+                  id: ${uid}_swatch
+                  hidden: true
+                  align: TOP_RIGHT
+                  width: 24
+                  height: 24
+                  radius: 12
+                  bg_color: c_yellow
+                  border_width: 2
+                  border_color: c_text_p
+                  pad_all: 0
+                  scrollable: false
+                  scrollbar_mode: "OFF"
+              # Center icon + value + title
+              - container:
+                  align: CENTER
+                  y: -4
+                  width: 100%
+                  height: SIZE_CONTENT
+                  scrollbar_mode: "OFF"
+                  layout:
+                    type: FLEX
+                    flex_flow: COLUMN
+                    flex_align_main: CENTER
+                    flex_align_cross: CENTER
+                    pad_row: 2
+                  widgets:
+                    - container:
+                        width: SIZE_CONTENT
+                        height: SIZE_CONTENT
+                        scrollbar_mode: "OFF"
+                        layout:
+                          type: FLEX
+                          flex_flow: ROW
+                          flex_align_main: CENTER
+                          flex_align_cross: CENTER
+                          pad_column: 6
+                        widgets:
+                          - label:
+                              id: ${uid}_icon
+                              text: "${icon | default('\U000F0335')}"
+                              text_font: mdi_lg
+                              text_color: c_text_s
+                          - label:
+                              id: ${uid}_value
+                              text: "AV"
+                              text_font: font_xl
+                              text_color: c_text_p
+                    - label:
+                        id: ${uid}_title
+                        text: "${title | default('Lys')}"
+                        text_font: font_sm
+                        text_color: c_text_s
+                        text_align: CENTER
+                        width: 100%
+                        long_mode: DOT
+              # Bottom brightness bar (hidden on binary-only lights)
+              - bar:
+                  id: ${uid}_bar
+                  align: BOTTOM_MID
+                  width: 100%
+                  height: ${lt_bar_h}
+                  radius: 4
+                  min_value: 0
+                  max_value: 100
+                  value: 0
+                  bg_color: c_bg_p
+                  indicator:
+                    bg_color: c_yellow
+                    radius: 4
+
+script:
+  - id: ${uid}_on_tile_click
+    mode: single
+    then:
+      - script.execute: ${uid}_refresh_ui
+      - lambda: |-
+          const std::string picker_mode = "${color_picker_mode | default('both')}";
+          bool allow_rgb = id(${uid}_supports_rgb) && (picker_mode != "kelvin");
+          bool allow_ct  = id(${uid}_supports_ct)  && (picker_mode != "rgb");
+          bool is_binary_only = !id(${uid}_supports_brightness) && !allow_rgb && !allow_ct;
+          if (is_binary_only) {
+            id(${uid}_apply_toggle)->execute();
+          } else {
+            id(${uid}_open_modal)->execute();
+          }
+
+  - id: ${uid}_open_modal
+    mode: restart
+    then:
+      - lambda: |-
+          const std::string picker_mode = "${color_picker_mode | default('both')}";
+          bool allow_rgb = id(${uid}_supports_rgb) && (picker_mode != "kelvin");
+          bool allow_ct  = id(${uid}_supports_ct)  && (picker_mode != "rgb");
+          if (picker_mode == "rgb" && allow_rgb) {
+            id(${uid}_mode_kelvin) = false;
+          } else if (picker_mode == "kelvin" && allow_ct) {
+            id(${uid}_mode_kelvin) = true;
+          } else if (allow_ct && !allow_rgb) {
+            id(${uid}_mode_kelvin) = true;
+          } else if (allow_rgb && !allow_ct) {
+            id(${uid}_mode_kelvin) = false;
+          } else {
+            id(${uid}_mode_kelvin) = id(${uid}_active_ct);
+          }
+      - script.execute: ${uid}_sync_ui
+      - lvgl.widget.show: ${uid}_modal
+
+  - id: ${uid}_toggle_mode
+    mode: single
+    then:
+      - lambda: |-
+          const std::string picker_mode = "${color_picker_mode | default('both')}";
+          bool allow_rgb = id(${uid}_supports_rgb) && (picker_mode != "kelvin");
+          bool allow_ct  = id(${uid}_supports_ct)  && (picker_mode != "rgb");
+          if (picker_mode == "both" && allow_rgb && allow_ct) {
+            id(${uid}_mode_kelvin) = !id(${uid}_mode_kelvin);
+          }
+      - script.execute: ${uid}_sync_ui
+
+  # Lightweight drag-preview update (no backend traffic)
+  - id: ${uid}_preview_color
+    mode: restart
+    then:
+      - lambda: |-
+          auto kelvin_to_lv = [](int kelvin) -> lv_color_t {
+            float t = std::max(1000, std::min(40000, kelvin)) / 100.0f;
+            float r, g, b;
+            if (t <= 66.0f) {
+              r = 255.0f;
+              g = 99.4708025861f * logf(t) - 161.1195681661f;
+              b = (t <= 19.0f) ? 0.0f : 138.5177312231f * logf(t - 10.0f) - 305.0447927307f;
+            } else {
+              r = 329.698727446f * powf(t - 60.0f, -0.1332047592f);
+              g = 288.1221695283f * powf(t - 60.0f, -0.0755148492f);
+              b = 255.0f;
+            }
+            auto cl = [](float v) -> uint8_t { return (uint8_t) (v < 0 ? 0 : (v > 255 ? 255 : v)); };
+            return lv_color_make(cl(r), cl(g), cl(b));
+          };
+
+          const std::string picker_mode = "${color_picker_mode | default('both')}";
+          bool allow_rgb = id(${uid}_supports_rgb) && (picker_mode != "kelvin");
+          bool allow_ct  = id(${uid}_supports_ct)  && (picker_mode != "rgb");
+          bool has_color = allow_rgb || allow_ct;
+          bool is_on = id(${uid}_is_on);
+          int pct = std::max(0, std::min(100, id(${uid}_brightness)));
+
+          lv_color_t accent = id(c_yellow);
+          char readout[32];
+          if (has_color) {
+            if (id(${uid}_mode_kelvin) && allow_ct) {
+              accent = kelvin_to_lv(id(${uid}_kelvin));
+              snprintf(readout, sizeof(readout), "%dK", id(${uid}_kelvin));
+            } else {
+              int h = (int) roundf(id(${uid}_hue));
+              int s = (int) roundf(id(${uid}_sat));
+              accent = lv_color_hsv_to_rgb((uint16_t) (h % 360), (uint8_t) std::max(0, std::min(100, s)), 100);
+              snprintf(readout, sizeof(readout), "H:%d°  S:%d%%", h, s);
+            }
+          } else {
+            if (is_on && pct > 0) snprintf(readout, sizeof(readout), "%d%%", pct);
+            else snprintf(readout, sizeof(readout), "%s", is_on ? "PÅ" : "AV");
+          }
+
+          lv_label_set_text(id(${uid}_modal_readout), readout);
+          lv_obj_set_style_text_color(id(${uid}_modal_readout), is_on ? accent : id(c_text_s), 0);
+          lv_obj_set_style_text_color(id(${uid}_modal_icon), is_on ? accent : id(c_text_s), 0);
+
+          if (!has_color) {
+            char bbuf[16];
+            if (pct > 0) snprintf(bbuf, sizeof(bbuf), "%d%%", pct);
+            else snprintf(bbuf, sizeof(bbuf), "AV");
+            lv_label_set_text(id(${uid}_bo_pct), bbuf);
+            lv_obj_set_style_text_color(id(${uid}_bo_pct), (is_on && pct > 0) ? id(c_yellow) : id(c_text_s), 0);
+          }
+
+          lv_obj_set_style_border_color(id(${uid}_orb_btn), is_on ? accent : id(c_dark_gray), 0);
+          lv_obj_set_style_shadow_color(id(${uid}_orb_btn), accent, 0);
+          lv_obj_set_style_shadow_width(id(${uid}_orb_btn), is_on ? (10 + (pct * 18) / 100) : 0, 0);
+          lv_obj_set_style_text_color(id(${uid}_orb_icon), is_on ? accent : id(c_text_s), 0);
+
+          char pbuf[24];
+          if (!is_on) {
+            snprintf(pbuf, sizeof(pbuf), "AV");
+          } else if (id(${uid}_mode_kelvin) && allow_ct) {
+            snprintf(pbuf, sizeof(pbuf), "%d%% - %dK", pct, id(${uid}_kelvin));
+          } else {
+            snprintf(pbuf, sizeof(pbuf), "%d%% - PÅ", pct);
+          }
+          lv_label_set_text(id(${uid}_power_lbl), pbuf);
+
+  - id: ${uid}_sync_ui
+    mode: restart
+    then:
+      - lambda: |-
+          auto kelvin_to_lv = [](int kelvin) -> lv_color_t {
+            float t = std::max(1000, std::min(40000, kelvin)) / 100.0f;
+            float r, g, b;
+            if (t <= 66.0f) {
+              r = 255.0f;
+              g = 99.4708025861f * logf(t) - 161.1195681661f;
+              b = (t <= 19.0f) ? 0.0f : 138.5177312231f * logf(t - 10.0f) - 305.0447927307f;
+            } else {
+              r = 329.698727446f * powf(t - 60.0f, -0.1332047592f);
+              g = 288.1221695283f * powf(t - 60.0f, -0.0755148492f);
+              b = 255.0f;
+            }
+            auto cl = [](float v) -> uint8_t { return (uint8_t) (v < 0 ? 0 : (v > 255 ? 255 : v)); };
+            return lv_color_make(cl(r), cl(g), cl(b));
+          };
+
+          const std::string picker_mode = "${color_picker_mode | default('both')}";
+          bool allow_rgb = id(${uid}_supports_rgb) && (picker_mode != "kelvin");
+          bool allow_ct  = id(${uid}_supports_ct)  && (picker_mode != "rgb");
+          bool has_color = allow_rgb || allow_ct;
+          bool is_binary_only = !id(${uid}_supports_brightness) && !has_color;
+          bool can_toggle_mode = (picker_mode == "both") && allow_rgb && allow_ct;
+
+          // Keep ${uid}_mode_kelvin valid for current allowed modes
+          if (!allow_rgb && allow_ct) id(${uid}_mode_kelvin) = true;
+          else if (allow_rgb && !allow_ct) id(${uid}_mode_kelvin) = false;
+          bool show_ct = has_color && id(${uid}_mode_kelvin);
+
+          bool is_on = id(${uid}_is_on);
+          int pct = std::max(0, std::min(100, id(${uid}_brightness)));
+
+          // Determine live tile tint color (based on active light color mode)
+          bool tile_use_ct = allow_ct && (!allow_rgb || id(${uid}_active_ct));
+          lv_color_t tile_accent = id(c_yellow);
+          if (has_color) {
+            if (tile_use_ct) {
+              tile_accent = kelvin_to_lv(id(${uid}_kelvin));
+            } else {
+              tile_accent = lv_color_hsv_to_rgb(
+                (uint16_t) (((int) roundf(id(${uid}_hue))) % 360),
+                (uint8_t) std::max(0, std::min(100, (int) roundf(id(${uid}_sat)))),
+                100);
+            }
+          }
+
+          // Update dashboard tile
+          const char *custom_icon = "${icon | default('\U000F0335')}";
+          bool is_default_bulb = (strcmp(custom_icon, "\U000F0335") == 0);
+          if (is_default_bulb) {
+            lv_label_set_text(id(${uid}_icon), is_on ? "\U000F06E8" : "\U000F0335");
+          }
+          lv_obj_set_style_text_color(id(${uid}_icon), is_on ? tile_accent : id(c_text_s), 0);
+
+          char vbuf[16];
+          if (!is_on) {
+            snprintf(vbuf, sizeof(vbuf), "AV");
+          } else if (id(${uid}_supports_brightness) && pct > 0) {
+            snprintf(vbuf, sizeof(vbuf), "%d%%", pct);
+          } else {
+            snprintf(vbuf, sizeof(vbuf), "PÅ");
+          }
+          lv_label_set_text(id(${uid}_value), vbuf);
+
+          // Brightness bar & swatch badge
+          lv_obj_set_hidden(id(${uid}_bar), is_binary_only);
+          lv_bar_set_value(id(${uid}_bar), is_on ? pct : 0, LV_ANIM_OFF);
+          lv_obj_set_style_bg_color(id(${uid}_bar), is_on ? tile_accent : id(c_yellow), LV_PART_INDICATOR);
+
+          bool show_swatch = is_on && has_color;
+          lv_obj_set_hidden(id(${uid}_swatch), !show_swatch);
+          if (show_swatch) {
+            lv_obj_set_style_bg_color(id(${uid}_swatch), tile_accent, 0);
+          }
+
+          // Toggle modal bodies & controls based on capabilities
+          lv_obj_set_hidden(id(${uid}_color_body), !has_color);
+          lv_obj_set_hidden(id(${uid}_bright_only_body), has_color || is_binary_only);
+          lv_obj_set_hidden(id(${uid}_btn_mode_toggle), !can_toggle_mode);
+
+          lv_obj_set_hidden(id(${uid}_col_sat), show_ct);
+          lv_obj_set_hidden(id(${uid}_img_hue), show_ct);
+          lv_obj_set_hidden(id(${uid}_arc_hue), show_ct);
+          lv_obj_set_hidden(id(${uid}_img_kelvin), !show_ct);
+          lv_obj_set_hidden(id(${uid}_arc_kelvin), !show_ct);
+
+          // Update Kelvin arc range
+          int min_k = id(${uid}_min_kelvin);
+          int max_k = id(${uid}_max_kelvin);
+          if (min_k > 0 && max_k > min_k) {
+            lv_arc_set_range(id(${uid}_arc_kelvin), min_k, max_k);
+          }
+
+          // Sync slider / arc positions (skip while actively dragging)
+          if (!lv_obj_has_state(id(${uid}_sl_bright), LV_STATE_PRESSED)) {
+            lv_slider_set_value(id(${uid}_sl_bright), is_on ? pct : 0, LV_ANIM_OFF);
+          }
+          if (!lv_obj_has_state(id(${uid}_bo_slider), LV_STATE_PRESSED)) {
+            lv_slider_set_value(id(${uid}_bo_slider), is_on ? pct : 0, LV_ANIM_OFF);
+          }
+          if (!lv_obj_has_state(id(${uid}_sl_sat), LV_STATE_PRESSED)) {
+            lv_slider_set_value(id(${uid}_sl_sat), (int) roundf(id(${uid}_sat)), LV_ANIM_OFF);
+          }
+          if (!lv_obj_has_state(id(${uid}_arc_hue), LV_STATE_PRESSED)) {
+            lv_arc_set_value(id(${uid}_arc_hue), (int) roundf(id(${uid}_hue)));
+          }
+          if (!lv_obj_has_state(id(${uid}_arc_kelvin), LV_STATE_PRESSED)) {
+            int k = std::max(min_k, std::min(max_k, id(${uid}_kelvin)));
+            lv_arc_set_value(id(${uid}_arc_kelvin), k);
+          }
+
+          // Highlight active brightness preset pill (10 / 25 / 50 / 70 / 100%)
+          if (!has_color && !is_binary_only) {
+            auto style_preset = [&](lv_obj_t *btn, lv_obj_t *lbl, int target) {
+              bool active = is_on && abs(pct - target) <= 3;
+              lv_obj_set_style_bg_color(btn, active ? id(c_yellow) : id(c_bg_p), 0);
+              lv_obj_set_style_border_width(btn, active ? 0 : 1, 0);
+              lv_obj_set_style_text_color(lbl, active ? id(c_bg_p) : id(c_text_p), 0);
+            };
+            style_preset(id(${uid}_bo_p10), id(${uid}_bo_p10_lbl), 10);
+            style_preset(id(${uid}_bo_p25), id(${uid}_bo_p25_lbl), 25);
+            style_preset(id(${uid}_bo_p50), id(${uid}_bo_p50_lbl), 50);
+            style_preset(id(${uid}_bo_p70), id(${uid}_bo_p70_lbl), 70);
+            style_preset(id(${uid}_bo_p100), id(${uid}_bo_p100_lbl), 100);
+          }
+
+          // Update mode toggle button appearance
+          if (can_toggle_mode) {
+            if (show_ct) {
+              lv_label_set_text(id(${uid}_mode_toggle_icon), "\U000F0335"); // lightbulb
+              lv_obj_set_style_text_color(id(${uid}_mode_toggle_icon), id(c_blue), 0);
+              lv_label_set_text(id(${uid}_mode_toggle_lbl), "Farge");
+              lv_obj_set_style_border_color(id(${uid}_btn_mode_toggle), id(c_blue), 0);
+            } else {
+              lv_label_set_text(id(${uid}_mode_toggle_icon), "\U000F0599"); // weather-sunny
+              lv_obj_set_style_text_color(id(${uid}_mode_toggle_icon), id(c_yellow), 0);
+              lv_label_set_text(id(${uid}_mode_toggle_lbl), "Hvitt");
+              lv_obj_set_style_border_color(id(${uid}_btn_mode_toggle), id(c_yellow), 0);
+            }
+          }
+
+          // Update power button border & text color
+          lv_obj_set_style_border_color(id(${uid}_btn_power), is_on ? id(c_green) : id(c_dark_gray), 0);
+          lv_obj_set_style_text_color(id(${uid}_power_lbl), is_on ? id(c_green) : id(c_text_s), 0);
+
+          // Update orb icon glyph
+          lv_label_set_text(id(${uid}_orb_icon), is_on ? "\U000F06E8" : "\U000F0335");
+          if (is_default_bulb) {
+            lv_label_set_text(id(${uid}_modal_icon), is_on ? "\U000F06E8" : "\U000F0335");
+          }
+      - script.execute: ${uid}_preview_color
+
+  # Backend extension hooks (implemented by local.yaml / remote.yaml / host-sdl mocks)
+  - id: ${uid}_refresh_ui
+    mode: restart
+    then:
+      - lambda: |-
+          // Extended by backend package
+  - id: ${uid}_apply_toggle
+    mode: single
+    then:
+      - lambda: |-
+          // Extended by backend package
+  - id: ${uid}_apply_brightness
+    parameters:
+      pct: int
+    mode: single
+    then:
+      - lambda: |-
+          (void) pct;
+  - id: ${uid}_apply_hs
+    parameters:
+      hue: float
+      sat: float
+    mode: single
+    then:
+      - lambda: |-
+          (void) hue;
+          (void) sat;
+  - id: ${uid}_apply_kelvin
+    parameters:
+      kelvin: int
+    mode: single
+    then:
+      - lambda: |-
+          (void) kelvin;

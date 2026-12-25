@@ -1,137 +1,256 @@
-# Modular Remote Light Tile (Home Assistant Light Entity)
+# Remote Home Assistant Light Tile with Concept 3 RGB / CCT / Brightness Popup.
 #
-# Interactive touch tile that controls and displays the state + brightness (%)
-# of a Home Assistant `light.*` entity.
-# - Short click: toggles the Home Assistant light (`light.toggle`).
-# - Can be extended later to open a dedicated `page_light` popup/page on long press.
+# Binds `gui/tiles/light/ui.yaml` to a Home Assistant `light.*` entity.
+# Capabilities (binary-only, brightness-only, RGB, CCT, RGB+CCT) are detected
+# automatically at runtime from `supported_color_modes`.
+#
+# Accepts either `entity_id: light.foo` OR `light_id: foo` (auto-prefixed with `light.`).
 #
 # Usage via packages:
-#   my_light_tile: !include
+#   tile_light: !include
 #     file: gui/tiles/light/remote.yaml
 #     vars:
-#       page_id: page_dashboard
-#       uid: tile_stue_lys
-#       row: 0
-#       col: 0
-#       icon: "\U000F0335" # lightbulb
-#       title: "Stue"
-#       entity_id: light.stue_tak
+#       uid: tile_light
+#       row: 1
+#       col: 1
+#       entity_id: light.etg2_simen_taklampe   # or: light_id: etg2_simen_taklampe
+#       # Optional: page_id, row_span, col_span, title, icon, color_picker_mode
+#       #           color_picker_mode: "rgb" | "kelvin" | "both" (default "both")
 
-substitutions:
-  page_id: page_dashboard
-  col_span: "1"
-  row_span: "1"
-  icon: "\U000F0335"
-  icon_font: mdi_lg
-  title_font: font_sm
-  value_font: font_md
-  state_on: "PÅ"
-  state_off: "AV"
-  service: "light.toggle"
+packages:
+  tile_ui: !include
+    file: ui.yaml
+    vars:
+      page_id: ${page_id | default("page_dashboard")}
+      uid: ${uid}
+      row: ${row}
+      col: ${col}
+      row_span: ${row_span | default("1")}
+      col_span: ${col_span | default("1")}
+      title: ${title | default("Lys")}
+      icon: ${icon | default("\U000F0335")}
+      color_picker_mode: ${color_picker_mode | default("both")}
 
-lvgl:
-  pages:
-    - id: !extend ${page_id | default("page_dashboard")}
-      widgets:
-        - button:
-            id: ${uid}_btn
-            radius: 12
-            grid_cell_row_pos: ${row}
-            grid_cell_column_pos: ${col}
-            grid_cell_row_span: ${row_span | default(1)}
-            grid_cell_column_span: ${col_span | default(1)}
-            grid_cell_x_align: STRETCH
-            grid_cell_y_align: STRETCH
-            pad_all: 6
-            layout:
-              type: FLEX
-              flex_flow: COLUMN
-              flex_align_main: SPACE_EVENLY
-              flex_align_cross: CENTER
-              pad_row: 2
-            on_click:
-              - homeassistant.service:
-                  service: ${service | default("light.toggle")}
-                  data:
-                    entity_id: ${entity_id}
-            widgets:
-              - container:
-                  height: SIZE_CONTENT
-                  layout:
-                    type: FLEX
-                    flex_flow: ROW
-                    flex_align_main: CENTER
-                    flex_align_cross: CENTER
-                    pad_column: 6
-                  widgets:
-                    - label:
-                        id: ${uid}_icon
-                        text: "${icon | default('\U000F0335')}"
-                        text_font: ${icon_font | default("mdi_lg")}
-                        text_color: c_text_s
-                    - label:
-                        id: ${uid}_value
-                        text: "${state_off}"
-                        text_font: ${value_font | default("font_md")}
-                        text_color: c_text_p
-              - label:
-                  id: ${uid}_title
-                  text: "${title}"
-                  text_font: ${title_font | default("font_sm")}
-                  text_color: c_text_s
-                  text_align: CENTER
-                  width: 100%
-                  long_mode: DOT
+globals:
+  # True when HA provides a valid hs_color attribute (rgb_color acts as fallback).
+  - id: ${uid}_hs_valid
+    type: bool
+    initial_value: 'false'
 
 binary_sensor:
   - platform: homeassistant
     id: ${uid}_ha_state
-    entity_id: ${entity_id}
+    entity_id: ${ entity_id | default(('light.' ~ (light_id | default(''))) if ('.' not in (light_id | default(''))) else (light_id | default(''))) }
+    trigger_on_initial_state: true
     on_state:
-      - lvgl.widget.update:
-          id: ${uid}_btn
-          state:
-            checked: !lambda "return x;"
-      - if:
-          condition:
-            lambda: "return x;"
-          then:
-            - lvgl.label.update:
-                id: ${uid}_icon
-                text_color: c_yellow
-            - lvgl.label.update:
-                id: ${uid}_value
-                text: !lambda |-
-                  if (!std::isnan(id(${uid}_ha_brightness).state) && id(${uid}_ha_brightness).state > 0.0f) {
-                    int pct = (int) roundf(id(${uid}_ha_brightness).state / 255.0f * 100.0f);
-                    char buf[16];
-                    snprintf(buf, sizeof(buf), "%d%%", pct);
-                    return std::string(buf);
-                  }
-                  return std::string("${state_on}");
-          else:
-            - lvgl.label.update:
-                id: ${uid}_icon
-                text_color: c_text_s
-            - lvgl.label.update:
-                id: ${uid}_value
-                text: "${state_off}"
+      - lambda: |-
+          id(${uid}_is_on) = x;
+      - script.execute: ${uid}_sync_ui
 
-sensor:
+text_sensor:
   - platform: homeassistant
     id: ${uid}_ha_brightness
-    entity_id: ${entity_id}
+    entity_id: ${ entity_id | default(('light.' ~ (light_id | default(''))) if ('.' not in (light_id | default(''))) else (light_id | default(''))) }
     attribute: brightness
+    internal: true
     on_value:
       - if:
           condition:
-            lambda: "return id(${uid}_ha_state).state && !std::isnan(x) && x > 0.0f;"
+            lambda: 'return !x.empty() && x != "None";'
           then:
-            - lvgl.label.update:
-                id: ${uid}_value
-                text: !lambda |-
-                  int pct = (int) roundf(x / 255.0f * 100.0f);
-                  char buf[16];
-                  snprintf(buf, sizeof(buf), "%d%%", pct);
-                  return std::string(buf);
+            - lambda: |-
+                int pct = (int) roundf(atof(x.c_str()) / 255.0f * 100.0f);
+                id(${uid}_brightness) = std::max(0, std::min(100, pct));
+            - script.execute: ${uid}_sync_ui
 
+  - platform: homeassistant
+    id: ${uid}_ha_color_mode
+    entity_id: ${ entity_id | default(('light.' ~ (light_id | default(''))) if ('.' not in (light_id | default(''))) else (light_id | default(''))) }
+    attribute: color_mode
+    internal: true
+    on_value:
+      - if:
+          condition:
+            lambda: 'return !x.empty() && x != "None";'
+          then:
+            - lambda: |-
+                id(${uid}_active_ct) = (x.find("color_temp") != std::string::npos);
+            - script.execute: ${uid}_sync_ui
+
+  - platform: homeassistant
+    id: ${uid}_ha_color_temp
+    entity_id: ${ entity_id | default(('light.' ~ (light_id | default(''))) if ('.' not in (light_id | default(''))) else (light_id | default(''))) }
+    attribute: color_temp_kelvin
+    internal: true
+    on_value:
+      - if:
+          condition:
+            lambda: 'return !x.empty() && x != "None";'
+          then:
+            - lambda: |-
+                id(${uid}_kelvin) = (int) roundf(atof(x.c_str()));
+            - script.execute: ${uid}_sync_ui
+
+  # HS color — accepts both "(h, s)" and "[h, s]" formats from HA
+  - platform: homeassistant
+    id: ${uid}_ha_hs_color
+    entity_id: ${ entity_id | default(('light.' ~ (light_id | default(''))) if ('.' not in (light_id | default(''))) else (light_id | default(''))) }
+    attribute: hs_color
+    internal: true
+    on_value:
+      - lambda: |-
+          if (x.empty() || x == "None") {
+            id(${uid}_hs_valid) = false;
+            return;
+          }
+          size_t start = x.find_first_of("([");
+          size_t comma = x.find(',');
+          if (comma != std::string::npos) {
+            size_t h_pos = (start != std::string::npos) ? start + 1 : 0;
+            float h = atof(x.substr(h_pos, comma - h_pos).c_str());
+            float s = atof(x.substr(comma + 1).c_str());
+            id(${uid}_hue) = h;
+            id(${uid}_sat) = std::max(0.0f, std::min(100.0f, s));
+            id(${uid}_hs_valid) = true;
+          } else {
+            id(${uid}_hs_valid) = false;
+          }
+      - script.execute: ${uid}_sync_ui
+
+  # RGB fallback — accepts both "(r, g, b)" and "[r, g, b]" when hs_color is absent
+  - platform: homeassistant
+    id: ${uid}_ha_rgb_color
+    entity_id: ${ entity_id | default(('light.' ~ (light_id | default(''))) if ('.' not in (light_id | default(''))) else (light_id | default(''))) }
+    attribute: rgb_color
+    internal: true
+    on_value:
+      - if:
+          condition:
+            lambda: 'return !x.empty() && x != "None" && !id(${uid}_hs_valid);'
+          then:
+            - lambda: |-
+                int r = 0, g = 0, b = 0;
+                int parsed = sscanf(x.c_str(), " ( %d , %d , %d )", &r, &g, &b);
+                if (parsed != 3) parsed = sscanf(x.c_str(), " [ %d , %d , %d ]", &r, &g, &b);
+                if (parsed != 3) parsed = sscanf(x.c_str(), " %d , %d , %d", &r, &g, &b);
+                if (parsed == 3) {
+                  float rf = r / 255.0f, gf = g / 255.0f, bf = b / 255.0f;
+                  float mx = std::max({rf, gf, bf});
+                  float mn = std::min({rf, gf, bf});
+                  float d = mx - mn;
+                  float h = 0.0f;
+                  float s = (mx > 0.0f) ? (d / mx) * 100.0f : 0.0f;
+                  if (d > 0.0001f) {
+                    if (mx == rf)      h = 60.0f * fmod(((gf - bf) / d), 6.0f);
+                    else if (mx == gf) h = 60.0f * (((bf - rf) / d) + 2.0f);
+                    else               h = 60.0f * (((rf - gf) / d) + 4.0f);
+                    if (h < 0.0f) h += 360.0f;
+                  }
+                  id(${uid}_hue) = h;
+                  id(${uid}_sat) = s;
+                }
+            - script.execute: ${uid}_sync_ui
+
+  - platform: homeassistant
+    id: ${uid}_ha_supported_modes
+    entity_id: ${ entity_id | default(('light.' ~ (light_id | default(''))) if ('.' not in (light_id | default(''))) else (light_id | default(''))) }
+    attribute: supported_color_modes
+    internal: true
+    on_value:
+      - lambda: |-
+          bool has_rgb = (x.find("rgb") != std::string::npos) ||
+                         (x.find("hs")  != std::string::npos) ||
+                         (x.find("xy")  != std::string::npos);
+          bool has_ct  = (x.find("color_temp") != std::string::npos);
+          bool has_br  = has_rgb || has_ct ||
+                         (x.find("brightness") != std::string::npos) ||
+                         (x.find("white") != std::string::npos);
+          id(${uid}_supports_rgb) = has_rgb;
+          id(${uid}_supports_ct) = has_ct;
+          id(${uid}_supports_brightness) = has_br;
+      - script.execute: ${uid}_sync_ui
+
+  - platform: homeassistant
+    id: ${uid}_ha_min_kelvin
+    entity_id: ${ entity_id | default(('light.' ~ (light_id | default(''))) if ('.' not in (light_id | default(''))) else (light_id | default(''))) }
+    attribute: min_color_temp_kelvin
+    internal: true
+    on_value:
+      - if:
+          condition:
+            lambda: 'return !x.empty() && x != "None";'
+          then:
+            - lambda: |-
+                int mk = (int) roundf(atof(x.c_str()));
+                if (mk > 0) id(${uid}_min_kelvin) = mk;
+            - script.execute: ${uid}_sync_ui
+
+  - platform: homeassistant
+    id: ${uid}_ha_max_kelvin
+    entity_id: ${ entity_id | default(('light.' ~ (light_id | default(''))) if ('.' not in (light_id | default(''))) else (light_id | default(''))) }
+    attribute: max_color_temp_kelvin
+    internal: true
+    on_value:
+      - if:
+          condition:
+            lambda: 'return !x.empty() && x != "None";'
+          then:
+            - lambda: |-
+                int mk = (int) roundf(atof(x.c_str()));
+                if (mk > 0) id(${uid}_max_kelvin) = mk;
+            - script.execute: ${uid}_sync_ui
+
+script:
+  - id: !extend ${uid}_refresh_ui
+    then:
+      - script.execute: ${uid}_sync_ui
+
+  - id: !extend ${uid}_apply_toggle
+    then:
+      - homeassistant.action:
+          action: light.toggle
+          data:
+            entity_id: ${ entity_id | default(('light.' ~ (light_id | default(''))) if ('.' not in (light_id | default(''))) else (light_id | default(''))) }
+
+  - id: !extend ${uid}_apply_brightness
+    then:
+      - if:
+          condition:
+            lambda: 'return pct <= 0;'
+          then:
+            - homeassistant.action:
+                action: light.turn_off
+                data:
+                  entity_id: ${ entity_id | default(('light.' ~ (light_id | default(''))) if ('.' not in (light_id | default(''))) else (light_id | default(''))) }
+          else:
+            - homeassistant.action:
+                action: light.turn_on
+                data:
+                  entity_id: ${ entity_id | default(('light.' ~ (light_id | default(''))) if ('.' not in (light_id | default(''))) else (light_id | default(''))) }
+                  brightness_pct: !lambda 'return std::max(1, std::min(100, pct));'
+
+  - id: !extend ${uid}_apply_hs
+    then:
+      - homeassistant.action:
+          action: light.turn_on
+          data:
+            entity_id: ${ entity_id | default(('light.' ~ (light_id | default(''))) if ('.' not in (light_id | default(''))) else (light_id | default(''))) }
+          data_template:
+            hs_color: "{{ (hue|float, sat|float)|list }}"
+          variables:
+            hue: !lambda 'return hue;'
+            sat: !lambda 'return sat;'
+
+  - id: !extend ${uid}_apply_kelvin
+    then:
+      - homeassistant.action:
+          action: light.turn_on
+          data:
+            entity_id: ${ entity_id | default(('light.' ~ (light_id | default(''))) if ('.' not in (light_id | default(''))) else (light_id | default(''))) }
+            color_temp_kelvin: !lambda 'return kelvin;'
+
+esphome:
+  on_boot:
+    - priority: -200
+      then:
+        - script.execute: ${uid}_sync_ui

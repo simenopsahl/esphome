@@ -210,6 +210,7 @@ class VirtualContext:
     has_3d_printer: bool = False
     printer_3d_uid: str = "p3d"
     media_player_tiles: list[dict[str, Any]] = field(default_factory=list)
+    light_tiles: list[dict[str, Any]] = field(default_factory=list)
     has_mic: bool = False
     has_epaper_daily: bool = False
     has_epaper_ws: bool = False
@@ -365,6 +366,19 @@ def build_virtual_context(
             ui_vars["uid"] = uid_val
             ctx.media_player_tiles.append({"uid": uid_val, "has_mic": has_mic_val})
             out_pkgs[key] = make_include("gui/tiles/media_player/ui.yaml", ui_vars)
+            continue
+
+        # Local ESPHome light tile -> swap to pure UI + interactive host-sdl mock hooks.
+        if norm == "gui/tiles/light/local.yaml":
+            ui_vars = dict(vars_dict)
+            uid_val = str(ui_vars.get("uid", "tile_light"))
+            ui_vars["uid"] = uid_val
+            ui_vars.setdefault("title", "LED Lys")
+            ui_vars.setdefault("icon", "\U000F0335")
+            ui_vars.setdefault("color_picker_mode", "both")
+            ui_vars.pop("light_id", None)
+            ctx.light_tiles.append({"uid": uid_val})
+            out_pkgs[key] = make_include("gui/tiles/light/ui.yaml", ui_vars)
             continue
 
         out_pkgs[key] = val
@@ -644,6 +658,33 @@ def build_lcd_on_boot(ctx: VirtualContext, live: bool) -> list[dict[str, Any]]:
                     {"script.execute": {"id": f"{uid}_set_ui_sound_level", "enabled": True}},
                 ]
             )
+    for lt in ctx.light_tiles:
+        uid = lt["uid"]
+        mock_then.extend(
+            [
+                {
+                    "lambda": Tagged(
+                        "!lambda",
+                        "\n".join(
+                            [
+                                f"id({uid}_supports_rgb) = true;",
+                                f"id({uid}_supports_ct) = true;",
+                                f"id({uid}_supports_brightness) = true;",
+                                f"id({uid}_is_on) = true;",
+                                f"id({uid}_brightness) = 75;",
+                                f"id({uid}_hue) = 210.0f;",
+                                f"id({uid}_sat) = 85.0f;",
+                                f"id({uid}_kelvin) = 2900;",
+                                f"id({uid}_min_kelvin) = 2000;",
+                                f"id({uid}_max_kelvin) = 6500;",
+                                f"id({uid}_active_ct) = false;",
+                            ]
+                        ),
+                    )
+                },
+                {"script.execute": f"{uid}_sync_ui"},
+            ]
+        )
 
     actions.append({"priority": -200, "then": mock_then})
     return actions
@@ -973,39 +1014,92 @@ def generate_host_config(
         "binary_sensor": build_binary_sensor_section(ctx),
     }
 
-    if ctx.media_player_tiles:
-        mp_scripts: list[dict[str, Any]] = []
-        for mp in ctx.media_player_tiles:
-            uid = mp["uid"]
-            mp_scripts.append(
+    mock_scripts: list[dict[str, Any]] = []
+    for mp in ctx.media_player_tiles:
+        uid = mp["uid"]
+        mock_scripts.append(
+            {
+                "id": Tagged("!extend", f"{uid}_apply_volume"),
+                "then": [
+                    {
+                        "script.execute": {
+                            "id": f"{uid}_set_ui_volume",
+                            "vol": Tagged("!lambda", "return vol;"),
+                            "muted": False,
+                        }
+                    }
+                ],
+            }
+        )
+        if mp["has_mic"]:
+            mock_scripts.append(
                 {
-                    "id": Tagged("!extend", f"{uid}_apply_volume"),
+                    "id": Tagged("!extend", f"{uid}_apply_mic_mute"),
                     "then": [
                         {
                             "script.execute": {
-                                "id": f"{uid}_set_ui_volume",
-                                "vol": Tagged("!lambda", "return vol;"),
-                                "muted": False,
+                                "id": f"{uid}_set_ui_mic_mute",
+                                "muted": Tagged("!lambda", "return enabled;"),
                             }
                         }
                     ],
                 }
             )
-            if mp["has_mic"]:
-                mp_scripts.append(
-                    {
-                        "id": Tagged("!extend", f"{uid}_apply_mic_mute"),
-                        "then": [
-                            {
-                                "script.execute": {
-                                    "id": f"{uid}_set_ui_mic_mute",
-                                    "muted": Tagged("!lambda", "return enabled;"),
-                                }
-                            }
-                        ],
-                    }
-                )
-        out["script"] = mp_scripts
+    for lt in ctx.light_tiles:
+        uid = lt["uid"]
+        mock_scripts.extend(
+            [
+                {
+                    "id": Tagged("!extend", f"{uid}_refresh_ui"),
+                    "then": [{"script.execute": f"{uid}_sync_ui"}],
+                },
+                {
+                    "id": Tagged("!extend", f"{uid}_apply_toggle"),
+                    "then": [
+                        {"lambda": Tagged("!lambda", f"id({uid}_is_on) = !id({uid}_is_on);")},
+                        {"script.execute": f"{uid}_sync_ui"},
+                    ],
+                },
+                {
+                    "id": Tagged("!extend", f"{uid}_apply_brightness"),
+                    "then": [
+                        {
+                            "lambda": Tagged(
+                                "!lambda",
+                                f"id({uid}_brightness) = std::max(0, std::min(100, pct)); id({uid}_is_on) = (pct > 0);",
+                            )
+                        },
+                        {"script.execute": f"{uid}_sync_ui"},
+                    ],
+                },
+                {
+                    "id": Tagged("!extend", f"{uid}_apply_hs"),
+                    "then": [
+                        {
+                            "lambda": Tagged(
+                                "!lambda",
+                                f"id({uid}_hue) = hue; id({uid}_sat) = sat; id({uid}_active_ct) = false; id({uid}_is_on) = true;",
+                            )
+                        },
+                        {"script.execute": f"{uid}_sync_ui"},
+                    ],
+                },
+                {
+                    "id": Tagged("!extend", f"{uid}_apply_kelvin"),
+                    "then": [
+                        {
+                            "lambda": Tagged(
+                                "!lambda",
+                                f"id({uid}_kelvin) = kelvin; id({uid}_active_ct) = true; id({uid}_is_on) = true;",
+                            )
+                        },
+                        {"script.execute": f"{uid}_sync_ui"},
+                    ],
+                },
+            ]
+        )
+    if mock_scripts:
+        out["script"] = mock_scripts
 
     lvgl_cfg: dict[str, Any] = {}
     if debug_outline:
