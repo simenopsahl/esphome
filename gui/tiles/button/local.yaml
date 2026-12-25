@@ -13,13 +13,12 @@
 #       icon: "\U000F0425"
 #       title: "Skjerm"
 #       script_id: display_on_off
+#       icon_color: c_blue # optional
 
 substitutions:
-  page_id: page_dashboard
-  col_span: "1"
-  row_span: "1"
-  icon_font: mdi_lg
-  title_font: font_sm
+  tile_pad_x: ${ 8 if ([screen_width|int, screen_height|int]|min) <= 240 else (10 if ([screen_width|int, screen_height|int]|min) <= 320 else 14) }
+  tile_pad_y: ${ 6 if ([screen_width|int, screen_height|int]|min) <= 240 else (8 if ([screen_width|int, screen_height|int]|min) <= 320 else 12) }
+  tile_center_y: "6"
 
 lvgl:
   pages:
@@ -27,35 +26,40 @@ lvgl:
       widgets:
         - button:
             id: ${uid}_btn
+            radius: 16
+            bg_color: c_bg_s
+            border_width: 1
+            border_color: c_bg_p
             grid_cell_column_pos: ${col}
             grid_cell_row_pos: ${row}
-            grid_cell_column_span: ${col_span}
-            grid_cell_row_span: ${row_span}
+            grid_cell_column_span: ${col_span | default("1")}
+            grid_cell_row_span: ${row_span | default("1")}
             grid_cell_x_align: STRETCH
             grid_cell_y_align: STRETCH
             width: 100%
             height: 100%
-            pad_all: 4
-            layout:
-              type: FLEX
-              flex_flow: COLUMN
-              flex_align_main: CENTER
-              flex_align_cross: CENTER
-              pad_row: 2
+            pad_left: ${tile_pad_x}
+            pad_right: ${tile_pad_x}
+            pad_top: ${tile_pad_y}
+            pad_bottom: ${tile_pad_y}
+            scrollbar_mode: "OFF"
             on_click:
               - script.execute: ${script_id}
             widgets:
               - label:
                   id: ${uid}_icon
+                  align: TOP_LEFT
                   text: ${icon}
-                  text_font: ${icon_font}
-                  text_color: c_text_p
-                  align: CENTER
+                  text_font: ${icon_font | default("mdi_md")}
+                  text_color: ${icon_color | default("c_blue")}
               - label:
                   id: ${uid}_label
-                  text: ${title}
-                  text_font: ${title_font}
-                  text_color: c_text_s
-                  text_align: CENTER
                   align: CENTER
+                  y: ${tile_center_y}
+                  text: ${title}
+                  text_font: ${title_font | default("font_lg")}
+                  text_color: c_text_p
+                  text_align: CENTER
+                  width: 100%
+                  long_mode: DOT
 

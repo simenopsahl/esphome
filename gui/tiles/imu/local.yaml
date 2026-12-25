@@ -49,7 +49,7 @@ lvgl:
       widgets:
         - obj:
             id: ${uid | default("tile_imu")}_card
-            radius: 12
+            radius: 16
             grid_cell_column_pos: ${col}
             grid_cell_row_pos: ${row}
             grid_cell_column_span: ${col_span | default("1")}

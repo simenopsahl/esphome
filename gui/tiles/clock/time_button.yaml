@@ -16,13 +16,6 @@
 #       row_span: 1
 #       click_page: page_analog_clock
 
-substitutions:
-  page_id: page_dashboard
-  col_span: "1"
-  row_span: "1"
-  bg_opa: COVER
-  time_font: font_xxl
-
 lvgl:
   pages:
     - id: !extend ${page_id | default("page_dashboard")}
@@ -31,7 +24,7 @@ lvgl:
       widgets:
         - button:
             id: ${uid}_btn
-            radius: 12
+            radius: 16
             bg_opa: ${bg_opa | default("COVER")}
             grid_cell_row_pos: ${row}
             grid_cell_column_pos: ${col | default(column)}

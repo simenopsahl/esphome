@@ -97,6 +97,7 @@ substitutions:
   lt_tile_pad_x: ${ 8 if ([screen_width|int, screen_height|int]|min) <= 240 else (10 if ([screen_width|int, screen_height|int]|min) <= 320 else 14) }
   lt_tile_pad_y: ${ 6 if ([screen_width|int, screen_height|int]|min) <= 240 else (8 if ([screen_width|int, screen_height|int]|min) <= 320 else 12) }
   lt_bar_h: ${ 5 if ([screen_width|int, screen_height|int]|min) <= 240 else (6 if ([screen_width|int, screen_height|int]|min) <= 320 else 8) }
+  lt_center_y: ${ 0 if ([screen_width|int, screen_height|int]|min) <= 240 else 2 }
 
 globals:
   - id: ${uid}_is_on
@@ -727,6 +728,13 @@ lvgl:
             on_click:
               - script.execute: ${uid}_on_tile_click
             widgets:
+              # Top-left icon (matches top-right swatch padding)
+              - label:
+                  id: ${uid}_icon
+                  align: TOP_LEFT
+                  text: "${icon | default('\U000F0335')}"
+                  text_font: ${icon_font | default("mdi_md")}
+                  text_color: c_text_s
               # Top-right live color swatch dot (visible when on and RGB/CCT supported)
               - obj:
                   id: ${uid}_swatch
@@ -741,10 +749,10 @@ lvgl:
                   pad_all: 0
                   scrollable: false
                   scrollbar_mode: "OFF"
-              # Center icon + value + title
+              # Centered value + title
               - container:
                   align: CENTER
-                  y: -4
+                  y: ${lt_center_y}
                   width: 100%
                   height: SIZE_CONTENT
                   scrollbar_mode: "OFF"
@@ -755,31 +763,16 @@ lvgl:
                     flex_align_cross: CENTER
                     pad_row: 2
                   widgets:
-                    - container:
-                        width: SIZE_CONTENT
-                        height: SIZE_CONTENT
-                        scrollbar_mode: "OFF"
-                        layout:
-                          type: FLEX
-                          flex_flow: ROW
-                          flex_align_main: CENTER
-                          flex_align_cross: CENTER
-                          pad_column: 6
-                        widgets:
-                          - label:
-                              id: ${uid}_icon
-                              text: "${icon | default('\U000F0335')}"
-                              text_font: mdi_lg
-                              text_color: c_text_s
-                          - label:
-                              id: ${uid}_value
-                              text: "AV"
-                              text_font: font_xl
-                              text_color: c_text_p
+                    - label:
+                        id: ${uid}_value
+                        text: "AV"
+                        text_font: ${value_font | default("font_xl")}
+                        text_color: c_text_p
+                        text_align: CENTER
                     - label:
                         id: ${uid}_title
                         text: "${title | default('Lys')}"
-                        text_font: font_sm
+                        text_font: ${title_font | default("font_sm")}
                         text_color: c_text_s
                         text_align: CENTER
                         width: 100%

@@ -4,6 +4,12 @@ Modular grid-cell tiles that inject themselves into `page_dashboard` (or any cus
 
 Each tile is a self-contained package bundling both its LVGL button/card widget and its local (`local.yaml`) or Home Assistant (`remote.yaml`) state/action bindings.
 
+All icon-bearing tiles share a unified Night Owl card layout (`radius: 16`, `bg_color: c_bg_s`, `border_width: 1`, `border_color: c_bg_p`, responsive padding):
+- **Top-left**: tile icon (`mdi_md`), matching the padding of top-right chips/swatches/badges
+- **Top-right** (optional): status chip, color swatch, `Auto` pill, mic badge, or HVAC action label
+- **Center**: large value/state (`font_xl` by default, `font_lg` for `text_sensor/` and `button/` titles) with the tile title (`font_sm`) directly below
+- **Bottom** (optional): progress bar on `light/` (`ui.yaml`, `backlight.yaml`) and `media_player/` tiles
+
 | `320×240` Dashboard | `800×480` Dashboard |
 | :---: | :---: |
 | ![320x240 dashboard](../img/screenshots/lcd/320x240_dashboard.png) | ![800x480 dashboard](../img/screenshots/lcd/800x480_dashboard.png) |
@@ -27,7 +33,7 @@ Each tile is a self-contained package bundling both its LVGL button/card widget 
 
 ### Common Optional `vars:`
 
-All tiles support `page_id` (default: `page_dashboard`), `row_span` (default: `"1"`), `col_span` (default: `"1"`), `icon_font`, `title_font`, `value_font`, and `click_page` (on read-only/clock/climate tiles).
+All tiles support `page_id` (default: `page_dashboard`), `row_span` (default: `"1"`), `col_span` (default: `"1"`), `icon_font`, `title_font`, `value_font`, `icon_color` (default `c_pink` on `sensor/` & `text_sensor/`, `c_blue` on `button/`), `icon_color_on` (default `c_yellow` on `binary_sensor/` & `switch/`), and `click_page` (on read-only/clock/climate tiles).
 
 ---
 

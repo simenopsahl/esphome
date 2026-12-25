@@ -211,6 +211,7 @@ class VirtualContext:
     printer_3d_uid: str = "p3d"
     media_player_tiles: list[dict[str, Any]] = field(default_factory=list)
     light_tiles: list[dict[str, Any]] = field(default_factory=list)
+    remote_light_tiles: list[str] = field(default_factory=list)
     has_mic: bool = False
     has_epaper_daily: bool = False
     has_epaper_ws: bool = False
@@ -400,6 +401,8 @@ def build_virtual_context(
             )
         elif norm == "gui/tiles/climate/remote.yaml":
             ctx.has_climate = True
+        elif norm == "gui/tiles/light/remote.yaml":
+            ctx.remote_light_tiles.append(str(vars_dict.get("uid", "tile_light")))
         elif norm == "gui/tiles/sensor/remote.yaml" and vars_dict.get("uid"):
             ctx.remote_sensor_tiles.append((str(vars_dict["uid"]), str(vars_dict.get("entity_id", ""))))
         elif norm == "gui/pages/3d_printer/main.yaml":
@@ -678,6 +681,33 @@ def build_lcd_on_boot(ctx: VirtualContext, live: bool) -> list[dict[str, Any]]:
                                 f"id({uid}_min_kelvin) = 2000;",
                                 f"id({uid}_max_kelvin) = 6500;",
                                 f"id({uid}_active_ct) = false;",
+                            ]
+                        ),
+                    )
+                },
+                {"script.execute": f"{uid}_sync_ui"},
+            ]
+        )
+    for uid in ctx.remote_light_tiles:
+        mock_then.extend(
+            [
+                {
+                    "lambda": Tagged(
+                        "!lambda",
+                        "\n".join(
+                            [
+                                f"id({uid}_supports_rgb) = true;",
+                                f"id({uid}_supports_ct) = true;",
+                                f"id({uid}_supports_brightness) = true;",
+                                f"id({uid}_is_on) = true;",
+                                f"id({uid}_brightness) = 75;",
+                                f"id({uid}_hue) = 205.0f;",
+                                f"id({uid}_sat) = 80.0f;",
+                                f"id({uid}_kelvin) = 3200;",
+                                f"id({uid}_min_kelvin) = 2000;",
+                                f"id({uid}_max_kelvin) = 6500;",
+                                f"id({uid}_active_ct) = false;",
+                                f"id({uid}_mode_kelvin) = false;",
                             ]
                         ),
                     )

@@ -16,17 +16,13 @@
 #       entity_id: sensor.outdoor_temperature
 #       unit: "°C"
 #       format: "%.1f"
+#       icon_color: c_pink # optional
 #       click_page: page_temperature
 
 substitutions:
-  page_id: page_dashboard
-  col_span: "1"
-  row_span: "1"
-  unit: ""
-  format: "%.1f"
-  value_font: font_lg
-  icon_font: mdi_md
-  title_font: font_sm
+  tile_pad_x: ${ 8 if ([screen_width|int, screen_height|int]|min) <= 240 else (10 if ([screen_width|int, screen_height|int]|min) <= 320 else 14) }
+  tile_pad_y: ${ 6 if ([screen_width|int, screen_height|int]|min) <= 240 else (8 if ([screen_width|int, screen_height|int]|min) <= 320 else 12) }
+  tile_center_y: "6"
 
 lvgl:
   pages:
@@ -34,54 +30,63 @@ lvgl:
       widgets:
         - obj:
             id: ${uid}_card
-            radius: 12
+            radius: 16
+            bg_color: c_bg_s
+            border_width: 1
+            border_color: c_bg_p
             grid_cell_column_pos: ${col}
             grid_cell_row_pos: ${row}
-            grid_cell_column_span: ${col_span}
-            grid_cell_row_span: ${row_span}
+            grid_cell_column_span: ${col_span | default("1")}
+            grid_cell_row_span: ${row_span | default("1")}
             grid_cell_x_align: STRETCH
             grid_cell_y_align: STRETCH
             width: 100%
             height: 100%
-            pad_all: 4
-            layout:
-              type: FLEX
-              flex_flow: COLUMN
-              flex_align_main: CENTER
-              flex_align_cross: CENTER
-              pad_row: 2
+            pad_left: ${tile_pad_x}
+            pad_right: ${tile_pad_x}
+            pad_top: ${tile_pad_y}
+            pad_bottom: ${tile_pad_y}
+            scrollbar_mode: "OFF"
             clickable: ${ "true" if (click_page | default("")) != "" else "false" }
-            widgets:
-              - container:
-                  height: SIZE_CONTENT
-                  layout:
-                    type: FLEX
-                    flex_flow: ROW
-                    flex_align_main: CENTER
-                    flex_align_cross: CENTER
-                    pad_column: 4
-                  widgets:
-                    - label:
-                        id: ${uid}_icon
-                        text: ${icon}
-                        text_font: ${icon_font}
-                        text_color: c_text_s
-                    - label:
-                        id: ${uid}_title
-                        text: ${title}
-                        text_font: ${title_font}
-                        text_color: c_text_s
-              - label:
-                  id: ${uid}_value
-                  text: "--"
-                  text_font: ${value_font}
-                  text_color: c_text_p
-                  align: CENTER
             on_short_click:
               - lvgl.page.show:
                   id: ${ click_page if (click_page | default("")) != "" else (page_id | default("page_dashboard")) }
                   animation: OUT_LEFT
                   time: 200ms
+            widgets:
+              - label:
+                  id: ${uid}_icon
+                  align: TOP_LEFT
+                  text: ${icon}
+                  text_font: ${icon_font | default("mdi_md")}
+                  text_color: ${icon_color | default("c_pink")}
+              - container:
+                  align: CENTER
+                  y: ${tile_center_y}
+                  width: 100%
+                  height: SIZE_CONTENT
+                  scrollbar_mode: "OFF"
+                  layout:
+                    type: FLEX
+                    flex_flow: COLUMN
+                    flex_align_main: CENTER
+                    flex_align_cross: CENTER
+                    pad_row: 2
+                  widgets:
+                    - label:
+                        id: ${uid}_value
+                        text: "--"
+                        text_font: ${value_font | default("font_xl")}
+                        text_color: c_text_p
+                        text_align: CENTER
+                    - label:
+                        id: ${uid}_title
+                        text: ${title}
+                        text_font: ${title_font | default("font_sm")}
+                        text_color: c_text_s
+                        text_align: CENTER
+                        width: 100%
+                        long_mode: DOT
 
 sensor:
   - platform: homeassistant
@@ -93,7 +98,7 @@ sensor:
           text: !lambda |-
             if (std::isnan(x)) return std::string("--");
             char buf[32];
-            snprintf(buf, sizeof(buf), "${format}", x);
+            snprintf(buf, sizeof(buf), "${format | default('%.1f')}", x);
             std::string s(buf);
-            std::string u = "${unit}";
+            std::string u = "${unit | default('')}";
             return u.empty() ? s : s + " " + u;

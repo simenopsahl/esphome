@@ -53,6 +53,7 @@ substitutions:
   mp_tile_pad_x: ${ 8 if ([screen_width|int, screen_height|int]|min) <= 240 else (10 if ([screen_width|int, screen_height|int]|min) <= 320 else 14) }
   mp_tile_pad_y: ${ 6 if ([screen_width|int, screen_height|int]|min) <= 240 else (8 if ([screen_width|int, screen_height|int]|min) <= 320 else 12) }
   mp_bar_h: ${ 5 if ([screen_width|int, screen_height|int]|min) <= 240 else (6 if ([screen_width|int, screen_height|int]|min) <= 320 else 8) }
+  mp_center_y: ${ 0 if ([screen_width|int, screen_height|int]|min) <= 240 else 2 }
 
 lvgl:
   top_layer:
@@ -394,6 +395,13 @@ lvgl:
               - script.execute: ${uid}_refresh_ui
               - lvgl.widget.show: ${uid}_modal
             widgets:
+              # Top-left icon (matches top-right badge padding)
+              - label:
+                  id: ${uid}_icon
+                  align: TOP_LEFT
+                  text: "\U000F057E" # volume-high
+                  text_font: ${icon_font | default("mdi_md")}
+                  text_color: c_blue
               # Top-right microphone status badge (visible only when has_mic == "true")
               - obj:
                   id: ${uid}_mic_badge
@@ -415,10 +423,10 @@ lvgl:
                         text: "\U000F036C" # microphone
                         text_font: mdi_sm
                         text_color: c_green
-              # Center icon + value + title
+              # Centered value + title
               - container:
                   align: CENTER
-                  y: -4
+                  y: ${mp_center_y}
                   width: 100%
                   height: SIZE_CONTENT
                   scrollbar_mode: "OFF"
@@ -429,31 +437,16 @@ lvgl:
                     flex_align_cross: CENTER
                     pad_row: 2
                   widgets:
-                    - container:
-                        width: SIZE_CONTENT
-                        height: SIZE_CONTENT
-                        scrollbar_mode: "OFF"
-                        layout:
-                          type: FLEX
-                          flex_flow: ROW
-                          flex_align_main: CENTER
-                          flex_align_cross: CENTER
-                          pad_column: 6
-                        widgets:
-                          - label:
-                              id: ${uid}_icon
-                              text: "\U000F057E" # volume-high
-                              text_font: mdi_lg
-                              text_color: c_blue
-                          - label:
-                              id: ${uid}_value
-                              text: "--%"
-                              text_font: font_xl
-                              text_color: c_text_p
+                    - label:
+                        id: ${uid}_value
+                        text: "--%"
+                        text_font: ${value_font | default("font_xl")}
+                        text_color: c_text_p
+                        text_align: CENTER
                     - label:
                         id: ${uid}_title
                         text: "${title | default('Lyd')}"
-                        text_font: font_sm
+                        text_font: ${title_font | default("font_sm")}
                         text_color: c_text_s
                         text_align: CENTER
                         width: 100%
