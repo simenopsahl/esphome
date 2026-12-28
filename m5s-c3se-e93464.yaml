@@ -18,9 +18,43 @@ packages:
 
   # --- GUI PACKAGES ---
   colors: !include gui/themes/colors_night_owl.yaml
-  lvgl: !include gui/240x320.yaml
+  lvgl: !include gui/main.yaml
 
   # --- LVGL WIDGET PACKAGES ---
+  tile_flip_clock: !include
+    file: gui/tiles/clock/flip_clock.yaml
+    vars:
+      uid: flip_clock
+      row: 0
+      col: 0
+      row_span: 1
+      col_span: 2
+      show_date: true
+  tile_airq_sensor: !include
+    file: gui/tiles/text_sensor/remote.yaml
+    vars:
+      page_id: page_dashboard
+      uid: tile_airq
+      row: 1
+      col: 0
+      icon: "\U000F0D43"
+      title: "Luftkvalitetnivå"
+      entity_id: sensor.t22_iaq_level
+      click_page: page_airq
+  tile_room_temp_sensor: !include
+    file: gui/tiles/sensor/remote.yaml
+    vars:
+      page_id: page_dashboard
+      uid: tile_room_temp
+      row: 1
+      col: 1
+      icon: "\U000F050F"
+      title: "Rom"
+      entity_id: sensor.etg2_stue_temperature
+      unit: "°C"
+      format: "%.1f"
+      click_page: page_temperature
+
   room_temperature_widget_sensors: !include { file: gui/functions/number_sensor.yaml, vars: {
     uid: room_temp_value,
     entity_id: sensor.etg2_stue_temperature
@@ -39,7 +73,7 @@ substitutions:
     internal:
       i2c_bus: i2c_mbus
   display:
-    home_page: page_temperature
+    home_page: page_dashboard
 
 esphome:
   comment: ${device.model} @ ${device.location}
@@ -56,6 +90,12 @@ wifi:
 
 lvgl:
   buffer_size: 40%
+  pages:
+    - <<: !include
+        file: gui/pages/grid_dashboard/page.yaml
+        vars:
+          page_title: "Kontrollpanel"
+          layout: 2x2
 
 binary_sensor:
   # Call sensors from HA.

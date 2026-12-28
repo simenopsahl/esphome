@@ -46,22 +46,21 @@ packages:
     vars:
       row: 1
       col: 0
-#  tile_light: !include
-#    file: gui/tiles/light/local.yaml
-#    vars:
-#      uid: tile_led_light
-#      row: 1
-#      col: 1
-#      light_id: rgb_led_bottom3
-#      title: "LED Lys"
   tile_light: !include
-    file: gui/tiles/light/remote.yaml
+    file: gui/tiles/light/local.yaml
     vars:
-      uid: tile_light
+      uid: tile_led_light
       row: 1
       col: 1
-      light_id: etg2_simen_taklampe
-      title: "Taklampe"
+      light_id: rgb_led_bottom3
+#  tile_light: !include
+#    file: gui/tiles/light/remote.yaml
+#    vars:
+#      uid: tile_light
+#      row: 1
+#      col: 1
+#      light_id: etg2_simen_taklampe
+#      title: "Taklampe"
   tile_backlight: !include
     file: gui/tiles/light/backlight.yaml
     vars:
