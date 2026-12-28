@@ -14,7 +14,7 @@ packages:
 
   # --- GUI PACKAGES ---
   colors: !include gui/themes/colors_night_owl.yaml
-  lvgl: !include gui/128x128.yaml
+  lvgl: !include gui/main.yaml
 
   # --- LVGL WIDGET PACKAGES ---
   room_temperature_widget_sensors:

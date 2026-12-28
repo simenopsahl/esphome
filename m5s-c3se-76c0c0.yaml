@@ -17,7 +17,7 @@ packages:
   media_player: !include features/media_player.yaml
 
   # --- GUI PACKAGES ---
-  colors: !include gui/themes/colors_night_owl.yaml
+  colors: !include gui/themes/colors_catppuccin_mocha.yaml
   lvgl: !include gui/main.yaml
 
   # --- LVGL WIDGET PACKAGES ---
