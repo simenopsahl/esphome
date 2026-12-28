@@ -6,7 +6,7 @@ Each tile is a self-contained package bundling both its LVGL button/card widget 
 
 All icon-bearing tiles share a unified Night Owl card layout (`radius: 16`, `bg_color: c_bg_s`, `border_width: 1`, `border_color: c_bg_p`, responsive padding):
 - **Top-left**: tile icon (`mdi_md`), matching the padding of top-right chips/swatches/badges
-- **Top-right** (optional): status chip, color swatch, `Auto` pill, mic badge, or HVAC action label
+- **Top-right** (optional): status chip, color swatch, `Auto` pill, mic badge, HVAC action label, or unit (`sensor/`)
 - **Center**: large value/state (`font_xl` by default, `font_lg` for `text_sensor/` and `button/` titles) with the tile title (`font_sm`) directly below
 - **Bottom** (optional): progress bar on `light/` (`ui.yaml`, `backlight.yaml`) and `media_player/` tiles
 
@@ -22,7 +22,7 @@ All icon-bearing tiles share a unified Night Owl card layout (`radius: 16`, `bg_
 | :--- | :--- | :--- | :--- |
 | [`clock/`](clock/) | `flip_clock.yaml`, `time_button.yaml` | 24h split-card flip clock (optional Norwegian date via `show_date: true`) or compact digital clock button; taps to `page_analog_clock` (`click_page`). | — |
 | [`climate/`](climate/) | `local.yaml`, `remote.yaml` | Displays live target temperature & HVAC state; tapping opens `page_climate` (`remote.yaml` auto-pulls `gui/pages/climate/sensors.yaml`). | `entity_id` (remote) / `climate_id` (local) |
-| [`sensor/`](sensor/) | `local.yaml`, `remote.yaml` | Read-only numeric value tile with `unit`, `format`, and optional `click_page`. | `entity_id` (remote) / `sensor_id` (local), `title`, `icon` |
+| [`sensor/`](sensor/) | `local.yaml`, `remote.yaml` | Read-only numeric value tile with top-right `unit` (`unit_font`, `unit_color`), `format`, and optional `click_page`. | `entity_id` (remote) / `sensor_id` (local), `title`, `icon` |
 | [`binary_sensor/`](binary_sensor/) | `local.yaml`, `remote.yaml` | Read-only on/off state indicator tile (`state_on`, `state_off`). | `entity_id` / `binary_sensor_id`, `title`, `icon` |
 | [`text_sensor/`](text_sensor/) | `local.yaml`, `remote.yaml` | Displays text state or HA `attribute:` string. | `entity_id` / `text_sensor_id`, `title`, `icon` |
 | [`switch/`](switch/) | `local.yaml`, `remote.yaml` | Stateful toggle tile (`switch.toggle` / custom `service:` on tap). | `entity_id` / `switch_id`, `title`, `icon` |

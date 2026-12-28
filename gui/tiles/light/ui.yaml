@@ -781,6 +781,7 @@ lvgl:
               - bar:
                   id: ${uid}_bar
                   align: BOTTOM_MID
+                  y: ${ (lt_tile_pad_y | int) // 2 }
                   width: 100%
                   height: ${lt_bar_h}
                   radius: 4

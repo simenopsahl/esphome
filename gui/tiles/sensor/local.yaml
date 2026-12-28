@@ -16,6 +16,8 @@
 #       unit: "°C"
 #       format: "%.1f"
 #       icon_color: c_pink # optional
+#       unit_font: font_sm # optional
+#       unit_color: c_text_s # optional
 #       click_page: page_temperature # optional
 
 substitutions:
@@ -59,6 +61,13 @@ lvgl:
                   text: ${icon}
                   text_font: ${icon_font | default("mdi_md")}
                   text_color: ${icon_color | default("c_pink")}
+              - label:
+                  id: ${uid}_unit
+                  align: TOP_RIGHT
+                  text: "${unit | default('')}"
+                  text_font: ${unit_font | default("font_sm")}
+                  text_color: ${unit_color | default("c_text_s")}
+                  hidden: ${ "false" if (unit | default("")) != "" else "true" }
               - container:
                   align: CENTER
                   y: ${tile_center_y}
@@ -96,6 +105,7 @@ sensor:
             if (std::isnan(x)) return std::string("--");
             char buf[32];
             snprintf(buf, sizeof(buf), "${format | default('%.1f')}", x);
-            std::string s(buf);
-            std::string u = "${unit | default('')}";
-            return u.empty() ? s : s + " " + u;
+            return std::string(buf);
+      - lvgl.label.update:
+          id: ${uid}_unit
+          text: "${unit | default('')}"

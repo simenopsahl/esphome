@@ -455,6 +455,7 @@ lvgl:
               - bar:
                   id: ${uid}_bar
                   align: BOTTOM_MID
+                  y: ${ (mp_tile_pad_y | int) // 2 }
                   width: 100%
                   height: ${mp_bar_h}
                   radius: 4
