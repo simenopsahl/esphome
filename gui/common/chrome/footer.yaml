@@ -23,10 +23,13 @@ lvgl:
           widgets:
             - button: # prev page
                 height: 90%
-                bg_color: c_black
+                bg_opa: TRANSP
                 border_width: 0
                 radius: 10
                 flex_grow: 1
+                pressed:
+                  bg_opa: COVER
+                  bg_color: c_bg_s
                 on_press:
                   - lvgl.page.previous:
                       animation: OUT_RIGHT
@@ -39,10 +42,13 @@ lvgl:
             - button: # home page
                 id: home_btn
                 height: 90%
-                bg_color: c_black
+                bg_opa: TRANSP
                 border_width: 0
                 radius: 10
                 flex_grow: 1
+                pressed:
+                  bg_opa: COVER
+                  bg_color: c_bg_s
                 on_press:
                   - script.execute: go_home
                 widgets:
@@ -52,10 +58,13 @@ lvgl:
                       text_font: mdi_lg
             - button: # next page
                 height: 90%
-                bg_color: c_black
+                bg_opa: TRANSP
                 border_width: 0
                 radius: 10
                 flex_grow: 1
+                pressed:
+                  bg_opa: COVER
+                  bg_color: c_bg_s
                 on_press:
                   - lvgl.page.next:
                       animation: OUT_LEFT

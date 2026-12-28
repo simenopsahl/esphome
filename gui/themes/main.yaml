@@ -1,8 +1,8 @@
 obj:
-  bg_color: c_bg_s
+  bg_color: c_bg_p
   bg_opa: COVER
   border_width: 1
-  border_color: c_bg_p
+  border_color: c_bg_s
   radius: 20
   shadow_width: 0
   text_color: c_text_p
@@ -15,20 +15,20 @@ image:
   border_width: 0
   scrollable: false
 bar:
-  bg_color: c_bg_s
+  bg_color: c_black
   indicator:
     bg_color: c_pink
 button:
-  bg_color: c_bg_s
+  bg_color: c_bg_p
   border_width: 1
-  border_color: c_bg_p
+  border_color: c_bg_s
   text_color: c_text_p
   radius: 20
   shadow_width: 0
   pressed: # set some button colors to be different in pressed state
-    bg_color: c_dark_gray
+    bg_color: c_bg_s
   checked: # set some button colors to be different in checked state
-    bg_color: c_dark_gray
+    bg_color: c_bg_s
     text_color: c_purple
 dropdown:
   bg_color: c_dark_gray

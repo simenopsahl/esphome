@@ -1,0 +1,14 @@
+- id: popup_backdrop_style
+  width: 100%
+  height: 100%
+  radius: 0
+  border_width: 0
+  bg_color: c_black
+  bg_opa: 65%
+
+- id: popup_card_style
+  radius: 22
+  bg_color: c_bg_p
+  bg_opa: COVER
+  border_width: 2
+  border_color: c_bg_s

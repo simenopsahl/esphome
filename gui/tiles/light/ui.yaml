@@ -94,8 +94,6 @@ substitutions:
     ${ 34 if ([screen_width|int, screen_height|int]|min) <= 240 else
        (38 if ([screen_width|int, screen_height|int]|min) <= 320 else
        (42 if ([screen_width|int, screen_height|int]|min) <= 480 else 48)) }
-  lt_tile_pad_x: ${ 8 if ([screen_width|int, screen_height|int]|min) <= 240 else (10 if ([screen_width|int, screen_height|int]|min) <= 320 else 14) }
-  lt_tile_pad_y: ${ 6 if ([screen_width|int, screen_height|int]|min) <= 240 else (8 if ([screen_width|int, screen_height|int]|min) <= 320 else 12) }
   lt_bar_h: ${ 5 if ([screen_width|int, screen_height|int]|min) <= 240 else (6 if ([screen_width|int, screen_height|int]|min) <= 320 else 8) }
   lt_center_y: ${ 0 if ([screen_width|int, screen_height|int]|min) <= 240 else 2 }
 
@@ -142,26 +140,18 @@ lvgl:
     widgets:
       - obj:
           id: ${uid}_modal
+          styles: popup_backdrop_style
           hidden: true
-          width: 100%
-          height: 100%
-          radius: 0
-          border_width: 0
-          bg_color: c_black
-          bg_opa: 65%
           clickable: true
           scrollbar_mode: "OFF"
           on_click:
             - lvgl.widget.hide: ${uid}_modal
           widgets:
             - obj:
+                styles: popup_card_style
                 align: CENTER
                 width: ${lt_modal_w}
                 height: SIZE_CONTENT
-                radius: 22
-                bg_color: c_bg_s
-                border_width: 2
-                border_color: c_dark_gray
                 pad_all: ${lt_modal_pad}
                 clickable: true
                 scrollbar_mode: "OFF"
@@ -221,7 +211,7 @@ lvgl:
                                   width: ${lt_close_sz}
                                   height: ${lt_close_sz}
                                   radius: ${lt_close_rad}
-                                  bg_color: c_bg_p
+                                  bg_color: c_bg_s
                                   border_width: 1
                                   border_color: c_dark_gray
                                   scrollbar_mode: "OFF"
@@ -283,7 +273,7 @@ lvgl:
                                         min_value: 0
                                         max_value: 100
                                         value: 0
-                                        bg_color: c_bg_p
+                                        bg_color: c_black
                                         bg_opa: COVER
                                         indicator:
                                           bg_color: c_yellow
@@ -327,7 +317,7 @@ lvgl:
                                         min_value: 0
                                         max_value: 100
                                         value: 100
-                                        bg_color: c_bg_p
+                                        bg_color: c_black
                                         bg_opa: COVER
                                         indicator:
                                           bg_color: c_blue
@@ -448,7 +438,7 @@ lvgl:
                                   width: ${lt_orb_sz}
                                   height: ${lt_orb_sz}
                                   radius: ${lt_orb_rad}
-                                  bg_color: c_bg_p
+                                  bg_color: c_bg_s
                                   border_width: 3
                                   border_color: c_dark_gray
                                   shadow_color: c_yellow
@@ -508,7 +498,7 @@ lvgl:
                                   min_value: 0
                                   max_value: 100
                                   value: 0
-                                  bg_color: c_bg_p
+                                  bg_color: c_black
                                   bg_opa: COVER
                                   indicator:
                                     bg_color: c_yellow
@@ -545,7 +535,7 @@ lvgl:
                                   flex_grow: 1
                                   height: ${lt_bo_preset_h}
                                   radius: 12
-                                  bg_color: c_bg_p
+                                  bg_color: c_bg_s
                                   border_width: 1
                                   border_color: c_dark_gray
                                   scrollbar_mode: "OFF"
@@ -565,7 +555,7 @@ lvgl:
                                   flex_grow: 1
                                   height: ${lt_bo_preset_h}
                                   radius: 12
-                                  bg_color: c_bg_p
+                                  bg_color: c_bg_s
                                   border_width: 1
                                   border_color: c_dark_gray
                                   scrollbar_mode: "OFF"
@@ -585,7 +575,7 @@ lvgl:
                                   flex_grow: 1
                                   height: ${lt_bo_preset_h}
                                   radius: 12
-                                  bg_color: c_bg_p
+                                  bg_color: c_bg_s
                                   border_width: 1
                                   border_color: c_dark_gray
                                   scrollbar_mode: "OFF"
@@ -605,7 +595,7 @@ lvgl:
                                   flex_grow: 1
                                   height: ${lt_bo_preset_h}
                                   radius: 12
-                                  bg_color: c_bg_p
+                                  bg_color: c_bg_s
                                   border_width: 1
                                   border_color: c_dark_gray
                                   scrollbar_mode: "OFF"
@@ -625,7 +615,7 @@ lvgl:
                                   flex_grow: 1
                                   height: ${lt_bo_preset_h}
                                   radius: 12
-                                  bg_color: c_bg_p
+                                  bg_color: c_bg_s
                                   border_width: 1
                                   border_color: c_dark_gray
                                   scrollbar_mode: "OFF"
@@ -658,7 +648,7 @@ lvgl:
                             width: ${lt_footer_btn_w}
                             height: ${lt_footer_btn_h}
                             radius: 14
-                            bg_color: c_bg_p
+                            bg_color: c_bg_s
                             border_width: 1
                             border_color: c_yellow
                             scrollbar_mode: "OFF"
@@ -691,7 +681,7 @@ lvgl:
                             width: ${lt_footer_btn_w}
                             height: ${lt_footer_btn_h}
                             radius: 14
-                            bg_color: c_bg_p
+                            bg_color: c_bg_s
                             border_width: 1
                             border_color: c_dark_gray
                             scrollbar_mode: "OFF"
@@ -710,20 +700,13 @@ lvgl:
       widgets:
         - button:
             id: ${uid}_btn
-            radius: 16
-            bg_color: c_bg_s
-            border_width: 1
-            border_color: c_bg_p
+            styles: tile_style
             grid_cell_row_pos: ${row}
             grid_cell_column_pos: ${col}
             grid_cell_row_span: ${row_span | default(1)}
             grid_cell_column_span: ${col_span | default(1)}
             grid_cell_x_align: STRETCH
             grid_cell_y_align: STRETCH
-            pad_left: ${lt_tile_pad_x}
-            pad_right: ${lt_tile_pad_x}
-            pad_top: ${lt_tile_pad_y}
-            pad_bottom: ${lt_tile_pad_y}
             scrollbar_mode: "OFF"
             on_click:
               - script.execute: ${uid}_on_tile_click
@@ -781,14 +764,14 @@ lvgl:
               - bar:
                   id: ${uid}_bar
                   align: BOTTOM_MID
-                  y: ${ (lt_tile_pad_y | int) // 2 }
+                  y: ${ (tile_pad_y | int) // 2 }
                   width: 100%
                   height: ${lt_bar_h}
                   radius: 4
                   min_value: 0
                   max_value: 100
                   value: 0
-                  bg_color: c_bg_p
+                  bg_color: c_black
                   indicator:
                     bg_color: c_yellow
                     radius: 4
@@ -1032,9 +1015,9 @@ script:
           if (!has_color && !is_binary_only) {
             auto style_preset = [&](lv_obj_t *btn, lv_obj_t *lbl, int target) {
               bool active = is_on && abs(pct - target) <= 3;
-              lv_obj_set_style_bg_color(btn, active ? id(c_yellow) : id(c_bg_p), 0);
+              lv_obj_set_style_bg_color(btn, active ? id(c_yellow) : id(c_bg_s), 0);
               lv_obj_set_style_border_width(btn, active ? 0 : 1, 0);
-              lv_obj_set_style_text_color(lbl, active ? id(c_bg_p) : id(c_text_p), 0);
+              lv_obj_set_style_text_color(lbl, active ? id(c_black) : id(c_text_p), 0);
             };
             style_preset(id(${uid}_bo_p10), id(${uid}_bo_p10_lbl), 10);
             style_preset(id(${uid}_bo_p25), id(${uid}_bo_p25_lbl), 25);

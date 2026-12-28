@@ -1,0 +1,15 @@
+- id: tile_style
+  radius: 16
+  bg_color: c_bg_p
+  bg_opa: COVER
+  border_width: 1
+  border_color: c_bg_s
+  pad_left: ${tile_pad_x}
+  pad_right: ${tile_pad_x}
+  pad_top: ${tile_pad_y}
+  pad_bottom: ${tile_pad_y}
+
+- id: tile_chip_style
+  bg_color: c_bg_s
+  bg_opa: COVER
+  border_width: 1

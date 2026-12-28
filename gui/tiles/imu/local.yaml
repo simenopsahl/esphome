@@ -49,7 +49,7 @@ lvgl:
       widgets:
         - obj:
             id: ${uid | default("tile_imu")}_card
-            radius: 16
+            styles: tile_style
             grid_cell_column_pos: ${col}
             grid_cell_row_pos: ${row}
             grid_cell_column_span: ${col_span | default("1")}
@@ -88,7 +88,7 @@ lvgl:
                         styles: ${uid | default("tile_imu")}_circle_style
                         width: ${ (circle_size | int) if (circle_size | default("")) != "" else (([screen_width|int, screen_height|int]|min) * 28 // 100) }
                         height: ${ (circle_size | int) if (circle_size | default("")) != "" else (([screen_width|int, screen_height|int]|min) * 28 // 100) }
-                        bg_color: c_bg_p
+                        bg_color: c_black
                         bg_opa: COVER
                         widgets:
                           - line:

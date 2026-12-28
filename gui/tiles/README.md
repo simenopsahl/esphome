@@ -4,11 +4,12 @@ Modular grid-cell tiles that inject themselves into `page_dashboard` (or any cus
 
 Each tile is a self-contained package bundling both its LVGL button/card widget and its local (`local.yaml`) or Home Assistant (`remote.yaml`) state/action bindings.
 
-All icon-bearing tiles share a unified Night Owl card layout (`radius: 16`, `bg_color: c_bg_s`, `border_width: 1`, `border_color: c_bg_p`, responsive padding):
+All icon-bearing tiles share the centralized [`tile_style`](../styles/tile_styles.yaml) card layout (`radius: 16`, `bg_color: c_bg_p`, `border_width: 1`, `border_color: c_bg_s`, responsive `tile_pad_x`/`tile_pad_y` from [`chrome/base.yaml`](../common/chrome/base.yaml)):
 - **Top-left**: tile icon (`mdi_md`), matching the padding of top-right chips/swatches/badges
-- **Top-right** (optional): status chip, color swatch, `Auto` pill, mic badge, HVAC action label, or unit (`sensor/`)
+- **Top-right** (optional): status chip (`tile_chip_style`, `c_bg_s`), color swatch, `Auto` pill, mic badge, HVAC action label, or unit (`sensor/`)
 - **Center**: large value/state (`font_xl` by default, `font_lg` for `text_sensor/` and `button/` titles) with the tile title (`font_sm`) directly below
-- **Bottom** (optional): progress bar on `light/` (`ui.yaml`, `backlight.yaml`) and `media_player/` tiles
+- **Bottom** (optional): progress bar (`c_black` track) on `light/` (`ui.yaml`, `backlight.yaml`) and `media_player/` tiles
+- **Modal pop-ups**: [`popup_backdrop_style` + `popup_card_style`](../styles/popup_styles.yaml) (`c_black` @ `65%` dim, `c_bg_p` card with `c_bg_s` border, `c_bg_s` inner buttons, `c_black` slider tracks)
 
 | `320×240` Dashboard | `800×480` Dashboard |
 | :---: | :---: |

@@ -48,8 +48,6 @@ substitutions:
     ${ 24 if ([screen_width|int, screen_height|int]|min) <= 240 else
        (28 if ([screen_width|int, screen_height|int]|min) <= 320 else
        (32 if ([screen_width|int, screen_height|int]|min) <= 480 else 36)) }
-  bl_tile_pad_x: ${ 8 if ([screen_width|int, screen_height|int]|min) <= 240 else (10 if ([screen_width|int, screen_height|int]|min) <= 320 else 14) }
-  bl_tile_pad_y: ${ 6 if ([screen_width|int, screen_height|int]|min) <= 240 else (8 if ([screen_width|int, screen_height|int]|min) <= 320 else 12) }
   bl_bar_h: ${ 5 if ([screen_width|int, screen_height|int]|min) <= 240 else (6 if ([screen_width|int, screen_height|int]|min) <= 320 else 8) }
   bl_center_y: ${ 0 if ([screen_width|int, screen_height|int]|min) <= 240 else 2 }
 
@@ -58,26 +56,18 @@ lvgl:
     widgets:
       - obj:
           id: ${uid}_modal
+          styles: popup_backdrop_style
           hidden: true
-          width: 100%
-          height: 100%
-          radius: 0
-          border_width: 0
-          bg_color: c_black
-          bg_opa: 65%
           clickable: true
           scrollbar_mode: "OFF"
           on_click:
             - lvgl.widget.hide: ${uid}_modal
           widgets:
             - obj:
+                styles: popup_card_style
                 align: CENTER
                 width: ${bl_modal_w}
                 height: SIZE_CONTENT
-                radius: 22
-                bg_color: c_bg_s
-                border_width: 2
-                border_color: c_dark_gray
                 pad_all: ${bl_modal_pad}
                 clickable: true
                 scrollbar_mode: "OFF"
@@ -136,7 +126,7 @@ lvgl:
                                   width: ${bl_close_sz}
                                   height: ${bl_close_sz}
                                   radius: ${bl_close_rad}
-                                  bg_color: c_bg_p
+                                  bg_color: c_bg_s
                                   border_width: 1
                                   border_color: c_dark_gray
                                   on_click:
@@ -170,7 +160,7 @@ lvgl:
                             min_value: 0
                             max_value: 100
                             value: 75
-                            bg_color: c_bg_p
+                            bg_color: c_black
                             bg_opa: COVER
                             indicator:
                               bg_color: c_yellow
@@ -218,7 +208,7 @@ lvgl:
                       height: 1
                       radius: 0
                       border_width: 0
-                      bg_color: c_bg_p
+                      bg_color: c_bg_s
                   # Auto-off toggle row
                   - container:
                       width: 100%
@@ -271,20 +261,13 @@ lvgl:
       widgets:
         - button:
             id: ${uid}_btn
-            radius: 16
-            bg_color: c_bg_s
-            border_width: 1
-            border_color: c_bg_p
+            styles: tile_style
             grid_cell_row_pos: ${row}
             grid_cell_column_pos: ${col}
             grid_cell_row_span: ${row_span | default(1)}
             grid_cell_column_span: ${col_span | default(1)}
             grid_cell_x_align: STRETCH
             grid_cell_y_align: STRETCH
-            pad_left: ${bl_tile_pad_x}
-            pad_right: ${bl_tile_pad_x}
-            pad_top: ${bl_tile_pad_y}
-            pad_bottom: ${bl_tile_pad_y}
             scrollbar_mode: "OFF"
             on_click:
               - script.execute: ${uid}_sync_ui
@@ -300,12 +283,11 @@ lvgl:
               # Top-right Auto badge (visible when display_auto is ON)
               - obj:
                   id: ${uid}_auto_badge
+                  styles: tile_chip_style
                   align: TOP_RIGHT
                   width: SIZE_CONTENT
                   height: 22
                   radius: 11
-                  bg_color: c_bg_p
-                  border_width: 1
                   border_color: c_yellow
                   pad_left: 8
                   pad_right: 8
@@ -351,14 +333,14 @@ lvgl:
               - bar:
                   id: ${uid}_bar
                   align: BOTTOM_MID
-                  y: ${ (bl_tile_pad_y | int) // 2 }
+                  y: ${ (tile_pad_y | int) // 2 }
                   width: 100%
                   height: ${bl_bar_h}
                   radius: 4
                   min_value: 0
                   max_value: 100
                   value: 0
-                  bg_color: c_bg_p
+                  bg_color: c_black
                   indicator:
                     bg_color: c_yellow
                     radius: 4

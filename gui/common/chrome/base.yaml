@@ -55,6 +55,11 @@ substitutions:
   container_pad_left: ${ 2 if (screen_width|int) <= 240 else (4 if (screen_width|int) <= 320 else 6) }
   container_pad_right: ${ 2 if (screen_width|int) <= 240 else (4 if (screen_width|int) <= 320 else 6) }
 
+  # Default dashboard tile padding & center content offset
+  tile_pad_x: ${ 8 if ([screen_width|int, screen_height|int]|min) <= 240 else (10 if ([screen_width|int, screen_height|int]|min) <= 320 else 14) }
+  tile_pad_y: ${ 6 if ([screen_width|int, screen_height|int]|min) <= 240 else (8 if ([screen_width|int, screen_height|int]|min) <= 320 else 12) }
+  tile_center_y: "6"
+
 script:
   # Updates Home Assistant's `sensor_current_page` with the plain text `title` and acts
   # as a safe base script so pages can always call `set_page_title` even when

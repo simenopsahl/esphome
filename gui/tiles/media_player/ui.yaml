@@ -50,8 +50,6 @@ substitutions:
     ${ 34 if ([screen_width|int, screen_height|int]|min) <= 240 else
        (40 if ([screen_width|int, screen_height|int]|min) <= 320 else
        (46 if ([screen_width|int, screen_height|int]|min) <= 480 else 54)) }
-  mp_tile_pad_x: ${ 8 if ([screen_width|int, screen_height|int]|min) <= 240 else (10 if ([screen_width|int, screen_height|int]|min) <= 320 else 14) }
-  mp_tile_pad_y: ${ 6 if ([screen_width|int, screen_height|int]|min) <= 240 else (8 if ([screen_width|int, screen_height|int]|min) <= 320 else 12) }
   mp_bar_h: ${ 5 if ([screen_width|int, screen_height|int]|min) <= 240 else (6 if ([screen_width|int, screen_height|int]|min) <= 320 else 8) }
   mp_center_y: ${ 0 if ([screen_width|int, screen_height|int]|min) <= 240 else 2 }
 
@@ -60,26 +58,18 @@ lvgl:
     widgets:
       - obj:
           id: ${uid}_modal
+          styles: popup_backdrop_style
           hidden: true
-          width: 100%
-          height: 100%
-          radius: 0
-          border_width: 0
-          bg_color: c_black
-          bg_opa: 65%
           clickable: true
           scrollbar_mode: "OFF"
           on_click:
             - lvgl.widget.hide: ${uid}_modal
           widgets:
             - obj:
+                styles: popup_card_style
                 align: CENTER
                 width: ${mp_modal_w}
                 height: SIZE_CONTENT
-                radius: 22
-                bg_color: c_bg_s
-                border_width: 2
-                border_color: c_dark_gray
                 pad_all: ${mp_modal_pad}
                 clickable: true
                 scrollbar_mode: "OFF"
@@ -139,7 +129,7 @@ lvgl:
                                   width: ${mp_close_sz}
                                   height: ${mp_close_sz}
                                   radius: ${mp_close_rad}
-                                  bg_color: c_bg_p
+                                  bg_color: c_bg_s
                                   border_width: 1
                                   border_color: c_dark_gray
                                   on_click:
@@ -178,7 +168,7 @@ lvgl:
                             min_value: 0
                             max_value: 100
                             value: 70
-                            bg_color: c_bg_p
+                            bg_color: c_black
                             bg_opa: COVER
                             indicator:
                               bg_color: c_blue
@@ -212,7 +202,7 @@ lvgl:
                       height: 1
                       radius: 0
                       border_width: 0
-                      bg_color: c_bg_p
+                      bg_color: c_bg_s
                   # Toggle 1: Boot sound
                   - container:
                       width: 100%
@@ -345,7 +335,7 @@ lvgl:
                       width: 100%
                       height: ${mp_btn_h}
                       radius: 14
-                      bg_color: c_bg_p
+                      bg_color: c_bg_s
                       border_width: 1
                       border_color: c_blue
                       on_click:
@@ -376,20 +366,13 @@ lvgl:
       widgets:
         - button:
             id: ${uid}_btn
-            radius: 16
-            bg_color: c_bg_s
-            border_width: 1
-            border_color: c_bg_p
+            styles: tile_style
             grid_cell_row_pos: ${row}
             grid_cell_column_pos: ${col}
             grid_cell_row_span: ${row_span | default(1)}
             grid_cell_column_span: ${col_span | default(1)}
             grid_cell_x_align: STRETCH
             grid_cell_y_align: STRETCH
-            pad_left: ${mp_tile_pad_x}
-            pad_right: ${mp_tile_pad_x}
-            pad_top: ${mp_tile_pad_y}
-            pad_bottom: ${mp_tile_pad_y}
             scrollbar_mode: "OFF"
             on_click:
               - script.execute: ${uid}_refresh_ui
@@ -405,13 +388,12 @@ lvgl:
               # Top-right microphone status badge (visible only when has_mic == "true")
               - obj:
                   id: ${uid}_mic_badge
+                  styles: tile_chip_style
                   hidden: ${ 'false' if ((has_mic | default('false')) | string | lower) == 'true' else 'true' }
                   align: TOP_RIGHT
                   width: 28
                   height: 28
                   radius: 14
-                  bg_color: c_bg_p
-                  border_width: 1
                   border_color: c_green
                   pad_all: 0
                   scrollable: false
@@ -455,14 +437,14 @@ lvgl:
               - bar:
                   id: ${uid}_bar
                   align: BOTTOM_MID
-                  y: ${ (mp_tile_pad_y | int) // 2 }
+                  y: ${ (tile_pad_y | int) // 2 }
                   width: 100%
                   height: ${mp_bar_h}
                   radius: 4
                   min_value: 0
                   max_value: 100
                   value: 0
-                  bg_color: c_bg_p
+                  bg_color: c_black
                   indicator:
                     bg_color: c_blue
                     radius: 4

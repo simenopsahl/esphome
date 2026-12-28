@@ -24,7 +24,7 @@ lvgl:
       widgets:
         - button:
             id: ${uid}_btn
-            radius: 16
+            styles: tile_style
             bg_opa: ${bg_opa | default("COVER")}
             grid_cell_row_pos: ${row}
             grid_cell_column_pos: ${col | default(column)}
