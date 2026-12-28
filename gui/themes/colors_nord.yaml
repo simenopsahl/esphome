@@ -1,0 +1,70 @@
+---
+# https://esphome.io/components/display/#color
+# Global colors
+# Palette: Nord
+
+color:
+  - id: c_bg_p
+    hex: "3b4252" # 0x3b4252
+  - id: c_bg_s
+    hex: "434c5e" # 0x434c5e
+  - id: c_text_p
+    hex: "eceff4" # 0xeceff4
+  - id: c_text_s
+    hex: "e5e9f0" # 0xe5e9f0
+
+  - id: c_red
+    hex: "bf616a" # 0xbf616a
+  - id: c_green
+    hex: "8fbcbb" # 0x8fbcbb
+  - id: c_blue
+    hex: "8be9fd" # 0x8be9fd
+  - id: c_cyan
+    hex: "88c0d0" # 0x88c0d0
+  - id: c_teal
+    hex: "5e81ac" # 0x5e81ac
+  - id: c_yellow
+    hex: "ebcb8b" # 0xebcb8b
+  - id: c_orange
+    hex: "d08770" # 0xd08770
+  - id: c_magenta
+    hex: "b48ead" # 0xb48ead
+  - id: c_pink
+    hex: "d08770" # 0xd08770
+  - id: c_pink2
+    hex: "a3be8c" # 0xa3be8c
+  - id: c_purple
+    hex: "b48ead" # 0xb48ead
+  - id: c_brown
+    hex: "d08770" # 0xd08770
+
+  - id: c_gray
+    hex: "616e88" # 0x616e88
+  - id: c_dark_gray
+    hex: "4c566a" # 0x4c566a
+  - id: c_white
+    hex: "eceff4" # 0xeceff4
+  - id: c_black
+    hex: "2e3440" # 0x2e3440
+
+  - id: c_ha_icon
+    hex: "00daff" # 0x00daff
+
+# Palette documentation: https://www.nordtheme.com/docs/colors-and-palettes
+# Palette colors:
+# nord0:    #2e3440
+# nord1:    #3b4252
+# nord2:    #434c5e
+# nord3:    #4c566a
+# nord4:    #d8dee9
+# nord5:    #e5e9f0
+# nord6:    #eceff4
+# nord7:    #8fbcbb
+# nord8:    #88c0d0
+# nord9:    #81a1c1
+# nord10:   #5e81ac
+# nord11:   #bf616a
+# nord12:   #d08770
+# nord13:   #ebcb8b
+# nord14:   #b48ead
+# nord15:   #a3be8c

@@ -1,0 +1,81 @@
+---
+# https://esphome.io/components/display/#color
+# Global colors
+# Palette: Dracula
+
+color:
+  - id: c_bg_p
+    hex: "282a36" # 0x282a36
+  - id: c_bg_s
+    hex: "44475a" # 0x44475a
+  - id: c_text_p
+    hex: "f8f8f2" # 0xf8f8f2
+  - id: c_text_s
+    hex: "cfcfde" # 0xcfcfde
+
+  - id: c_red
+    hex: "ff5555" # 0xff5555
+  - id: c_green
+    hex: "50fa7b" # 0x50fa7b
+  - id: c_blue
+    hex: "8be9fd" # 0x8be9fd
+  - id: c_cyan
+    hex: "8be9fd" # 0x8be9fd
+  - id: c_teal
+    hex: "036a96" # 0x036a96
+  - id: c_yellow
+    hex: "f1fa8c" # 0xf1fa8c
+  - id: c_orange
+    hex: "ffb86c" # 0xffb86c
+  - id: c_magenta
+    hex: "ff79c6" # 0xff79c6
+  - id: c_pink
+    hex: "ff79c6" # 0xff79c6
+  - id: c_pink2
+    hex: "a3144d" # 0xa3144d
+  - id: c_purple
+    hex: "bd93f9" # 0xbd93f9
+  - id: c_brown
+    hex: "a34d14" # 0xa34d14
+
+  - id: c_gray
+    hex: "6272a4" # 0x6272a4
+  - id: c_dark_gray
+    hex: "6272a4" # 0x6272a4
+  - id: c_white
+    hex: "fffbeb" # 0xfffbeb
+  - id: c_black
+    hex: "1f1f1f" # 0x1f1f1f
+
+  - id: c_ha_icon
+    hex: "00daff" # 0x00daff
+
+# Palette documentation: https://draculatheme.com/spec
+# Palette colors: Dracula Classic
+# Background:   #282A36
+# Current Line: #6272A4
+# Selection:    #44475A
+# Foreground:   #F8F8F2
+# Comment:      #6272A4
+# Red:          #FF5555
+# Orange:       #FFB86C
+# Yellow:       #F1FA8C
+# Green:        #50FA7B
+# Cyan:         #8BE9FD
+# Purple:       #BD93F9
+# Pink:         #FF79C6
+
+
+# Palette colors: Alucard Classic
+# Background:   #FFFBEB
+# Current Line: #6C664B
+# Selection:    #CFCFDE
+# Foreground:   #1F1F1F
+# Comment:      #6C664B
+# Red:          #CB3A2A
+# Orange:       #A34D14
+# Yellow:       #846E15
+# Green:        #14710A
+# Cyan:         #036A96
+# Purple:       #644AC9
+# Pink:         #A3144D

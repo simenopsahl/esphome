@@ -1,6 +1,7 @@
 ---
 # https://esphome.io/components/display/#color
 # Global colors
+# Palette: Night Owl
 
 color:
   - id: c_bg_p
@@ -8,9 +9,9 @@ color:
   - id: c_bg_s
     hex: "1D3B53" # 0x1D3B53
   - id: c_text_p
-    hex: "FDF6E3" # 0xFDF6E3
+    hex: "d6deeb" # 0xd6deeb
   - id: c_text_s
-    hex: "EEE8D5" # 0xEEE8D5
+    hex: "c5e4fd" # 0xc5e4fd
 
   - id: c_red
     hex: "ef5350" # 0xef5350
@@ -18,23 +19,78 @@ color:
     hex: "22da6e" # 0x22da6e
   - id: c_blue
     hex: "82aaff" # 0x82aaff
+  - id: c_cyan
+    hex: "7fdbca" # 0x7fdbca
+  - id: c_teal
+    hex: "36c7b7" # 0x36c7b7
   - id: c_yellow
     hex: "ecc48d" # 0xecc48d
+  - id: c_orange
+    hex: "ffb86c" # 0xffb86c
+  - id: c_magenta
+    hex: "c792ea" # 0xc792ea
   - id: c_pink
     hex: "c792ea" # 0xc792ea
   - id: c_pink2
     hex: "7e57c2" # 0x7e57c2
   - id: c_purple
     hex: "ff2c83" # 0xff2c83
+  - id: c_brown
+    hex: "63723c" # 0x63723c
 
   - id: c_gray
-    hex: "637777" # 0x637777
-  - id: c_dark_gray
     hex: "5f7e97" # 0x5f7e97
+  - id: c_dark_gray
+    hex: "4b6479" # 0x4b6479
   - id: c_white
-    hex: "FDF6E3" # 0xFDF6E3
+    hex: "ffffff" # 0xffffff
   - id: c_black
     hex: "011627" # 0x011627
 
   - id: c_ha_icon
     hex: "00daff" # 0x00daff
+
+# Palette documentation: https://github.com/sdras/night-owl-vscode-theme
+# Palette colors: Night Owl
+# cursorColor:          #80a4c2
+# selectionBackground:  #1d3b53
+# background:           #011627
+# foreground:           #D6DEEB        
+# black:                #011627
+# blue:                 #82AAFF
+# cyan:                 #21C7A8            
+# green:                #22DA6E
+# purple:               #C792EA
+# red:                  #EF5350
+# white:                #FFFFFF
+# yellow:               #c5e478
+# brightBlack:          #575656
+# brightBlue:           #82AAFF
+# brightCyan:           #7FDBCA
+# brightGreen:          #22DA6E
+# brightPurple:         #C792EA
+# brightRed:            #EF5350
+# brightWhite:          #FFFFFF
+# brightYellow:         #FFEB95
+
+# Palette colors: Light Owl
+# cursorColor:          #90A7B2
+# selectionBackground:  #E0E0E0
+# background:           #F6F6F6
+# foreground:           #403F53
+# black:                #403F53
+# blue:                 #288ED7
+# cyan:                 #2AA298
+# green:                #08916A
+# purple:               #D6438A
+# red:                  #DE3D3B
+# white:                #F0F0F0
+# yellow:               #E0AF02
+# brightBlack:          #403F53
+# brightBlue:           #288ED7
+# brightCyan:           #2AA298
+# brightGreen:          #08916A
+# brightPurple:         #D6438A
+# brightRed:            #DE3D3B
+# brightWhite:          #979797
+# brightYellow:         #DAA011

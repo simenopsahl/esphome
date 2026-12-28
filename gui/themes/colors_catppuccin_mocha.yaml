@@ -1,0 +1,80 @@
+---
+# https://esphome.io/components/display/#color
+# Global colors
+# Palette: Catppuccin Mocha
+
+color:
+  - id: c_bg_p
+    hex: "1e1e2e" # 0x1e1e2e
+  - id: c_bg_s
+    hex: "313244" # 0x313244
+  - id: c_text_p
+    hex: "bac2de" # 0xbac2de
+  - id: c_text_s
+    hex: "a6adc8" # 0xa6adc8
+
+  - id: c_red
+    hex: "f38ba8" # 0xf38ba8
+  - id: c_green
+    hex: "a6e3a1" # 0xa6e3a1
+  - id: c_blue
+    hex: "89b4fa" # 0x89b4fa
+  - id: c_cyan
+    hex: "89dceb" # 0x89dceb
+  - id: c_teal
+    hex: "94e2d5" # 0x94e2d5
+  - id: c_yellow
+    hex: "f9e2af" # 0xf9e2af
+  - id: c_orange
+    hex: "fab387" # 0xfab387
+  - id: c_magenta
+    hex: "f2cdcd" # 0xf2cdcd
+  - id: c_pink
+    hex: "f5c2e7" # 0xf5c2e7
+  - id: c_pink2
+    hex: "b4befe" # 0xb4befe
+  - id: c_purple
+    hex: "cba6f7" # 0xcba6f7
+  - id: c_brown
+    hex: "eba0ac" # 0xeba0ac
+
+  - id: c_gray
+    hex: "6c7086" # 0x6c7086
+  - id: c_dark_gray
+    hex: "45475a" # 0x45475a
+  - id: c_white
+    hex: "cdd6f4" # 0xcdd6f4
+  - id: c_black
+    hex: "11111b" # 0x11111b
+
+  - id: c_ha_icon
+    hex: "00daff" # 0x00daff
+
+# Palette documentation: https://catppuccin.com/palette/
+# Palette colors: Catppuccin Mocha
+# Rosewater:    #f5e0dc
+# Flamingo:     #f2cdcd
+# Pink:         #f5c2e7
+# Mauve:        #cba6f7
+# Red:          #f38ba8
+# Maroon:       #eba0ac
+# Peach:        #fab387
+# Yellow:       #f9e2af
+# Green:        #a6e3a1
+# Teal:         #94e2d5
+# Sky:          #89dceb
+# Sapphire:     #74c7ec
+# Blue:         #89b4fa
+# Lavender:     #b4befe
+# Text:         #cdd6f4
+# Subtext 1:    #bac2de
+# Subtext 0:    #a6adc8
+# Overlay 2:    #9399b2
+# Overlay 1:    #7f849c
+# Overlay 0:    #6c7086
+# Surface 2:    #585b70
+# Surface 1:    #45475a
+# Surface 0:    #313244
+# Base:         #1e1e2e
+# Mantle:       #181825
+# Crust:        #11111b

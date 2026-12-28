@@ -1,0 +1,70 @@
+---
+# https://esphome.io/components/display/#color
+# Global colors
+# Palette: Solarized
+
+color:
+  - id: c_bg_p
+    hex: "073642" # 0x073642
+  - id: c_bg_s
+    hex: "586e75" # 0x586e75
+  - id: c_text_p
+    hex: "FDF6E3" # 0xFDF6E3
+  - id: c_text_s
+    hex: "EEE8D5" # 0xEEE8D5
+
+  - id: c_red
+    hex: "dc322f" # 0xdc322f
+  - id: c_green
+    hex: "859900" # 0x859900
+  - id: c_blue
+    hex: "268bd2" # 0x268bd2
+  - id: c_cyan
+    hex: "2aa198" # 0x2aa198
+  - id: c_teal
+    hex: "008080" # 0x008080
+  - id: c_yellow
+    hex: "b58900" # 0xb58900
+  - id: c_orange
+    hex: "cb4b16" # 0xcb4b16
+  - id: c_magenta
+    hex: "d33682" # 0xd33682
+  - id: c_pink
+    hex: "d33682" # 0xd33682
+  - id: c_pink2
+    hex: "b58900" # 0xb58900
+  - id: c_purple
+    hex: "6c71c4" # 0x6c71c4
+  - id: c_brown
+    hex: "cb4b16" # 0xcb4b16
+
+  - id: c_gray
+    hex: "839496" # 0x839496
+  - id: c_dark_gray
+    hex: "657b83" # 0x657b83
+  - id: c_white
+    hex: "FDF6E3" # 0xFDF6E3
+  - id: c_black
+    hex: "002b36" # 0x002b36
+
+  - id: c_ha_icon
+    hex: "00daff" # 0x00daff
+
+# Palette documentation: https://ethanschoonover.com/solarized/
+# Palette colors:
+# base03:    #002b36
+# base02:    #073642
+# base01:    #586e75
+# base00:    #657b83
+# base0:     #839496
+# base1:     #93a1a1
+# base2:     #eee8d5
+# base3:     #fdf6e3
+# yellow:    #b58900
+# orange:    #cb4b16
+# red:       #dc322f
+# magenta:   #d33682
+# violet:    #6c71c4
+# blue:      #268bd2
+# cyan:      #2aa198
+# green:     #859900

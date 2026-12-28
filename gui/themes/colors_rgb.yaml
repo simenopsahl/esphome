@@ -1,118 +1,119 @@
 ---
 # https://esphome.io/components/display/#color
 # Global colors
+# Palette: RGB
 
 color:
-  - id: c_bg_p
+  - id: c_bg_p # 0x000000
     red: 0%
     green: 0%
     blue: 0%
-  - id: c_bg_s
+  - id: c_bg_s # 0x333333
     red: 20%
     green: 20%
     blue: 20%
-  - id: c_text_p
+  - id: c_text_p # 0xFFFFFF
     red: 100%
     green: 100%
     blue: 100%
-  - id: c_text_s
+  - id: c_text_s # 0xB3B3B3
     red: 70%
     green: 70%
     blue: 70%
 
-  - id: c_red
+  - id: c_red # 0xFF0000
     red: 100%
     green: 0%
     blue: 0%
-  - id: c_green
+  - id: c_green # 0x00FF00
     red: 0%
     green: 100%
     blue: 0%
-  - id: c_blue
+  - id: c_blue # 0x0000FF
     red: 0%
     green: 0%
     blue: 100%
-  - id: c_yellow
+  - id: c_yellow # 0xFFFF00
     red: 100%
     green: 100%
     blue: 0%
-  - id: c_pink
+  - id: c_pink # 0xFF2971
     red: 100%
     green: 41%
     blue: 71%
-  - id: c_pink2
+  - id: c_pink2 # 0xFF2971
     red: 100%
     green: 41%
     blue: 71%
-  - id: c_purple
+  - id: c_purple # 0xFF00FF
     red: 100%
     green: 0%
     blue: 100%
 
-  - id: c_gray
+  - id: c_gray # 0x808080
     red: 50%
     green: 50%
     blue: 50%
-  - id: c_dark_gray
+  - id: c_dark_gray # 0x555555
     red: 33%
     green: 33%
     blue: 33%
-  - id: c_white
+  - id: c_white # 0xFFFFFF
     red: 100%
     green: 100%
     blue: 100%
-  - id: c_black
+  - id: c_black # 0x000000
     red: 0%
     green: 0%
     blue: 0%
 
-  - id: c_ha_icon
+  - id: c_ha_icon # 0x00DAFF
     red: 50%
     green: 100%
     blue: 83%
 
-  - id: c_cyan
+  - id: c_cyan # 0x00FFFF
     red: 0%
     green: 100%
     blue: 100%
-  - id: c_magenta
+  - id: c_magenta # 0xFF00FF
     red: 100%
     green: 0%
     blue: 100%
 
-  - id: c_gold
+  - id: c_gold # 0xFFD400
     red: 100%
     green: 84%
     blue: 0%
-  - id: c_orange
+  - id: c_orange # 0xFFA500
     red: 100%
     green: 65%
     blue: 0%
-  - id: c_orangered
+  - id: c_orangered # 0xFF4500
     red: 100%
     green: 27%
     blue: 0%
-  - id: c_darkorange
+  - id: c_darkorange # 0xFF8C00
     red: 100%
     green: 55%
     blue: 0%
-  - id: c_slateblue
+  - id: c_slateblue # 0x7A69ED
     red: 48%
     green: 41%
     blue: 93%
-  - id: c_deepskyblue
+  - id: c_deepskyblue # 0x00BFFF
     red: 0%
     green: 75%
     blue: 100%
-  - id: c_aquamarine
+  - id: c_aquamarine # 0x50FF53
     red: 50%
     green: 100%
     blue: 83%
-  - id: c_springgreen
+  - id: c_springgreen # 0x00FF80
     red: 0%
     green: 100%
     blue: 50%
-  - id: c_chartreuse
+  - id: c_chartreuse # 0x80FF00
     red: 50%
     green: 100%
     blue: 0%
