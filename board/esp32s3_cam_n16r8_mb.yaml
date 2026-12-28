@@ -12,6 +12,8 @@ substitutions:
     model: "ESP32-S3-Cam MB"
     board: esp32s3_cam_n16r8_mb
     rmt_symbols_block: 48
+    camera: "true"
+    psram: "true"
     framework:
       type: esp-idf
   extension:

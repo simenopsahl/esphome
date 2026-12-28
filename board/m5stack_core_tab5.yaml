@@ -46,6 +46,7 @@ substitutions:
     model: "M5Stack Core Tab5"
     board: m5stack_core_tab5
     rmt_symbols_block: 48
+    camera: "true"
     rtc: "true"
     psram: "true"
     framework:

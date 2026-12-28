@@ -18,6 +18,8 @@ substitutions:
     model: "M5Stack Unit CamS3"
     board: m5stack_unit_cams3
     rmt_symbols_block: 48
+    camera: "true"
+    psram: "true"
     framework:
       type: esp-idf
   extension:

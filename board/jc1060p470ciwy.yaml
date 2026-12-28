@@ -41,6 +41,9 @@ substitutions:
     model: 'Guition 7.0"'
     board: jc1060p470ciwy
     rmt_symbols_block: 48
+    camera: "true"
+    rtc: "true"
+    psram: "true"
     framework:
       type: esp-idf
     psram: 'true'

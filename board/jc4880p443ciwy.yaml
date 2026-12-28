@@ -33,6 +33,8 @@ substitutions:
     model: 'Guition 4,3"'
     board: jc4880p443ciwy
     rmt_symbols_block: 48
+    camera: "true"
+    psram: "true"
     framework:
       type: esp-idf
     psram: 'true'

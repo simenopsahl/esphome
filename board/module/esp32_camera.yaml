@@ -2,6 +2,8 @@
 # https://esphome.io/components/esp32_camera/
 
 substitutions:
+  device:
+    camera: "true"
   module:
     camera:
       model: ""

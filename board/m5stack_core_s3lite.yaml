@@ -45,6 +45,7 @@ substitutions:
     model: "M5Stack Core S3-Lite"
     board: m5stack_core_s3lite
     rmt_symbols_block: 48
+    camera: "true"
     rtc: "true"
     psram: "true"
     framework:

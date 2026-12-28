@@ -49,10 +49,6 @@ substitutions:
           mic: ${pin.ext.mbus.p26}
           spk: ${pin.ext.mbus.p23}
 
-# The ES8388 DAC and ADC share BCLK/LRCLK pins, so we use two I2S ports over
-# the shared clock lines:
-#   - i2s_input  = MIC bus, I2S master (drives MCLK/BCLK/LRCLK continuously)
-#   - i2s_output = SPEAKER bus, I2S slave (reads the mic's clocks)
 packages:
   mic_common: !include common_mic.yaml
 
@@ -70,6 +66,10 @@ m5module_audio:
   headphone_mode: ctia # ctia (0x00, modern global/Apple/Android standard) or omtp (0x01, legacy Nokia/China)
   update_interval: 500ms
 
+# The ES8388 DAC and ADC share BCLK/LRCLK pins, so we use two I2S ports over
+# the shared clock lines:
+#   - i2s_input  = MIC bus, I2S master (drives MCLK/BCLK/LRCLK continuously)
+#   - i2s_output = SPEAKER bus, I2S slave (reads the mic's clocks)
 i2s_audio:
   - id: i2s_input
     i2s_mclk_pin: ${pin.module.stack_audio.audio.i2s_mclk}

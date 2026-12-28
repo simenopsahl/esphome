@@ -12,6 +12,8 @@ substitutions:
     model: "Freenove S3-Cam"
     board: esp32s3_cam_n16r8_freenove
     rmt_symbols_block: 48
+    camera: "true"
+    psram: "true"
     framework:
       type: esp-idf
   extension:
