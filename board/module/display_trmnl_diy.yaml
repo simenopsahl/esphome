@@ -1,4 +1,4 @@
-labels: [SPI, display, ePaper]
+labels: [SPI, display, ePaper, gpio_input, battery]
 ---
 # Schematic reference: "esphome/pinmap/schematics/Seeed reTerminal diy.pdf"
 # https://wiki.seeedstudio.com/ogdiy_kit_works_with_esphome/#demo-3-comprehensive-example

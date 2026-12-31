@@ -1,4 +1,4 @@
-labels: [es8311, audio]
+labels: [es8311, audio, speaker, microphone]
 ---
 # Audio hardware definitions for Guition ESP32-P4 4.3" (JC4880P443C_I_W_Y)
 # DAC / Codec: ES8311 (addr 0x18 on i2c_internal)

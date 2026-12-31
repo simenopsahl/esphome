@@ -1,4 +1,4 @@
-labels: [esp32s3, psram, display, i2c]
+labels: [esp32s3, psram, LCD, display, touch, i2c]
 ---
 # Schematic reference: "esphome/pinmap/schematics/esp32s3 8048s043 main.png"
 # + "esphome/pinmap/schematics/esp32s3 4827s043 peripherals.png"

@@ -1,4 +1,4 @@
-labels: [esp32, psram, ST7789V, MPU6050, motion, display, i2c]
+labels: [esp32, psram, ST7789V, MPU6050, IMU, display, i2c]
 ---
 # https://community.home-assistant.io/t/installing-esphome-on-geekmagic-smart-weather-clock-smalltv-pro/618029/
 # Base functions for:

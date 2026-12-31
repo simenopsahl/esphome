@@ -1,4 +1,4 @@
-labels: [SPI, display, ePaper]
+labels: [SPI, display, ePaper, gpio_input, battery, SHT40, temperature, humidity, PCF8563, RTC, microphone]
 ---
 # Schematic reference: "esphome/pinmap/schematics/Seeed reTerminal e1002.pdf"
 # https://wiki.seeedstudio.com/reterminal_e10xx_with_esphome/#basic-for-drawing-in-esphome

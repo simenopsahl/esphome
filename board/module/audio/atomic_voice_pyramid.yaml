@@ -1,4 +1,4 @@
-labels: [es8311, speaker, i2s_audio, light]
+labels: [es8311, speaker, microphone, i2s_audio, light]
 ---
 # https://docs.m5stack.com/en/atom/Voice_Pyramid
 # Audio functions for:

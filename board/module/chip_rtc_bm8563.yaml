@@ -1,4 +1,4 @@
-lables: [BM8563, RTC, i2c]
+labels: [BM8563, RTC, i2c]
 ---
 # https://esphome.io/components/time/bm8563/
 # BM8563 / PCF8563 RTC

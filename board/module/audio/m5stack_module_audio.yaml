@@ -1,4 +1,4 @@
-labels: [es8388, audio]
+labels: [es8388, audio, speaker, microphone, light]
 ---
 # https://docs.m5stack.com/en/module/Module_Audio
 # Schematic reference: "esphome/pinmap/schematics/addon M5Stack Module Audio.pdf"

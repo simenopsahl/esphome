@@ -72,4 +72,4 @@ Split-configuration ESPHome repo for ESP32/ESP8266/S3/P4/C3/C6 devices (M5Stack,
 
 - **Git / GitHub**: Repo `simenopsahl/esphome` (`main`). Commit verified changes via `github-mcp-server` or local `git` (`BypassSandbox: true` on SMB). Never stage `secrets.yaml`, `.host-sdl*`, or local `build_path` overrides.
 - **Proxmox (`proxmox`)**: `thinkstation` (`192.168.68.101`); inspect `pve-esphome` LXC (`vmid: 110` @ `192.168.68.110`) if remote builds stall.
-- **Skills (`.agents/skills/`)**: `esphome-validate`, `esphome-new-device`, `esphome-add-board`, `esphome-update`.
+- **Skills (`.agents/skills/`)**: `esphome-validate`, `esphome-new-device`, `esphome-add-board`, `esphome-update`, `esphome-labels`.

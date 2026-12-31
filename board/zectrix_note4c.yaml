@@ -1,4 +1,4 @@
-labels: [esp32s3, ePaper, display]
+labels: [esp32s3, psram, ePaper, display, gpio_input, battery, RTC]
 ---
 # https://wiki.zectrix.com/en/hardware/note4c/quick-start
 # ESP-IDF Firmwares

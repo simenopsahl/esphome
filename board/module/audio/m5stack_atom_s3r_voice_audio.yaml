@@ -1,4 +1,4 @@
-labels: [es8311, audio]
+labels: [es8311, audio, speaker, microphone]
 ---
 # Audio hardware definitions for M5Stack Atom EchoS3R / Voice S3R
 # DAC / Codec: ES8311 on ${module.internal.i2c_bus}

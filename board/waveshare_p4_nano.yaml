@@ -1,4 +1,4 @@
-labels: [esp32p4, psram, i2c, ethernet, mipi_csi, mipi_dsi]
+labels: [esp32p4, psram, i2c, ethernet]
 ---
 # https://docs.waveshare.com/ESP32-P4-NANO
 # https://www.waveshare.com/wiki/ESP32-P4-Nano-StartPage

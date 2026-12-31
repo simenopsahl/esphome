@@ -1,3 +1,5 @@
+labels: [esp32, presence, illuminance, temperature, humidity]
+---
 # Personal settings for Everything Presence Pro
 # https://github.com/EverythingSmartHome/everything-presence-pro
 # https://docs.everythingsmart.io/s/products/doc/everything-presence-pro-nh3fIXmow9

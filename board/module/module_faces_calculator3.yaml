@@ -1,4 +1,4 @@
-labels: [input, i2c]
+labels: [gpio_button, i2c]
 ---
 # https://docs.m5stack.com/en/faces/Faces_Calculator3
 # Schematic reference: "esphome/pinmap/schematics/addon M5Stack Faces Calculator3.pdf"

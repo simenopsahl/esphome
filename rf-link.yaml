@@ -1,3 +1,5 @@
+labels: [esp8266, radio]
+---
 packages:
   # --- COMMON PACKAGES ---
   <<: !include_dir_named common

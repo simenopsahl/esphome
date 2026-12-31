@@ -1,4 +1,4 @@
-labels: [es8311, es7210, audio]
+labels: [es8311, es7210, audio, speaker, microphone]
 ---
 # https://github.com/MichalZaniewicz/esphome-waveshare-esp32-s3-audio-va/blob/main/base/core.yaml
 # Audio functions for Waveshare ESP32S3 Audio Board

@@ -1,3 +1,5 @@
+labels: [CO2]
+---
 substitutions:
   name: everything-presence-pro-6997c4
   friendly_name: EPP-6997c4

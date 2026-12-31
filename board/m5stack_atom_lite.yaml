@@ -1,4 +1,4 @@
-labels: [esp32, SK6812, RGB]
+labels: [esp32, SK6812, RGB, gpio_input]
 ---
 # https://docs.m5stack.com/en/core/ATOM%20Lite
 # Schematic reference: "esphome/pinmap/schematics/esp32 M5Stack Atom Lite.webp"

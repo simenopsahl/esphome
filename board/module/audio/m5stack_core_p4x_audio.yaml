@@ -1,4 +1,4 @@
-labels: [es8311, es7210, audio]
+labels: [es8311, es7210, audio, speaker, microphone]
 ---
 # Shared audio hardware definitions for M5Stack CoreP4X:
 # DAC / Codec: ES8311 (addr 0x18 on i2c_internal)

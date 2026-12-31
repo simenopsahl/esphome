@@ -1,4 +1,4 @@
-labels: [esp32s3, BM8563, RTC, SCD40, CO2, temperature, humidity, SEN55, particulates, VOC, ePaper, display, i2c]
+labels: [esp32s3, BM8563, RTC, SCD40, CO2, temperature, humidity, SEN55, particulates, VOC, ePaper, display, gpio_input, battery, i2c]
 ---
 # https://docs.m5stack.com/en/core/Air_Quality
 # Schematic reference: "esphome/pinmap/schematics/esp32s3 M5Stack AirQuality.pdf"

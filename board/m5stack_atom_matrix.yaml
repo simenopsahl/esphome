@@ -1,4 +1,4 @@
-labels: [esp32, WS2812, RGB, RMT_LED, display]
+labels: [esp32, WS2812, RGB, RMT_LED, display, gpio_input]
 ---
 # https://docs.m5stack.com/en/core/Atom-Matrix_v1.1
 # Schematic reference: "esphome/pinmap/schematics/esp32 M5Stack Atom Matrix.png"

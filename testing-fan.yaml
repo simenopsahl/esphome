@@ -1,3 +1,5 @@
+labels: [esp32]
+---
 substitutions:
   devicename: testing-fan
 

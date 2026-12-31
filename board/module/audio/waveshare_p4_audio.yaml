@@ -1,4 +1,4 @@
-labels: [es8311, audio]
+labels: [es8311, audio, speaker, microphone]
 ---
 # Shared audio hardware definitions for Waveshare ESP32-P4 boards:
 # - Waveshare ESP32-P4-NANO (Rev 3.1)
