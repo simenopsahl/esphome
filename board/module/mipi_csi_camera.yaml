@@ -1,0 +1,52 @@
+labels: [mipi_csi, camera]
+---
+# https://esphome.io/components/mipi_csi/
+#
+# Shared optional MIPI-CSI camera module for ESP32-P4 boards.
+# Included conditionally from board YAMLs via:
+#   camera: !include
+#     file: module/mipi_csi_camera.yaml
+#     condition: ${feature_camera_enabled | default("false")}
+#
+# Enable in a root device YAML using either style:
+#   substitutions:
+#     feature_camera_enabled: "true"
+# or:
+#   packages:
+#     board: !include
+#       file: board/<board>.yaml
+#       vars:
+#         feature_camera_enabled: "true"
+
+packages:
+  ov02c10: !include
+    file: mipi_csi_ov02c10.yaml
+    condition: ${ module.camera.sensor | default("") == "ov02c10" }
+
+substitutions:
+  device:
+    camera: "true"
+  module:
+    camera:
+      sensor: sc202cs
+      i2c_bus: i2c_internal
+      sccb_frequency: 400kHz
+      pixel_format: RGB565
+      resolution: 1280x720
+      jpeg_quality: 40
+      max_framerate: 5fps
+      idle_framerate: 0.1fps
+      frame_buffer_count: 2
+
+mipi_csi:
+  id: cam_mipi_csi
+  name: "Camera"
+  sensor: ${module.camera.sensor}
+  i2c_id: ${module.camera.i2c_bus}
+  sccb_frequency: ${module.camera.sccb_frequency}
+  resolution: ${module.camera.resolution}
+  pixel_format: ${module.camera.pixel_format}
+  jpeg_quality: ${module.camera.jpeg_quality}
+  framerate: ${module.camera.max_framerate}
+  idle_framerate: ${module.camera.idle_framerate}
+  frame_buffer_count: ${module.camera.frame_buffer_count}

@@ -1,0 +1,8 @@
+# Local ESP-IDF OV02C10 sensor driver (pulled conditionally by mipi_csi_camera.yaml when sensor == ov02c10).
+external_components:
+  - source:
+      type: local
+      path: components
+    components: [ ov02c10_sensor ]
+
+ov02c10_sensor:

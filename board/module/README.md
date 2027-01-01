@@ -55,7 +55,7 @@ For I2S codecs, microphones, and Voice Assistant audio bases, see [`audio/README
 | :--- | :--- |
 | `chip_imu_bmi270.yaml` / `chip_imu_bmm150.yaml` / `chip_imu_mpu6886.yaml` | IMU orientation, accel, gyro, and optional BMM150 magnetometer |
 | `chip_rtc_bm8563.yaml`, `chip_temp_bme280.yaml`, `chip_as3u_mic_pdm.yaml` | Onboard BM8563 RTC, BME280, and AtomS3U PDM mic |
-| `esp32_camera.yaml`, `seeed_xiao_sense.yaml`, `ai_on_the_edge/` | Camera capture components and water-meter OCR subsystem |
+| `esp32_camera.yaml`, `mipi_csi_camera.yaml` (+ `mipi_csi_ov02c10.yaml`), `seeed_xiao_sense.yaml`, `ai_on_the_edge/` | Camera capture components (opt-in `feature_camera_enabled: "true"` for ESP32-P4 MIPI-CSI) and water-meter OCR subsystem |
 | `display_dsi_43_800x480.yaml`, `display_dsi_50_800x480.yaml` | 4.3" / 5.0" MIPI DSI display + GT911 touch overlays |
 | `display_reterminal_e1001.yaml` / `_e1002.yaml` / `_e1003.yaml`, `display_trmnl_diy.yaml` | Seeed reTerminal E1001 (`7.5"` Mono), E1002 (`7.3"` Spectra 6), E1003 (`10.3"` Gray16 + GT911), and TRMNL DIY kits on XIAO ESP32S3 Plus |
 | `fujitsu_ac.yaml` | Fujitsu AC UART controller |

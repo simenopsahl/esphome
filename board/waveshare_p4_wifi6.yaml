@@ -13,10 +13,14 @@ packages:
   pins: !include pins/waveshare_p4_wifi6.yaml
   i2c_int: !include extension/internal_i2c.yaml
   audio: !include
-    file: module/audio/${feature.audio.hardware_module | default("waveshare_p4_audio.yaml")}
+    file: module/audio/${feature.audio.hardware_module | default(feature_audio_module)}
     condition: ${feature_audio_enabled | default("false")}
+  camera: !include
+    file: module/mipi_csi_camera.yaml
+    condition: ${feature_camera_enabled | default("false")}
 
 substitutions:
+  feature_audio_module: waveshare_p4_audio.yaml
   extension:
     i2c:
       internal:
@@ -25,6 +29,7 @@ substitutions:
     model: 'Waveshare P4-Wifi6'
     board: waveshare_p4_wifi6
     rmt_symbols_block: 48
+    camera: ${(feature_camera_enabled | default("false")) | string | lower}
     framework:
       type: esp-idf
     psram: 'true'

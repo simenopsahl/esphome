@@ -1,4 +1,4 @@
-labels: [esp32p4, psram, ST7121, display, touch, RX8130CE, camera, microphone, speaker, battery]
+labels: [esp32p4, psram, ST7121, display, touch, RX8130CE, microphone, speaker, battery]
 ---
 # https://docs.m5stack.com/en/core/Tab5
 # Schematic reference: "esphome/pinmap/schematics/esp32p4 M5Stack Core Tab5.pdf"
@@ -20,18 +20,24 @@ packages:
   i2c_int: !include extension/internal_i2c.yaml
   imu: !include module/chip_imu_bmi270.yaml
   audio: !include
-    file: module/audio/${feature.audio.hardware_module | default("m5stack_core_tab5_audio.yaml")}
+    file: module/audio/${feature.audio.hardware_module | default(feature_audio_module)}
     condition: ${feature_audio_enabled | default("false")}
+  camera: !include
+    file: module/mipi_csi_camera.yaml
+    condition: ${feature_camera_enabled | default("false")}
 
 substitutions:
   screen_width: "720"
   screen_height: "1280"
   time_timezone: "Europe/Oslo"
   mbus_i2c_shared: "false"
+  feature_audio_module: m5stack_core_tab5_audio.yaml
   module:
     internal:
       i2c_bus: i2c_internal
     camera:
+      sensor: sc202cs # Tab5 SC2356 is compatible with built-in SC202CS driver (PID 0xEB52, addr 0x36)
+      i2c_bus: ${module.internal.i2c_bus}
       pixel_format: RGB565
       resolution: 1280x720
       jpeg_quality: 40
@@ -46,7 +52,7 @@ substitutions:
     model: "M5Stack Core Tab5"
     board: m5stack_core_tab5
     rmt_symbols_block: 48
-    camera: "true"
+    camera: ${(feature_camera_enabled | default("false")) | string | lower}
     rtc: "true"
     psram: "true"
     framework:
@@ -68,6 +74,19 @@ esphome:
     - priority: 800
       then:
         - rx8130.read_time:
+    - priority: 700
+      then:
+        - if:
+            condition:
+              lambda: |-
+                return std::string("${(feature_camera_enabled | default('false')) | string | lower}") == "true";
+            then:
+              # Match mipi_csi::pulse_reset (10 ms LOW -> 20 ms HIGH) before mipi_csi::setup() (priority 600).
+              # When camera is disabled, cam_reset stays LOW to hold SC2356 in hardware reset.
+              - switch.turn_off: cam_reset
+              - delay: 10ms
+              - switch.turn_on: cam_reset
+              - delay: 20ms
 
 esp32:
 # ESP32-P4NRW32@RISC-V 32-bit Dual-core 360MHz + LP Single-core 40MHz
@@ -242,23 +261,8 @@ touchscreen:
 #          format: Touch %d at (%d, %d)
 #          args: [ 'touch->id', 'touch->x', 'touch->y' ]
 
-mipi_csi:
-  id: cam_mipi_csi
-  name: "Camera"
-  sensor: sc202cs # Tab5 SC2356 is compatible with built-in SC202CS driver (PID 0xEB52, addr 0x36)
-  i2c_id: ${module.internal.i2c_bus}
-  sccb_frequency: 400kHz
-  reset_pin:
-    pi4ioe5v6408: hub_pi4ioe1
-    number: 6
-  # No power_pin (1.8V U10 & 2.8V U11 LDOs are always-on)
-  # No external_clock (dedicated onboard 24MHz oscillator X2; R27/R109 to GPIO36 are NC)
-  resolution: ${module.camera.resolution}
-  pixel_format: ${module.camera.pixel_format}
-  jpeg_quality: ${module.camera.jpeg_quality}
-  framerate: ${module.camera.max_framerate}
-  idle_framerate: ${module.camera.idle_framerate}
-  frame_buffer_count: ${module.camera.frame_buffer_count}
+# MIPI-CSI camera (SC2356 via SC202CS driver; onboard 24MHz oscillator X2, no power_pin)
+# is included via module/mipi_csi_camera.yaml when feature_camera_enabled == "true".
 
 binary_sensor:
   - platform: touchscreen
@@ -290,6 +294,14 @@ binary_sensor:
     disabled_by_default: true
 
 switch:
+  - platform: gpio
+    id: cam_reset
+    internal: true
+    pin:
+      pi4ioe5v6408: hub_pi4ioe1
+      number: 6
+    restore_mode: ALWAYS_OFF
+
   - platform: gpio
     id: wifi_power
     name: "WiFi Power"

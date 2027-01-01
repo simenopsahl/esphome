@@ -1,4 +1,4 @@
-labels: [esp32p4, psram, JC4880P443, LCD, display, touch, camera, i2c]
+labels: [esp32p4, psram, JC4880P443, LCD, display, touch, i2c]
 ---
 # https://github.com/agillis/esphome-modular-lvgl-buttons/blob/main/hardware/guition-esp32-p4-jc4880p443.yaml
 # Schematic reference: "esphome/pinmap/schematics/esp32p4 jc4880p443.pdf"
@@ -11,18 +11,23 @@ packages:
   pins: !include pins/jc4880p443ciwy.yaml
   i2c_int: !include extension/internal_i2c.yaml
   audio: !include
-    file: module/audio/${feature.audio.hardware_module | default("jc4880p443ciwy_audio.yaml")}
+    file: module/audio/${feature.audio.hardware_module | default(feature_audio_module)}
     condition: ${feature_audio_enabled | default("false")}
+  camera: !include
+    file: module/mipi_csi_camera.yaml
+    condition: ${feature_camera_enabled | default("false")}
 
 substitutions:
   screen_width: "480"
   screen_height: "800"
+  feature_audio_module: jc4880p443ciwy_audio.yaml
   extension:
     i2c:
       internal:
         frequency: 400kHz
   module:
     camera:
+      sensor: ov02c10
       pixel_format: RGB565
       resolution: 1288x728 # Supported by OV02C10 driver: 1920x1080 (2-lane, full FOV) or 1288x728 (1-lane, center crop)
       jpeg_quality: 40
@@ -33,11 +38,10 @@ substitutions:
     model: 'Guition 4,3"'
     board: jc4880p443ciwy
     rmt_symbols_block: 48
-    camera: "true"
+    camera: ${(feature_camera_enabled | default("false")) | string | lower}
     psram: "true"
     framework:
       type: esp-idf
-    psram: 'true'
     screen:
       width: ${screen_width}
       height: ${screen_height}
@@ -162,27 +166,8 @@ touchscreen:
           format: Touch %d at (%d, %d)
           args: [ 'touch.id', 'touch.x', 'touch.y' ]
 
-external_components:
-  - source:
-      type: local
-      path: components
-    components: [ ov02c10_sensor ]
-
-ov02c10_sensor:
-
-mipi_csi:
-  id: cam_mipi_csi
-  name: "Camera"
-  sensor: ov02c10
-  i2c_id: i2c_internal
-  sccb_frequency: 400kHz
-  # Onboard 24 MHz oscillator; CSI_IO0 is pulled up to 3V3 (R28) and CSI_IO1 is NC (no reset/power GPIOs wired).
-  resolution: ${module.camera.resolution}
-  pixel_format: ${module.camera.pixel_format}
-  jpeg_quality: ${module.camera.jpeg_quality}
-  framerate: ${module.camera.max_framerate}
-  idle_framerate: ${module.camera.idle_framerate}
-  frame_buffer_count: ${module.camera.frame_buffer_count}
+# MIPI-CSI camera (OV02C10, onboard 24 MHz oscillator; no reset/power GPIOs wired)
+# is included via module/mipi_csi_camera.yaml when feature_camera_enabled == "true".
 
 # Special LVGL settings required for this display
 lvgl:
