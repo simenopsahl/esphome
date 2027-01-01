@@ -44,7 +44,6 @@ packages:
   tile_t22_temp_sensor: !include
     file: gui/tiles/sensor/remote.yaml
     vars:
-      page_id: page_dashboard
       uid: tile_t22_temp
       row: 1
       col: 1

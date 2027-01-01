@@ -37,7 +37,7 @@ lvgl:
                   id: ${uid}_icon
                   align: TOP_LEFT
                   text: ${icon}
-                  text_font: ${icon_font | default("mdi_md")}
+                  text_font: ${icon_font | default("mdi_sm")}
                   text_color: ${icon_color | default("c_blue")}
               - label:
                   id: ${uid}_label

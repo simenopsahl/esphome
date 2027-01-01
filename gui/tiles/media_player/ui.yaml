@@ -383,7 +383,7 @@ lvgl:
                   id: ${uid}_icon
                   align: TOP_LEFT
                   text: "\U000F057E" # volume-high
-                  text_font: ${icon_font | default("mdi_md")}
+                  text_font: ${icon_font | default("mdi_sm")}
                   text_color: c_blue
               # Top-right microphone status badge (visible only when has_mic == "true")
               - obj:

@@ -33,7 +33,6 @@ packages:
   tile_airq_sensor: !include
     file: gui/tiles/text_sensor/remote.yaml
     vars:
-      page_id: page_dashboard
       uid: tile_airq
       row: 1
       col: 0
@@ -44,7 +43,6 @@ packages:
   tile_room_temp_sensor: !include
     file: gui/tiles/sensor/remote.yaml
     vars:
-      page_id: page_dashboard
       uid: tile_room_temp
       row: 1
       col: 1
@@ -73,7 +71,7 @@ substitutions:
     internal:
       i2c_bus: i2c_mbus
   display:
-    home_page: page_dashboard
+    home_page: page_temperature
 
 esphome:
   comment: ${device.model} @ ${device.location}

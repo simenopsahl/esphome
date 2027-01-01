@@ -1,7 +1,7 @@
 # LVGL device status page
 
 # Copy sensors to update lvgl
-text_sensor:	
+text_sensor:
   - platform: copy
     source_id: sensor_ip_address
     id: sensor_ip_address_copy

@@ -716,7 +716,7 @@ lvgl:
                   id: ${uid}_icon
                   align: TOP_LEFT
                   text: "${icon | default('\U000F0335')}"
-                  text_font: ${icon_font | default("mdi_md")}
+                  text_font: ${icon_font | default("mdi_sm")}
                   text_color: c_text_s
               # Top-right live color swatch dot (visible when on and RGB/CCT supported)
               - obj:

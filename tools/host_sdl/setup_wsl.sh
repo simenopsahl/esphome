@@ -6,7 +6,7 @@
 #   Default version matches the ESPHome CLI used for the real devices.
 set -euo pipefail
 
-VERSION="${1:-2026.12.2}"
+VERSION="${1:-2026.12.3}"
 VENV="${ESPHOME_VENV:-$HOME/.venvs/esphome}"
 
 need=()

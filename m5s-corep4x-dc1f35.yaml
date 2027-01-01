@@ -17,7 +17,8 @@ packages:
   colors: !include gui/themes/colors_night_owl.yaml
   lvgl: !include gui/main.yaml
 
-  # --- LVGL WIDGET PACKAGES ---
+  # --- LVGL PACKAGES ---
+  printer_3d_page: !include gui/pages/3d_printer/main.yaml
   room_temperature_widget_sensors: !include { file: gui/functions/number_sensor.yaml, vars: {
     uid: room_temp_value,
     entity_id: sensor.t22_temperature
@@ -25,6 +26,7 @@ packages:
   tile_clock: !include
     file: gui/tiles/clock/time_button.yaml
     vars:
+      page_id: page_dashboard
       uid: tile_time
       row: 0
       col: 0
@@ -44,11 +46,13 @@ packages:
   tile_imu: !include
     file: gui/tiles/imu/local.yaml
     vars:
+      page_id: page_dashboard
       row: 1
       col: 0
   tile_light: !include
     file: gui/tiles/light/local.yaml
     vars:
+      page_id: page_dashboard
       uid: tile_led_light
       row: 1
       col: 1
@@ -64,12 +68,14 @@ packages:
   tile_backlight: !include
     file: gui/tiles/light/backlight.yaml
     vars:
+      page_id: page_dashboard
       uid: tile_backlight
       row: 2
       col: 0
   tile_audio: !include
     file: gui/tiles/media_player/local.yaml
     vars:
+      page_id: page_dashboard
       uid: tile_audio
       row: 2
       col: 1
@@ -104,6 +110,7 @@ lvgl:
     - <<: !include
         file: gui/pages/grid_dashboard/page.yaml
         vars:
+          page_id: page_dashboard
           page_title: "Kontrollpanel"
           layout: 3x2
 

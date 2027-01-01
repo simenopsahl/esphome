@@ -34,7 +34,6 @@ packages:
   tile_vvb_temp_sensor: !include
     file: gui/tiles/sensor/remote.yaml
     vars:
-      page_id: page_dashboard
       uid: tile_vvb_temp
       row: 1
       col: 0
@@ -47,7 +46,6 @@ packages:
   tile_room_temp_sensor: !include
     file: gui/tiles/sensor/remote.yaml
     vars:
-      page_id: page_dashboard
       uid: tile_room_temp
       row: 1
       col: 1

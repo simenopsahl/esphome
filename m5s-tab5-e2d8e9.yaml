@@ -14,6 +14,7 @@ packages:
   lvgl: !include gui/main.yaml
 
   # --- LVGL WIDGET PACKAGES ---
+  printer_3d_page: !include gui/pages/3d_printer/main.yaml
   tile_climate: !include
     file: gui/tiles/climate/remote.yaml
     vars:
@@ -28,7 +29,6 @@ packages:
   tile_outdoor_temp_sensor: !include
     file: gui/tiles/sensor/remote.yaml
     vars:
-      page_id: page_dashboard
       uid: tile_outdoor_temp
       row: 2
       col: 0
@@ -46,7 +46,6 @@ packages:
   tile_t22_temp_sensor: !include
     file: gui/tiles/sensor/remote.yaml
     vars:
-      page_id: page_dashboard
       uid: tile_t22_temp
       row: 2
       col: 2
@@ -72,6 +71,7 @@ packages:
   }}
 
 substitutions:
+  feature_camera_enabled: true
   common:
     log_level: DEBUG
 #    log_baud_rate: "115200"
