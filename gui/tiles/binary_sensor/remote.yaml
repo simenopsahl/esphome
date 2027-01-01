@@ -23,7 +23,7 @@ lvgl:
     - id: !extend ${page_id | default("page_dashboard")}
       widgets:
         - obj:
-            id: ${uid}_card
+            id: ${uid | default('tile_binary_sensor_remote')}_card
             styles: tile_style
             grid_cell_column_pos: ${col}
             grid_cell_row_pos: ${row}
@@ -41,7 +41,7 @@ lvgl:
                   time: 200ms
             widgets:
               - label:
-                  id: ${uid}_icon
+                  id: ${uid | default('tile_binary_sensor_remote')}_icon
                   align: TOP_LEFT
                   text: ${icon}
                   text_font: ${icon_font | default("mdi_sm")}
@@ -60,13 +60,13 @@ lvgl:
                     pad_row: 2
                   widgets:
                     - label:
-                        id: ${uid}_state
+                        id: ${uid | default('tile_binary_sensor_remote')}_state
                         text: "--"
                         text_font: ${state_font | default("font_xl")}
                         text_color: c_text_s
                         text_align: CENTER
                     - label:
-                        id: ${uid}_label
+                        id: ${uid | default('tile_binary_sensor_remote')}_label
                         text: ${title}
                         text_font: ${title_font | default("font_sm")}
                         text_color: c_text_s
@@ -76,7 +76,7 @@ lvgl:
 
 binary_sensor:
   - platform: homeassistant
-    id: ${uid}_ha_binary
+    id: ${uid | default('tile_binary_sensor_remote')}_ha_binary
     entity_id: ${entity_id}
     on_state:
       - if:
@@ -84,18 +84,18 @@ binary_sensor:
             lambda: 'return x;'
           then:
             - lvgl.label.update:
-                id: ${uid}_icon
+                id: ${uid | default('tile_binary_sensor_remote')}_icon
                 text_color: ${icon_color_on | default("c_yellow")}
             - lvgl.label.update:
-                id: ${uid}_state
+                id: ${uid | default('tile_binary_sensor_remote')}_state
                 text: ${state_on | default("PÅ")}
                 text_color: c_text_p
           else:
             - lvgl.label.update:
-                id: ${uid}_icon
+                id: ${uid | default('tile_binary_sensor_remote')}_icon
                 text_color: c_text_s
             - lvgl.label.update:
-                id: ${uid}_state
+                id: ${uid | default('tile_binary_sensor_remote')}_state
                 text: ${state_off | default("AV")}
                 text_color: c_text_s
 

@@ -22,7 +22,7 @@ packages:
     file: ui.yaml
     vars:
       page_id: ${page_id | default("page_dashboard")}
-      uid: ${uid}
+      uid: ${uid | default('tile_light_remote')}
       row: ${row}
       col: ${col}
       row_span: ${row_span | default("1")}
@@ -33,23 +33,23 @@ packages:
 
 globals:
   # True when HA provides a valid hs_color attribute (rgb_color acts as fallback).
-  - id: ${uid}_hs_valid
+  - id: ${uid | default('tile_light_remote')}_hs_valid
     type: bool
     initial_value: 'false'
 
 binary_sensor:
   - platform: homeassistant
-    id: ${uid}_ha_state
+    id: ${uid | default('tile_light_remote')}_ha_state
     entity_id: ${ entity_id | default(('light.' ~ (light_id | default(''))) if ('.' not in (light_id | default(''))) else (light_id | default(''))) }
     trigger_on_initial_state: true
     on_state:
       - lambda: |-
-          id(${uid}_is_on) = x;
-      - script.execute: ${uid}_sync_ui
+          id(${uid | default('tile_light_remote')}_is_on) = x;
+      - script.execute: ${uid | default('tile_light_remote')}_sync_ui
 
 text_sensor:
   - platform: homeassistant
-    id: ${uid}_ha_brightness
+    id: ${uid | default('tile_light_remote')}_ha_brightness
     entity_id: ${ entity_id | default(('light.' ~ (light_id | default(''))) if ('.' not in (light_id | default(''))) else (light_id | default(''))) }
     attribute: brightness
     internal: true
@@ -60,11 +60,11 @@ text_sensor:
           then:
             - lambda: |-
                 int pct = (int) roundf(atof(x.c_str()) / 255.0f * 100.0f);
-                id(${uid}_brightness) = std::max(0, std::min(100, pct));
-            - script.execute: ${uid}_sync_ui
+                id(${uid | default('tile_light_remote')}_brightness) = std::max(0, std::min(100, pct));
+            - script.execute: ${uid | default('tile_light_remote')}_sync_ui
 
   - platform: homeassistant
-    id: ${uid}_ha_color_mode
+    id: ${uid | default('tile_light_remote')}_ha_color_mode
     entity_id: ${ entity_id | default(('light.' ~ (light_id | default(''))) if ('.' not in (light_id | default(''))) else (light_id | default(''))) }
     attribute: color_mode
     internal: true
@@ -74,11 +74,11 @@ text_sensor:
             lambda: 'return !x.empty() && x != "None";'
           then:
             - lambda: |-
-                id(${uid}_active_ct) = (x.find("color_temp") != std::string::npos);
-            - script.execute: ${uid}_sync_ui
+                id(${uid | default('tile_light_remote')}_active_ct) = (x.find("color_temp") != std::string::npos);
+            - script.execute: ${uid | default('tile_light_remote')}_sync_ui
 
   - platform: homeassistant
-    id: ${uid}_ha_color_temp
+    id: ${uid | default('tile_light_remote')}_ha_color_temp
     entity_id: ${ entity_id | default(('light.' ~ (light_id | default(''))) if ('.' not in (light_id | default(''))) else (light_id | default(''))) }
     attribute: color_temp_kelvin
     internal: true
@@ -88,19 +88,19 @@ text_sensor:
             lambda: 'return !x.empty() && x != "None";'
           then:
             - lambda: |-
-                id(${uid}_kelvin) = (int) roundf(atof(x.c_str()));
-            - script.execute: ${uid}_sync_ui
+                id(${uid | default('tile_light_remote')}_kelvin) = (int) roundf(atof(x.c_str()));
+            - script.execute: ${uid | default('tile_light_remote')}_sync_ui
 
   # HS color — accepts both "(h, s)" and "[h, s]" formats from HA
   - platform: homeassistant
-    id: ${uid}_ha_hs_color
+    id: ${uid | default('tile_light_remote')}_ha_hs_color
     entity_id: ${ entity_id | default(('light.' ~ (light_id | default(''))) if ('.' not in (light_id | default(''))) else (light_id | default(''))) }
     attribute: hs_color
     internal: true
     on_value:
       - lambda: |-
           if (x.empty() || x == "None") {
-            id(${uid}_hs_valid) = false;
+            id(${uid | default('tile_light_remote')}_hs_valid) = false;
             return;
           }
           size_t start = x.find_first_of("([");
@@ -109,24 +109,25 @@ text_sensor:
             size_t h_pos = (start != std::string::npos) ? start + 1 : 0;
             float h = atof(x.substr(h_pos, comma - h_pos).c_str());
             float s = atof(x.substr(comma + 1).c_str());
-            id(${uid}_hue) = h;
-            id(${uid}_sat) = std::max(0.0f, std::min(100.0f, s));
-            id(${uid}_hs_valid) = true;
+            id(${uid | default('tile_light_remote')}_hue) = h;
+            id(${uid | default('tile_light_remote')}_sat) = std::max(0.0f, std::min(100.0f, s));
+            id(${uid | default('tile_light_remote')}_hs_valid) = true;
           } else {
-            id(${uid}_hs_valid) = false;
+            id(${uid | default('tile_light_remote')}_hs_valid) = false;
           }
-      - script.execute: ${uid}_sync_ui
+      - script.execute: ${uid | default('tile_light_remote')}_sync_ui
 
   # RGB fallback — accepts both "(r, g, b)" and "[r, g, b]" when hs_color is absent
   - platform: homeassistant
-    id: ${uid}_ha_rgb_color
+    id: ${uid | default('tile_light_remote')}_ha_rgb_color
     entity_id: ${ entity_id | default(('light.' ~ (light_id | default(''))) if ('.' not in (light_id | default(''))) else (light_id | default(''))) }
     attribute: rgb_color
     internal: true
     on_value:
       - if:
           condition:
-            lambda: 'return !x.empty() && x != "None" && !id(${uid}_hs_valid);'
+            lambda: |-
+              return !x.empty() && x != "None" && !id(${uid | default('tile_light_remote')}_hs_valid);
           then:
             - lambda: |-
                 int r = 0, g = 0, b = 0;
@@ -146,13 +147,13 @@ text_sensor:
                     else               h = 60.0f * (((rf - gf) / d) + 4.0f);
                     if (h < 0.0f) h += 360.0f;
                   }
-                  id(${uid}_hue) = h;
-                  id(${uid}_sat) = s;
+                  id(${uid | default('tile_light_remote')}_hue) = h;
+                  id(${uid | default('tile_light_remote')}_sat) = s;
                 }
-            - script.execute: ${uid}_sync_ui
+            - script.execute: ${uid | default('tile_light_remote')}_sync_ui
 
   - platform: homeassistant
-    id: ${uid}_ha_supported_modes
+    id: ${uid | default('tile_light_remote')}_ha_supported_modes
     entity_id: ${ entity_id | default(('light.' ~ (light_id | default(''))) if ('.' not in (light_id | default(''))) else (light_id | default(''))) }
     attribute: supported_color_modes
     internal: true
@@ -165,13 +166,13 @@ text_sensor:
           bool has_br  = has_rgb || has_ct ||
                          (x.find("brightness") != std::string::npos) ||
                          (x.find("white") != std::string::npos);
-          id(${uid}_supports_rgb) = has_rgb;
-          id(${uid}_supports_ct) = has_ct;
-          id(${uid}_supports_brightness) = has_br;
-      - script.execute: ${uid}_sync_ui
+          id(${uid | default('tile_light_remote')}_supports_rgb) = has_rgb;
+          id(${uid | default('tile_light_remote')}_supports_ct) = has_ct;
+          id(${uid | default('tile_light_remote')}_supports_brightness) = has_br;
+      - script.execute: ${uid | default('tile_light_remote')}_sync_ui
 
   - platform: homeassistant
-    id: ${uid}_ha_min_kelvin
+    id: ${uid | default('tile_light_remote')}_ha_min_kelvin
     entity_id: ${ entity_id | default(('light.' ~ (light_id | default(''))) if ('.' not in (light_id | default(''))) else (light_id | default(''))) }
     attribute: min_color_temp_kelvin
     internal: true
@@ -182,11 +183,11 @@ text_sensor:
           then:
             - lambda: |-
                 int mk = (int) roundf(atof(x.c_str()));
-                if (mk > 0) id(${uid}_min_kelvin) = mk;
-            - script.execute: ${uid}_sync_ui
+                if (mk > 0) id(${uid | default('tile_light_remote')}_min_kelvin) = mk;
+            - script.execute: ${uid | default('tile_light_remote')}_sync_ui
 
   - platform: homeassistant
-    id: ${uid}_ha_max_kelvin
+    id: ${uid | default('tile_light_remote')}_ha_max_kelvin
     entity_id: ${ entity_id | default(('light.' ~ (light_id | default(''))) if ('.' not in (light_id | default(''))) else (light_id | default(''))) }
     attribute: max_color_temp_kelvin
     internal: true
@@ -197,22 +198,22 @@ text_sensor:
           then:
             - lambda: |-
                 int mk = (int) roundf(atof(x.c_str()));
-                if (mk > 0) id(${uid}_max_kelvin) = mk;
-            - script.execute: ${uid}_sync_ui
+                if (mk > 0) id(${uid | default('tile_light_remote')}_max_kelvin) = mk;
+            - script.execute: ${uid | default('tile_light_remote')}_sync_ui
 
 script:
-  - id: !extend ${uid}_refresh_ui
+  - id: !extend ${uid | default('tile_light_remote')}_refresh_ui
     then:
-      - script.execute: ${uid}_sync_ui
+      - script.execute: ${uid | default('tile_light_remote')}_sync_ui
 
-  - id: !extend ${uid}_apply_toggle
+  - id: !extend ${uid | default('tile_light_remote')}_apply_toggle
     then:
       - homeassistant.action:
           action: light.toggle
           data:
             entity_id: ${ entity_id | default(('light.' ~ (light_id | default(''))) if ('.' not in (light_id | default(''))) else (light_id | default(''))) }
 
-  - id: !extend ${uid}_apply_brightness
+  - id: !extend ${uid | default('tile_light_remote')}_apply_brightness
     then:
       - if:
           condition:
@@ -229,7 +230,7 @@ script:
                   entity_id: ${ entity_id | default(('light.' ~ (light_id | default(''))) if ('.' not in (light_id | default(''))) else (light_id | default(''))) }
                   brightness_pct: !lambda 'return std::max(1, std::min(100, pct));'
 
-  - id: !extend ${uid}_apply_hs
+  - id: !extend ${uid | default('tile_light_remote')}_apply_hs
     then:
       - homeassistant.action:
           action: light.turn_on
@@ -241,7 +242,7 @@ script:
             hue: !lambda 'return hue;'
             sat: !lambda 'return sat;'
 
-  - id: !extend ${uid}_apply_kelvin
+  - id: !extend ${uid | default('tile_light_remote')}_apply_kelvin
     then:
       - homeassistant.action:
           action: light.turn_on
@@ -253,4 +254,4 @@ esphome:
   on_boot:
     - priority: -200
       then:
-        - script.execute: ${uid}_sync_ui
+        - script.execute: ${uid | default('tile_light_remote')}_sync_ui

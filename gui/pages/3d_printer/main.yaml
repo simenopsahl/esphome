@@ -11,28 +11,20 @@
 #   spool_entity:   Consolidated active spool entity (default: "sensor.anycubic_kobra_s1_active_spool")
 #   spool_grad_style: Multicolor swatch style: "smooth" or "striped" (default: "smooth")
 
-substitutions:
-  page_id: "page_3d_printer"
-  page_title: "3D-printer"
-  uid: "p3d"
-  printer_prefix: "anycubic_kobra_s1"
-  spool_entity: "sensor.anycubic_kobra_s1_active_spool"
-  spool_grad_style: "smooth"
-
 packages:
   p3d_sensors: !include
     file: sensors.yaml
     vars:
-      uid: ${uid}
-      printer_prefix: ${printer_prefix}
-      spool_entity: ${spool_entity}
-      spool_grad_style: ${spool_grad_style}
+      uid: ${uid | default('p3d')}
+      printer_prefix: ${printer_prefix | default('anycubic_kobra_s1')}
+      spool_entity: ${spool_entity | default('sensor.anycubic_kobra_s1_active_spool')}
+      spool_grad_style: ${spool_grad_style | default('smooth')}
 
 lvgl:
   pages:
     - <<: !include
         file: page.yaml
         vars:
-          page_id: ${page_id}
-          page_title: ${page_title}
-          uid: ${uid}
+          page_id: ${page_id | default('page_3d_printer')}
+          page_title: ${page_title | default('3D-printer')}
+          uid: ${uid | default('p3d')}

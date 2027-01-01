@@ -1,6 +1,6 @@
 # Shared LVGL UI rendering script for `gui/pages/3d_printer/`.
 #
-# Updates all widgets matching `${uid}_*` from scalar parameters so both
+# Updates all widgets matching `${uid | default('p3d')}_*` from scalar parameters so both
 # live Home Assistant bindings (`sensors.yaml`) and simulated `host-sdl`
 # previews (`sim.yaml`) share the exact same icon, color, visibility,
 # G-code filename cleanup, and formatting rules.
@@ -8,13 +8,9 @@
 # Required vars:
 #   uid: Widget ID prefix (default: "p3d")
 
-substitutions:
-  uid: "p3d"
-  spool_grad_style: "smooth"
-
 lvgl:
   gradients:
-    - id: ${uid}_spool_grad
+    - id: ${uid | default('p3d')}_spool_grad
       direction: HORIZONTAL
       stops:
         - color: 0x5F7E97
@@ -39,7 +35,7 @@ lvgl:
           position: 100%
 
 script:
-  - id: ${uid}_sync_ui
+  - id: ${uid | default('p3d')}_sync_ui
     parameters:
       printer_state: string
       print_state: string
@@ -65,8 +61,8 @@ script:
           const bool is_active = (is_printing || is_paused || is_complete);
 
           // 1. Toggle active print view vs idle/error view
-          lv_obj_set_hidden(id(${uid}_active_box), !is_active);
-          lv_obj_set_hidden(id(${uid}_idle_box), is_active);
+          lv_obj_set_hidden(id(${uid | default('p3d')}_active_box), !is_active);
+          lv_obj_set_hidden(id(${uid | default('p3d')}_idle_box), is_active);
 
           // 2. Determine status icon, status text, and accent color
           const char *icon_glyph = "\U000F042B"; // printer-3d
@@ -104,9 +100,9 @@ script:
           }
 
           lv_color_t lv_state_col = lv_color_make(state_col.r, state_col.g, state_col.b);
-          lv_label_set_text(id(${uid}_state_icon), icon_glyph);
-          lv_obj_set_style_text_color(id(${uid}_state_icon), lv_state_col, LV_PART_MAIN);
-          lv_label_set_text(id(${uid}_state_lbl), state_label);
+          lv_label_set_text(id(${uid | default('p3d')}_state_icon), icon_glyph);
+          lv_obj_set_style_text_color(id(${uid | default('p3d')}_state_icon), lv_state_col, LV_PART_MAIN);
+          lv_label_set_text(id(${uid | default('p3d')}_state_lbl), state_label);
 
           // 3. Active print details + G-code filename cleanup
           //    Strips up to 2 leading "[...]" tags (e.g. "[Ext] [T] ") and
@@ -138,7 +134,7 @@ script:
             }
           }
           if (clean_name.empty()) clean_name = "Ukjent fil";
-          lv_label_set_text(id(${uid}_filename), clean_name.c_str());
+          lv_label_set_text(id(${uid | default('p3d')}_filename), clean_name.c_str());
 
           int pct = progress;
           if (pct < 0) pct = 0;
@@ -146,21 +142,21 @@ script:
           char buf[64];
 
           snprintf(buf, sizeof(buf), "%d%%", pct);
-          lv_label_set_text(id(${uid}_pct_lbl), buf);
+          lv_label_set_text(id(${uid | default('p3d')}_pct_lbl), buf);
           esphome::Color pct_col = is_paused ? id(c_yellow) : (is_complete ? id(c_green) : id(c_blue));
           lv_color_t lv_pct_col = lv_color_make(pct_col.r, pct_col.g, pct_col.b);
-          lv_obj_set_style_text_color(id(${uid}_pct_lbl), lv_pct_col, LV_PART_MAIN);
-          lv_bar_set_value(id(${uid}_progress_bar), pct, LV_ANIM_OFF);
-          lv_obj_set_style_bg_color(id(${uid}_progress_bar), lv_pct_col, LV_PART_INDICATOR);
+          lv_obj_set_style_text_color(id(${uid | default('p3d')}_pct_lbl), lv_pct_col, LV_PART_MAIN);
+          lv_bar_set_value(id(${uid | default('p3d')}_progress_bar), pct, LV_ANIM_OFF);
+          lv_obj_set_style_bg_color(id(${uid | default('p3d')}_progress_bar), lv_pct_col, LV_PART_INDICATOR);
 
           if (tot_layer > 0) {
             snprintf(buf, sizeof(buf), "Lag %d", cur_layer);
-            lv_label_set_text(id(${uid}_layer_cur), buf);
+            lv_label_set_text(id(${uid | default('p3d')}_layer_cur), buf);
             snprintf(buf, sizeof(buf), "%d", tot_layer);
-            lv_label_set_text(id(${uid}_layer_tot), buf);
+            lv_label_set_text(id(${uid | default('p3d')}_layer_tot), buf);
           } else {
-            lv_label_set_text(id(${uid}_layer_cur), "Lag -");
-            lv_label_set_text(id(${uid}_layer_tot), "-");
+            lv_label_set_text(id(${uid | default('p3d')}_layer_cur), "Lag -");
+            lv_label_set_text(id(${uid | default('p3d')}_layer_tot), "-");
           }
 
           // 4. Time remaining + ETA
@@ -170,32 +166,32 @@ script:
             } else {
               snprintf(buf, sizeof(buf), "%dm", time_left);
             }
-            lv_label_set_text(id(${uid}_time_left), buf);
+            lv_label_set_text(id(${uid | default('p3d')}_time_left), buf);
             std::string eta = eta_str.empty() ? "--:--" : eta_str;
-            lv_label_set_text(id(${uid}_eta_lbl), eta.c_str());
+            lv_label_set_text(id(${uid | default('p3d')}_eta_lbl), eta.c_str());
           } else if (is_complete) {
-            lv_label_set_text(id(${uid}_time_left), "Ferdig");
-            lv_label_set_text(id(${uid}_eta_lbl), eta_str.empty() ? "" : eta_str.c_str());
+            lv_label_set_text(id(${uid | default('p3d')}_time_left), "Ferdig");
+            lv_label_set_text(id(${uid | default('p3d')}_eta_lbl), eta_str.empty() ? "" : eta_str.c_str());
           } else {
-            lv_label_set_text(id(${uid}_time_left), "--");
-            lv_label_set_text(id(${uid}_eta_lbl), "--:--");
+            lv_label_set_text(id(${uid | default('p3d')}_time_left), "--");
+            lv_label_set_text(id(${uid | default('p3d')}_eta_lbl), "--:--");
           }
 
           // 5. Idle / Error message & large icon
-          lv_label_set_text(id(${uid}_idle_icon), is_error ? "\U000F0028" : "\U000F042B");
+          lv_label_set_text(id(${uid | default('p3d')}_idle_icon), is_error ? "\U000F0028" : "\U000F042B");
           esphome::Color idle_col = is_error ? id(c_red) : (printer_state == "startup" ? id(c_yellow) : id(c_green));
-          lv_obj_set_style_text_color(id(${uid}_idle_icon), lv_color_make(idle_col.r, idle_col.g, idle_col.b), LV_PART_MAIN);
+          lv_obj_set_style_text_color(id(${uid | default('p3d')}_idle_icon), lv_color_make(idle_col.r, idle_col.g, idle_col.b), LV_PART_MAIN);
           std::string msg = printer_msg.empty() ? "Printer is ready" : printer_msg;
-          lv_label_set_text(id(${uid}_msg_lbl), msg.c_str());
+          lv_label_set_text(id(${uid | default('p3d')}_msg_lbl), msg.c_str());
 
           // 6. Temperatures (Nozzle & Bed)
           if (nozzle_tgt > 0) snprintf(buf, sizeof(buf), "%d/%d°", nozzle_cur, nozzle_tgt);
           else snprintf(buf, sizeof(buf), "%d°", nozzle_cur);
-          lv_label_set_text(id(${uid}_nozzle_lbl), buf);
+          lv_label_set_text(id(${uid | default('p3d')}_nozzle_lbl), buf);
 
           if (bed_tgt > 0) snprintf(buf, sizeof(buf), "%d/%d°", bed_cur, bed_tgt);
           else snprintf(buf, sizeof(buf), "%d°", bed_cur);
-          lv_label_set_text(id(${uid}_bed_lbl), buf);
+          lv_label_set_text(id(${uid | default('p3d')}_bed_lbl), buf);
 
           // 7. Spoolman filament swatch (single color or multicolor horizontal gradient) + label
           lv_color_t cols[10];
@@ -215,9 +211,9 @@ script:
           }
 
           if (col_count >= 2) {
-            lv_grad_dsc_t *grad = id(${uid}_spool_grad);
+            lv_grad_dsc_t *grad = id(${uid | default('p3d')}_spool_grad);
             lv_grad_horizontal_init(grad);
-            bool is_striped = (strcmp("${spool_grad_style}", "striped") == 0);
+            bool is_striped = (strcmp("${spool_grad_style | default('smooth')}", "striped") == 0);
             if (is_striped && col_count <= 5) {
               lv_color_t s_cols[10];
               uint8_t s_fracs[10];
@@ -234,13 +230,13 @@ script:
             } else {
               lv_grad_init_stops(grad, cols, nullptr, nullptr, col_count);
             }
-            lv_obj_set_hidden(id(${uid}_spool_swatch), true);
-            lv_obj_set_hidden(id(${uid}_spool_swatch_grad), false);
-            lv_obj_invalidate(id(${uid}_spool_swatch_grad));
+            lv_obj_set_hidden(id(${uid | default('p3d')}_spool_swatch), true);
+            lv_obj_set_hidden(id(${uid | default('p3d')}_spool_swatch_grad), false);
+            lv_obj_invalidate(id(${uid | default('p3d')}_spool_swatch_grad));
           } else {
             lv_color_t solid = (col_count == 1) ? cols[0] : lv_color_hex(0x5F7E97u);
-            lv_obj_set_style_bg_color(id(${uid}_spool_swatch), solid, LV_PART_MAIN);
-            lv_obj_set_hidden(id(${uid}_spool_swatch_grad), true);
-            lv_obj_set_hidden(id(${uid}_spool_swatch), false);
+            lv_obj_set_style_bg_color(id(${uid | default('p3d')}_spool_swatch), solid, LV_PART_MAIN);
+            lv_obj_set_hidden(id(${uid | default('p3d')}_spool_swatch_grad), true);
+            lv_obj_set_hidden(id(${uid | default('p3d')}_spool_swatch), false);
           }
-          lv_label_set_text(id(${uid}_spool_lbl), spool_text.empty() ? "Ingen spole" : spool_text.c_str());
+          lv_label_set_text(id(${uid | default('p3d')}_spool_lbl), spool_text.empty() ? "Ingen spole" : spool_text.c_str());

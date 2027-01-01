@@ -55,13 +55,13 @@ lvgl:
   top_layer:
     widgets:
       - obj:
-          id: ${uid}_modal
+          id: ${uid | default('tile_backlight')}_modal
           styles: popup_backdrop_style
           hidden: true
           clickable: true
           scrollbar_mode: "OFF"
           on_click:
-            - lvgl.widget.hide: ${uid}_modal
+            - lvgl.widget.hide: ${uid | default('tile_backlight')}_modal
           widgets:
             - obj:
                 styles: popup_card_style
@@ -118,7 +118,7 @@ lvgl:
                               pad_column: 10
                             widgets:
                               - label:
-                                  id: ${uid}_modal_pct
+                                  id: ${uid | default('tile_backlight')}_modal_pct
                                   text: "--%"
                                   text_font: font_lg
                                   text_color: c_yellow
@@ -130,7 +130,7 @@ lvgl:
                                   border_width: 1
                                   border_color: c_dark_gray
                                   on_click:
-                                    - lvgl.widget.hide: ${uid}_modal
+                                    - lvgl.widget.hide: ${uid | default('tile_backlight')}_modal
                                   widgets:
                                     - label:
                                         align: CENTER
@@ -154,7 +154,7 @@ lvgl:
                             text_font: mdi_sm
                             text_color: c_text_s
                         - slider:
-                            id: ${uid}_slider
+                            id: ${uid | default('tile_backlight')}_slider
                             flex_grow: 1
                             height: ${bl_slider_h}
                             min_value: 0
@@ -174,16 +174,16 @@ lvgl:
                                   int pct = (int) roundf(x);
                                   char buf[16];
                                   if (pct <= 0) {
-                                    lv_label_set_text(id(${uid}_modal_pct), "AV");
-                                    lv_label_set_text(id(${uid}_value), "AV");
-                                    lv_obj_set_style_text_color(id(${uid}_icon), id(c_text_s), 0);
+                                    lv_label_set_text(id(${uid | default('tile_backlight')}_modal_pct), "AV");
+                                    lv_label_set_text(id(${uid | default('tile_backlight')}_value), "AV");
+                                    lv_obj_set_style_text_color(id(${uid | default('tile_backlight')}_icon), id(c_text_s), 0);
                                   } else {
                                     snprintf(buf, sizeof(buf), "%d%%", pct);
-                                    lv_label_set_text(id(${uid}_modal_pct), buf);
-                                    lv_label_set_text(id(${uid}_value), buf);
-                                    lv_obj_set_style_text_color(id(${uid}_icon), id(c_yellow), 0);
+                                    lv_label_set_text(id(${uid | default('tile_backlight')}_modal_pct), buf);
+                                    lv_label_set_text(id(${uid | default('tile_backlight')}_value), buf);
+                                    lv_obj_set_style_text_color(id(${uid | default('tile_backlight')}_icon), id(c_yellow), 0);
                                   }
-                                  lv_bar_set_value(id(${uid}_bar), pct, LV_ANIM_OFF);
+                                  lv_bar_set_value(id(${uid | default('tile_backlight')}_bar), pct, LV_ANIM_OFF);
                                   bool cur_on = id(${light_id | default("backlight_light")}).current_values.is_on();
                                   int cur_pct = cur_on ? (int) roundf(id(${light_id | default("backlight_light")}).current_values.get_brightness() * 100.0f) : 0;
                                   if (pct != cur_pct) {
@@ -239,7 +239,7 @@ lvgl:
                                   text_font: font_md
                                   text_color: c_text_p
                         - switch:
-                            id: ${uid}_auto_sw
+                            id: ${uid | default('tile_backlight')}_auto_sw
                             width: ${bl_sw_w}
                             height: ${bl_sw_h}
                             indicator:
@@ -260,7 +260,7 @@ lvgl:
     - id: !extend ${page_id | default("page_dashboard")}
       widgets:
         - button:
-            id: ${uid}_btn
+            id: ${uid | default('tile_backlight')}_btn
             styles: tile_style
             grid_cell_row_pos: ${row}
             grid_cell_column_pos: ${col}
@@ -270,19 +270,19 @@ lvgl:
             grid_cell_y_align: STRETCH
             scrollbar_mode: "OFF"
             on_click:
-              - script.execute: ${uid}_sync_ui
-              - lvgl.widget.show: ${uid}_modal
+              - script.execute: ${uid | default('tile_backlight')}_sync_ui
+              - lvgl.widget.show: ${uid | default('tile_backlight')}_modal
             widgets:
               # Top-left icon (matches top-right badge padding)
               - label:
-                  id: ${uid}_icon
+                  id: ${uid | default('tile_backlight')}_icon
                   align: TOP_LEFT
                   text: "${icon | default('\U000F00E0')}"
                   text_font: ${icon_font | default("mdi_md")}
                   text_color: c_yellow
               # Top-right Auto badge (visible when display_auto is ON)
               - obj:
-                  id: ${uid}_auto_badge
+                  id: ${uid | default('tile_backlight')}_auto_badge
                   styles: tile_chip_style
                   align: TOP_RIGHT
                   width: SIZE_CONTENT
@@ -316,13 +316,13 @@ lvgl:
                     pad_row: 2
                   widgets:
                     - label:
-                        id: ${uid}_value
+                        id: ${uid | default('tile_backlight')}_value
                         text: "--%"
                         text_font: ${value_font | default("font_xl")}
                         text_color: c_text_p
                         text_align: CENTER
                     - label:
-                        id: ${uid}_title
+                        id: ${uid | default('tile_backlight')}_title
                         text: "${title | default('Skjermlys')}"
                         text_font: ${title_font | default("font_sm")}
                         text_color: c_text_s
@@ -331,7 +331,7 @@ lvgl:
                         long_mode: DOT
               # Bottom level progress bar
               - bar:
-                  id: ${uid}_bar
+                  id: ${uid | default('tile_backlight')}_bar
                   align: BOTTOM_MID
                   y: ${ (tile_pad_y | int) // 2 }
                   width: 100%
@@ -346,7 +346,7 @@ lvgl:
                     radius: 4
 
 script:
-  - id: ${uid}_sync_ui
+  - id: ${uid | default('tile_backlight')}_sync_ui
     mode: restart
     then:
       - lambda: |-
@@ -356,37 +356,37 @@ script:
           if (pct > 100) pct = 100;
           char buf[16];
           if (pct <= 0) {
-            lv_label_set_text(id(${uid}_value), "AV");
-            lv_label_set_text(id(${uid}_modal_pct), "AV");
-            lv_obj_set_style_text_color(id(${uid}_icon), id(c_text_s), 0);
+            lv_label_set_text(id(${uid | default('tile_backlight')}_value), "AV");
+            lv_label_set_text(id(${uid | default('tile_backlight')}_modal_pct), "AV");
+            lv_obj_set_style_text_color(id(${uid | default('tile_backlight')}_icon), id(c_text_s), 0);
           } else {
             snprintf(buf, sizeof(buf), "%d%%", pct);
-            lv_label_set_text(id(${uid}_value), buf);
-            lv_label_set_text(id(${uid}_modal_pct), buf);
-            lv_obj_set_style_text_color(id(${uid}_icon), id(c_yellow), 0);
+            lv_label_set_text(id(${uid | default('tile_backlight')}_value), buf);
+            lv_label_set_text(id(${uid | default('tile_backlight')}_modal_pct), buf);
+            lv_obj_set_style_text_color(id(${uid | default('tile_backlight')}_icon), id(c_yellow), 0);
           }
-          lv_bar_set_value(id(${uid}_bar), pct, LV_ANIM_OFF);
-          if (!lv_obj_has_state(id(${uid}_slider), LV_STATE_PRESSED)) {
-            lv_slider_set_value(id(${uid}_slider), pct, LV_ANIM_OFF);
+          lv_bar_set_value(id(${uid | default('tile_backlight')}_bar), pct, LV_ANIM_OFF);
+          if (!lv_obj_has_state(id(${uid | default('tile_backlight')}_slider), LV_STATE_PRESSED)) {
+            lv_slider_set_value(id(${uid | default('tile_backlight')}_slider), pct, LV_ANIM_OFF);
           }
           bool auto_on = id(${auto_switch_id | default("display_auto")}).state;
-          lv_obj_set_hidden(id(${uid}_auto_badge), !auto_on);
-          lv_obj_set_state(id(${uid}_auto_sw), LV_STATE_CHECKED, auto_on);
+          lv_obj_set_hidden(id(${uid | default('tile_backlight')}_auto_badge), !auto_on);
+          lv_obj_set_state(id(${uid | default('tile_backlight')}_auto_sw), LV_STATE_CHECKED, auto_on);
 
 light:
   - id: !extend ${light_id | default("backlight_light")}
     on_state:
-      - script.execute: ${uid}_sync_ui
+      - script.execute: ${uid | default('tile_backlight')}_sync_ui
 
 switch:
   - id: !extend ${auto_switch_id | default("display_auto")}
     on_turn_on:
-      - script.execute: ${uid}_sync_ui
+      - script.execute: ${uid | default('tile_backlight')}_sync_ui
     on_turn_off:
-      - script.execute: ${uid}_sync_ui
+      - script.execute: ${uid | default('tile_backlight')}_sync_ui
 
 esphome:
   on_boot:
     - priority: -200
       then:
-        - script.execute: ${uid}_sync_ui
+        - script.execute: ${uid | default('tile_backlight')}_sync_ui

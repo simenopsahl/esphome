@@ -20,7 +20,7 @@ packages:
     file: ui.yaml
     vars:
       page_id: ${page_id | default("page_dashboard")}
-      uid: ${uid}
+      uid: ${uid | default('tile_light_local')}
       row: ${row}
       col: ${col}
       row_span: ${row_span | default("1")}
@@ -30,7 +30,7 @@ packages:
       color_picker_mode: ${color_picker_mode | default("both")}
 
 script:
-  - id: !extend ${uid}_refresh_ui
+  - id: !extend ${uid | default('tile_light_local')}_refresh_ui
     then:
       - lambda: |-
           auto *lt = id(${light_id | default("rgb_led")});
@@ -43,25 +43,25 @@ script:
             traits.supports_color_capability(esphome::light::ColorCapability::BRIGHTNESS) ||
             has_rgb || has_ct;
 
-          id(${uid}_supports_rgb) = has_rgb;
-          id(${uid}_supports_ct) = has_ct;
-          id(${uid}_supports_brightness) = has_br;
+          id(${uid | default('tile_light_local')}_supports_rgb) = has_rgb;
+          id(${uid | default('tile_light_local')}_supports_ct) = has_ct;
+          id(${uid | default('tile_light_local')}_supports_brightness) = has_br;
 
           if (has_ct) {
             float min_m = traits.get_min_mireds();
             float max_m = traits.get_max_mireds();
             if (min_m > 0.0f && max_m > 0.0f && max_m >= min_m) {
-              id(${uid}_min_kelvin) = (int) roundf(1000000.0f / max_m);
-              id(${uid}_max_kelvin) = (int) roundf(1000000.0f / min_m);
+              id(${uid | default('tile_light_local')}_min_kelvin) = (int) roundf(1000000.0f / max_m);
+              id(${uid | default('tile_light_local')}_max_kelvin) = (int) roundf(1000000.0f / min_m);
             }
           }
 
           auto val = lt->remote_values;
-          id(${uid}_is_on) = val.is_on();
-          id(${uid}_brightness) = has_br ? (int) roundf(val.get_brightness() * 100.0f) : (val.is_on() ? 100 : 0);
+          id(${uid | default('tile_light_local')}_is_on) = val.is_on();
+          id(${uid | default('tile_light_local')}_brightness) = has_br ? (int) roundf(val.get_brightness() * 100.0f) : (val.is_on() ? 100 : 0);
 
           auto cm = val.get_color_mode();
-          id(${uid}_active_ct) = (cm == esphome::light::ColorMode::COLOR_TEMPERATURE ||
+          id(${uid | default('tile_light_local')}_active_ct) = (cm == esphome::light::ColorMode::COLOR_TEMPERATURE ||
                                   cm == esphome::light::ColorMode::COLD_WARM_WHITE);
 
           if (has_rgb) {
@@ -76,22 +76,22 @@ script:
               else                 hue = 60.0f * ((r - g) / delta + 4.0f);
               if (hue < 0.0f) hue += 360.0f;
             }
-            id(${uid}_hue) = hue;
-            id(${uid}_sat) = (max_c > 0.0f) ? (delta / max_c) * 100.0f : 0.0f;
+            id(${uid | default('tile_light_local')}_hue) = hue;
+            id(${uid | default('tile_light_local')}_sat) = (max_c > 0.0f) ? (delta / max_c) * 100.0f : 0.0f;
           }
           if (has_ct) {
             float mireds = val.get_color_temperature();
             if (mireds > 0.0f) {
-              id(${uid}_kelvin) = (int) roundf(1000000.0f / mireds);
+              id(${uid | default('tile_light_local')}_kelvin) = (int) roundf(1000000.0f / mireds);
             }
           }
-      - script.execute: ${uid}_sync_ui
+      - script.execute: ${uid | default('tile_light_local')}_sync_ui
 
-  - id: !extend ${uid}_apply_toggle
+  - id: !extend ${uid | default('tile_light_local')}_apply_toggle
     then:
       - light.toggle: ${light_id | default("rgb_led")}
 
-  - id: !extend ${uid}_apply_brightness
+  - id: !extend ${uid | default('tile_light_local')}_apply_brightness
     then:
       - lambda: |-
           int clamped = std::max(0, std::min(100, pct));
@@ -100,13 +100,13 @@ script:
             lt->turn_off().perform();
           } else {
             auto call = lt->turn_on();
-            if (id(${uid}_supports_brightness)) {
+            if (id(${uid | default('tile_light_local')}_supports_brightness)) {
               call.set_brightness(clamped / 100.0f);
             }
             call.perform();
           }
 
-  - id: !extend ${uid}_apply_hs
+  - id: !extend ${uid | default('tile_light_local')}_apply_hs
     then:
       - lambda: |-
           float h = fmodf(hue, 360.0f);
@@ -124,11 +124,11 @@ script:
           call.set_color_mode_if_supported(esphome::light::ColorMode::RGB);
           call.perform();
 
-  - id: !extend ${uid}_apply_kelvin
+  - id: !extend ${uid | default('tile_light_local')}_apply_kelvin
     then:
       - lambda: |-
-          int min_k = id(${uid}_min_kelvin);
-          int max_k = id(${uid}_max_kelvin);
+          int min_k = id(${uid | default('tile_light_local')}_min_kelvin);
+          int max_k = id(${uid | default('tile_light_local')}_max_kelvin);
           int clamped = (max_k > min_k) ? std::max(min_k, std::min(max_k, kelvin)) : kelvin;
           if (clamped > 0) {
             auto *lt = id(${light_id | default("rgb_led")});
@@ -141,10 +141,10 @@ script:
 light:
   - id: !extend ${light_id | default("rgb_led")}
     on_state:
-      - script.execute: ${uid}_refresh_ui
+      - script.execute: ${uid | default('tile_light_local')}_refresh_ui
 
 esphome:
   on_boot:
     - priority: -200
       then:
-        - script.execute: ${uid}_refresh_ui
+        - script.execute: ${uid | default('tile_light_local')}_refresh_ui

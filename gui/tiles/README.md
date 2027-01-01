@@ -34,7 +34,7 @@ All icon-bearing tiles share the centralized [`tile_style`](../styles/tile_style
 
 ### Common Optional `vars:`
 
-All tiles support `page_id` (default: `page_dashboard`), `row_span` (default: `"1"`), `col_span` (default: `"1"`), `icon_font`, `title_font`, `value_font`, `icon_color` (default `c_pink` on `sensor/` & `text_sensor/`, `c_blue` on `button/`), `icon_color_on` (default `c_yellow` on `binary_sensor/` & `switch/`), and `click_page` (on read-only/clock/climate tiles).
+All tiles support `page_id` (default: `page_dashboard`), `uid` (sensible per-tile default such as `tile_sensor_remote`, `tile_climate_remote`, `tile_backlight`, etc. — only required when adding multiple tiles of the same type on one device), `row_span` (default: `"1"`), `col_span` (default: `"1"`), `icon_font`, `title_font`, `value_font`, `icon_color` (default `c_pink` on `sensor/` & `text_sensor/`, `c_blue` on `button/`), `icon_color_on` (default `c_yellow` on `binary_sensor/` & `switch/`), and `click_page` (on read-only/clock/climate tiles).
 
 ---
 

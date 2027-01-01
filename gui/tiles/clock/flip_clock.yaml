@@ -19,12 +19,6 @@
 #       click_page: page_analog_clock
 
 substitutions:
-  page_id: page_dashboard
-  col_span: "1"
-  row_span: "1"
-  height: "100%"
-  show_date: "false"
-
   # Responsive default font sizes (can be overridden via vars: font_size)
   flip_digit_size: >-
     ${ font_size | default(
@@ -115,7 +109,7 @@ lvgl:
         - lvgl.widget.hide: nav_clock
       widgets:
         - container:
-            id: ${uid}
+            id: ${uid | default('tile_flip_clock')}
             grid_cell_row_pos: ${row}
             grid_cell_column_pos: ${col | default(column)}
             grid_cell_row_span: ${row_span | default(1)}

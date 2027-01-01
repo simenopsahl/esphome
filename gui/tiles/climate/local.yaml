@@ -95,7 +95,7 @@ lvgl:
     - id: !extend ${page_id | default("page_dashboard")}
       widgets:
         - button:
-            id: ${uid}_btn
+            id: ${uid | default('tile_climate_local')}_btn
             styles: tile_style
             grid_cell_column_pos: ${col}
             grid_cell_row_pos: ${row}
@@ -113,13 +113,13 @@ lvgl:
                   time: 200ms
             widgets:
               - label:
-                  id: ${uid}_icon
+                  id: ${uid | default('tile_climate_local')}_icon
                   align: TOP_LEFT
                   text: ${icon | default("\U000F0438")}
                   text_font: ${icon_font | default("mdi_sm")}
                   text_color: c_text_s
               - label:
-                  id: ${uid}_action
+                  id: ${uid | default('tile_climate_local')}_action
                   align: TOP_RIGHT
                   text: "AV"
                   text_font: ${action_font | default("font_sm")}
@@ -138,13 +138,13 @@ lvgl:
                     pad_row: 2
                   widgets:
                     - label:
-                        id: ${uid}_value
+                        id: ${uid | default('tile_climate_local')}_value
                         text: "--°C"
                         text_font: ${value_font | default("font_xl")}
                         text_color: c_text_p
                         text_align: CENTER
                     - label:
-                        id: ${uid}_title
+                        id: ${uid | default('tile_climate_local')}_title
                         text: ${title}
                         text_font: ${title_font | default("font_sm")}
                         text_color: c_text_s
@@ -256,7 +256,7 @@ script:
   - id: climate_tile_sync
     then:
       - lvgl.label.update:
-          id: ${uid}_value
+          id: ${uid | default('tile_climate_local')}_value
           text: !lambda |-
             char buf[20];
             if (id(climate_mode) == 0) return std::string("AV");
@@ -265,7 +265,7 @@ script:
           text_color: !lambda |-
             return id(climate_mode) == 0 ? id(c_gray) : id(c_text_p);
       - lvgl.label.update:
-          id: ${uid}_action
+          id: ${uid | default('tile_climate_local')}_action
           text: !lambda |-
             if (id(climate_mode) == 0) return std::string("Avslått");
             switch (id(climate_action)) {
@@ -283,7 +283,7 @@ script:
               default: return id(c_text_s);
             }
       - lvgl.label.update:
-          id: ${uid}_icon
+          id: ${uid | default('tile_climate_local')}_icon
           text_color: !lambda |-
             if (id(climate_mode) == 0) return id(c_gray);
             switch (id(climate_action)) {

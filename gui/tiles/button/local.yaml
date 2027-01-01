@@ -20,7 +20,7 @@ lvgl:
     - id: !extend ${page_id | default("page_dashboard")}
       widgets:
         - button:
-            id: ${uid}_btn
+            id: ${uid | default('tile_button_local')}_btn
             styles: tile_style
             grid_cell_column_pos: ${col}
             grid_cell_row_pos: ${row}
@@ -34,13 +34,13 @@ lvgl:
               - script.execute: ${script_id}
             widgets:
               - label:
-                  id: ${uid}_icon
+                  id: ${uid | default('tile_button_local')}_icon
                   align: TOP_LEFT
                   text: ${icon}
                   text_font: ${icon_font | default("mdi_sm")}
                   text_color: ${icon_color | default("c_blue")}
               - label:
-                  id: ${uid}_label
+                  id: ${uid | default('tile_button_local')}_label
                   align: CENTER
                   y: ${tile_center_y}
                   text: ${title}
