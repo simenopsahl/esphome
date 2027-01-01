@@ -9,7 +9,7 @@ substitutions:
       # NOTE: OV2640 + ESP32 camera driver cannot reliably do grayscale AND windowing at the same time.
       # Using JPEG pixel format with the camera; grayscale conversion is done in software by the ImageProcessor
       # when a grayscale model (model_channels == 1) is loaded.
-      pixel_format: JPEG  # (cropping implementation is faster with RGB888 format) | Displays: RGB565, RGB888 | Cameras: YUV422, YUV420, RAW | Efficiency: Grayscale, YUV420, JPEG
+      pixel_format: RGB888  # (cropping implementation is faster with RGB888 format) | Displays: RGB565, RGB888 | Cameras: YUV422, YUV420, RAW | Efficiency: Grayscale, YUV420, JPEG
       ### windowing not available natively in grayscale mode (OV2640) due to driver limitations. The image is forced JPEG and then converted to grayscale in software by the ImageProcessor
       # pixel_format: GRAYSCALE
       resolution: 640x480  # 800x600 #640x480 #https://esphome.io/components/esp32_camera.html
@@ -135,23 +135,22 @@ globals:
 #    initial_value: '"[[3,8,49,90],[49,8,93,90],[94,9,138,90],[141,10,186,91],[189,12,233,91],[236,11,279,91],[285,12,326,91],[331,13,373,91],[378,15,422,92]]"'
 
 tflite_micro_runtime:
-  # best performance / accuracy
-#  model: "board/module/ai_on_the_edge/models/digit_recognizer_v3_quantized_integer_quant_uint8.tflite"
-  # 99.46% acc | inference in 4150ms | 263.76 KB memory footprint
-#  model: "board/module/ai_on_the_edge/models/digit_recognizer_v16_quantized_integer_quant_uint8.tflite"
-  # 97.87% acc | inference in 2300ms | 262.33 KB memory footprint | good with very bad images
-#  model: "board/module/ai_on_the_edge/models/digit_recognizer_v23_quantized_integer_quant_uint8.tflite"
-  # 98.86% acc | inference in 2600ms | 135.29 KB memory footprint
-#  model: "board/module/ai_on_the_edge/models/digit_recognizer_v24_quantized_integer_quant_uint8.tflite"
-  # 99.06 acc | inference in 1300ms | 105.91 KB memory footprint
 #  model: "board/module/ai_on_the_edge/models/digit_recognizer_v40_quantized_integer_quant_uint8.tflite"
+#  model: "board/module/ai_on_the_edge/models/digit_recognizer_v46_quantized_integer_quant_uint8.tflite"
   # From AI-On-The-Edge
 #  model: "board/module/ai_on_the_edge/models/dig-class11_1910_s2_q.tflite"
 #  model: "board/module/ai_on_the_edge/models/dig-class11_2000_s2_q.tflite"
   - id: digit_model
-    tensor_arena_size: 50KB
-    model: "board/module/ai_on_the_edge/models/digit_recognizer_v40_quantized_integer_quant_uint8.tflite"
+#    tensor_arena_size: 50KB
+    model: "board/module/ai_on_the_edge/models/digit_recognizer_v46_quantized_integer_quant_uint8.tflite"
 
+# JPEG decoder of the new camera components (esphome/esphome#22767), added under
+# `packages:`. Remove it and `decoder_id` below to use the built-in decode.
+camera_decoder:
+  id: cam_decoder
+  output_type: RGB888
+  width: 1024
+  height: 768
 
 # optional : flash light at taking image
 flash_light_controller:
@@ -198,14 +197,10 @@ value_validator:
   small_negative_tolerance: 15
   # Max allowed absolute change (default: 500)
   max_absolute_diff: 500
-  # Max rate change as percentage (default: 15%)
-  max_rate_change: 0.15
 
   # Smart Validation
   # Enable adaptive validation (default: true)
   enable_smart_validation: true
-  # Window size for pattern analysis (default: 5)
-  smart_validation_window: 10
   max_consecutive_rejections: 20
 
   # Confidence Thresholds
@@ -218,13 +213,13 @@ value_validator:
   first_reading_digit_threshold: 0.70
 
   # Memory Management
-  max_history_size: 50kB               # Max history memory usage (default: 50kB)
   persist_state: true
 
 meter_reader_tflite:
   id: component_meter_reader
   model: digit_model
   camera_id: espcam
+  decoder_id: cam_decoder
   camera_resolution: ${module.camera.resolution}
   validator: component_value_validator
 
