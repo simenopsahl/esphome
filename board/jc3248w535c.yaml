@@ -26,7 +26,6 @@ substitutions:
     screen:
       width: ${screen_width}
       height: ${screen_height}
-    psram: 'true'
   feature:
     audio:
       hardware_module: jc3248w535c_audio.yaml

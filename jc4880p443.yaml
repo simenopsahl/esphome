@@ -18,14 +18,13 @@ packages:
       row: 0
       col: 0
       row_span: 1
-      col_span: 2          # e.g. span across both columns in row 0, or 1 for a single cell
+      col_span: 2 # e.g. span across both columns in row 0, or 1 for a single cell
       entity_id: climate.faircon_norgespumpa12
       title: "Varmepumpe"
       icon: "\U000F1A43"
   tile_outdoor_temp_sensor: !include
     file: gui/tiles/sensor/remote.yaml
     vars:
-      page_id: page_dashboard
       uid: tile_outdoor_temp
       row: 1
       col: 0
@@ -38,7 +37,6 @@ packages:
   tile_t22_temp_sensor: !include
     file: gui/tiles/sensor/remote.yaml
     vars:
-      page_id: page_dashboard
       uid: tile_t22_temp
       row: 1
       col: 1
@@ -51,7 +49,6 @@ packages:
   tile_flip_clock: !include
     file: gui/tiles/clock/flip_clock.yaml
     vars:
-      uid: flip_clock
       row: 2
       col: 0
       row_span: 1

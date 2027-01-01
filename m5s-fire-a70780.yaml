@@ -17,7 +17,7 @@ packages:
   # --- FEATURE PACKAGES ---
   combined_env_sensors: !include features/combined_env_sensors.yaml
 
-  # --- LVGL WIDGET PACKAGES ---
+  # --- LVGL PAGE & WIDGET PACKAGES ---
   room_temperature_widget_sensors: !include { file: gui/functions/number_sensor.yaml, vars: {
     uid: room_temp_value,
     entity_id: sensor.etg1_kjokken_temperature

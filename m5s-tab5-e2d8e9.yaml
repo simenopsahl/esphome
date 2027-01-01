@@ -22,7 +22,7 @@ packages:
       row: 0
       col: 0
       row_span: 2
-      col_span: 3          # e.g. span across both columns in row 0, or 1 for a single cell
+      col_span: 2 # e.g. span across both columns in row 0, or 1 for a single cell
       entity_id: climate.faircon_norgespumpa12
       title: "Varmepumpe"
       icon: "\U000F1A43"
@@ -30,37 +30,36 @@ packages:
     file: gui/tiles/sensor/remote.yaml
     vars:
       uid: tile_outdoor_temp
-      row: 2
-      col: 0
+      row: 0
+      col: 3
       icon: "\U000F0595"
       title: "Ute"
       entity_id: sensor.ute_temperature
       unit: "°C"
       format: "%.1f"
       click_page: page_temperature
-  tile_imu: !include
-    file: gui/tiles/imu/local.yaml
-    vars:
-      row: 2
-      col: 1
   tile_t22_temp_sensor: !include
     file: gui/tiles/sensor/remote.yaml
     vars:
       uid: tile_t22_temp
-      row: 2
-      col: 2
+      row: 0
+      col: 4
       icon: "\U000F050F"
       title: "T22"
       entity_id: sensor.t22_temperature
       unit: "°C"
       format: "%.1f"
       click_page: page_weather
+  tile_imu: !include
+    file: gui/tiles/imu/local.yaml
+    vars:
+      row: 2
+      col: 0
   tile_flip_clock: !include
     file: gui/tiles/clock/flip_clock.yaml
     vars:
-      uid: flip_clock
-      row: 3
-      col: 0
+      row: 2
+      col: 2
       row_span: 1
       col_span: 3
       show_date: true
@@ -71,9 +70,9 @@ packages:
   }}
 
 substitutions:
-  feature_camera_enabled: true
+#  feature_camera_enabled: true
   common:
-    log_level: DEBUG
+#    log_level: DEBUG
 #    log_baud_rate: "115200"
   device:
     name: m5s-tab5-e2d8e9
@@ -97,12 +96,13 @@ wifi:
 
 lvgl:
   buffer_size: 50%
+  rotation: 270
   pages:
     - <<: !include
         file: gui/pages/grid_dashboard/page.yaml
         vars:
           page_title: "Kontrollpanel"
-          layout: 6x3
+          layout: 3x5
     - <<: !include
         file: gui/pages/climate/page.yaml
         vars:

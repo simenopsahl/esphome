@@ -20,11 +20,10 @@ packages:
   colors: !include gui/themes/colors_dracula.yaml
   lvgl: !include gui/main.yaml
 
-  # --- LVGL WIDGET PACKAGES ---
+  # --- LVGL PAGE & WIDGET PACKAGES ---
   tile_flip_clock: !include
     file: gui/tiles/clock/flip_clock.yaml
     vars:
-      uid: flip_clock
       row: 0
       col: 0
       row_span: 1
@@ -33,7 +32,7 @@ packages:
   tile_climate: !include
     file: gui/tiles/climate/remote.yaml
     vars:
-      uid: heatpump
+      uid: tile_heatpump
       row: 1
       col: 0
       row_span: 1

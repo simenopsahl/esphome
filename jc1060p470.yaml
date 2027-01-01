@@ -26,7 +26,6 @@ packages:
   tile_outdoor_temp_sensor: !include
     file: gui/tiles/sensor/remote.yaml
     vars:
-      page_id: page_dashboard
       uid: tile_outdoor_temp
       row: 3
       col: 0
@@ -39,7 +38,6 @@ packages:
   tile_t22_temp_sensor: !include
     file: gui/tiles/sensor/remote.yaml
     vars:
-      page_id: page_dashboard
       uid: tile_t22_temp
       row: 3
       col: 1
@@ -52,7 +50,6 @@ packages:
   tile_flip_clock: !include
     file: gui/tiles/clock/flip_clock.yaml
     vars:
-      uid: flip_clock
       row: 1
       col: 2
       row_span: 2

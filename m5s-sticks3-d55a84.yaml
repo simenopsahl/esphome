@@ -16,7 +16,7 @@ packages:
   colors: !include gui/themes/colors_night_owl.yaml
   lvgl: !include gui/240x135.yaml
 
-  # --- LVGL WIDGET PACKAGES ---
+  # --- LVGL PAGE & WIDGET PACKAGES ---
   room_temperature_widget_sensors: !include { file: gui/functions/number_sensor.yaml, vars: {
     uid: room_temp_value,
     entity_id: sensor.t22_temperature
